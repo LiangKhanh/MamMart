@@ -4,6 +4,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
+ * Helper nhận diện phương thức SePay (hỗ trợ cả slug cũ và chuẩn mới 'mammart-sepay')
+ */
+function mammart_is_sepay_payment_method( $method ) {
+    $method = strtolower( trim( (string) $method ) );
+    return in_array( $method, array( 'sepay', 'mammart_sepay', 'mammart-sepay' ), true );
+}
+
+/**
  * =========================================================================
  * 1. TRẠNG THÁI ĐƠN HÀNG: Confirmed, Shipping, Refund_Pending & Nhãn Processing
  * =========================================================================
@@ -35,11 +43,10 @@ add_filter( 'wc_order_statuses', function ( $order_statuses ) {
     $new_statuses = array();
     foreach ( $order_statuses as $key => $label ) {
         if ( 'wc-processing' === $key ) {
-            // Chèn Confirmed ngay trước Processing và đổi nhãn Processing thành Đang đóng gói
             $new_statuses['wc-cod-awaiting'] = 'Chờ xác nhận';
-            $new_statuses['wc-confirmed']  = 'Đã xác nhận / Chờ đóng gói (Confirmed)';
-            $new_statuses['wc-processing'] = 'Đang đóng gói (Processing)';
-            $new_statuses['wc-shipping']   = 'Đang giao hàng (Shipping)';
+            $new_statuses['wc-confirmed']    = 'Đã xác nhận / Chờ đóng gói (Confirmed)';
+            $new_statuses['wc-processing']   = 'Đang đóng gói (Processing)';
+            $new_statuses['wc-shipping']     = 'Đang giao hàng (Shipping)';
             continue;
         }
         $new_statuses[ $key ] = $label;
@@ -58,9 +65,79 @@ add_filter( 'woocommerce_cod_process_payment_order_status', function ( $status, 
 
 add_action( 'woocommerce_order_status_cod-awaiting', 'wc_release_stock_for_order', 11 );
 
+// Chặn tự hủy đối với COD; cho phép hủy tự động với SePay quá hạn
 add_filter( 'woocommerce_cancel_unpaid_order', function ( $cancel, $order ) {
-    return 'cod' === $order->get_payment_method() ? false : $cancel;
+    if ( ! $order ) {
+        return $cancel;
+    }
+    if ( 'cod' === $order->get_payment_method() ) {
+        return false;
+    }
+    if ( mammart_is_sepay_payment_method( $order->get_payment_method() ) ) {
+        return 'Paid' !== $order->get_meta( '_mammart_payment_status' );
+    }
+    return $cancel;
 }, 10, 2 );
+
+/**
+ * Tự động hủy đơn SePay quá 24 giờ chưa thanh toán (quét cả pending lẫn on-hold).
+ * Chạy cùng hook cron woocommerce_cancel_unpaid_orders của WooCommerce.
+ */
+function mammart_cancel_expired_unpaid_sepay_orders() {
+    $cutoff_ts = current_time( 'timestamp', true ) - DAY_IN_SECONDS;
+
+    $candidates = wc_get_orders( array(
+        'limit'        => 50,
+        'status'       => array( 'wc-pending', 'wc-on-hold' ),
+        'date_created' => '<=' . $cutoff_ts,
+        'orderby'      => 'ID',
+        'order'        => 'ASC',
+    ) );
+
+    foreach ( $candidates as $candidate ) {
+        if ( ! is_a( $candidate, 'WC_Order' ) ) {
+            continue;
+        }
+        if ( $candidate->get_meta( '_mammart_sample_code' ) ) {
+            continue;
+        }
+        if ( ! mammart_is_sepay_payment_method( $candidate->get_payment_method() ) ) {
+            continue;
+        }
+        if ( 'Paid' === $candidate->get_meta( '_mammart_payment_status' ) ) {
+            continue;
+        }
+
+        $lock = mammart_acquire_workflow_lock( 'order:' . $candidate->get_id() );
+        if ( ! $lock ) {
+            continue;
+        }
+
+        try {
+            $fresh = wc_get_order( $candidate->get_id() );
+            if ( ! $fresh || ! $fresh->has_status( array( 'pending', 'on-hold' ) ) ) {
+                continue;
+            }
+            if ( 'Paid' === $fresh->get_meta( '_mammart_payment_status' ) ) {
+                continue;
+            }
+
+            $now_iso = current_time( 'c' );
+            $fresh->update_meta_data( '_mammart_cancel_reason', 'Quá hạn thanh toán SePay 24 giờ' );
+            $fresh->update_meta_data( '_mammart_cancelled_by', 'system' );
+            $fresh->update_meta_data( '_mammart_cancelled_at', $now_iso );
+            $fresh->save();
+
+            $fresh->update_status(
+                'cancelled',
+                '[HỆ THỐNG TỰ HỦY - QUÁ 24H] Đơn SePay chưa thanh toán sau 24 giờ -> Tự động chuyển Cancelled (cancelled_by: system), không cộng hoàn tồn.'
+            );
+        } finally {
+            mammart_release_workflow_lock( $lock );
+        }
+    }
+}
+add_action( 'woocommerce_cancel_unpaid_orders', 'mammart_cancel_expired_unpaid_sepay_orders', 20 );
 
 // Với COD, WooCommerce chỉ ghi ngày thu tiền khi đơn đã giao xong.
 add_filter( 'woocommerce_payment_complete_order_status', function ( $status, $order_id, $order ) {
@@ -77,11 +154,63 @@ add_filter( 'woocommerce_order_is_paid', function ( $is_paid, $order ) {
 
 /**
  * =========================================================================
+ * 1B. GHI NHẬN CÁC MỐC THỜI GIAN CHUẨN (packing_started_at, completed_at, cancelled_at)
+ * =========================================================================
+ */
+add_action( 'woocommerce_order_status_processing', function ( $order_id, $order ) {
+    if ( ! $order ) {
+        $order = wc_get_order( $order_id );
+    }
+    if ( ! $order ) {
+        return;
+    }
+    if ( ! $order->get_meta( '_mammart_packing_started_at' ) ) {
+        $now_iso = current_time( 'c' );
+        $order->update_meta_data( '_mammart_packing_started_at', $now_iso );
+        $order->add_order_note( '[ĐÓNG GÓI] Bắt đầu đóng gói đơn hàng (packing_started_at: ' . $now_iso . ').' );
+        $order->save();
+
+        if ( function_exists( 'mammart_sync_contract_export_files' ) ) {
+            mammart_sync_contract_export_files();
+        }
+    }
+}, 10, 2 );
+
+add_action( 'woocommerce_order_status_completed', function ( $order_id, $order ) {
+    if ( ! $order ) {
+        $order = wc_get_order( $order_id );
+    }
+    if ( $order && ! $order->get_meta( '_mammart_completed_at' ) ) {
+        $order->update_meta_data( '_mammart_completed_at', current_time( 'c' ) );
+        $order->save();
+    }
+}, 10, 2 );
+
+add_action( 'woocommerce_order_status_cancelled', function ( $order_id, $order ) {
+    if ( ! $order ) {
+        $order = wc_get_order( $order_id );
+    }
+    if ( $order && ! $order->get_meta( '_mammart_cancelled_at' ) ) {
+        $order->update_meta_data( '_mammart_cancelled_at', current_time( 'c' ) );
+        $order->save();
+    }
+}, 10, 2 );
+
+add_action( 'woocommerce_order_status_refund-pending', function ( $order_id, $order ) {
+    if ( ! $order ) {
+        $order = wc_get_order( $order_id );
+    }
+    if ( $order && ! $order->get_meta( '_mammart_cancelled_at' ) ) {
+        $order->update_meta_data( '_mammart_cancelled_at', current_time( 'c' ) );
+        $order->save();
+    }
+}, 10, 2 );
+
+/**
+ * =========================================================================
  * 2. KIỂM SOÁT TỒN KHO: KHÔNG TRỪ LÚC TẠO ĐƠN - CHỈ TRỪ 1 LẦN KHI PAID / DUYỆT COD
  * =========================================================================
  */
-
-// 2.1. Ghi chú lúc tạo đơn: chưa trừ tồn kho để tránh đơn SePay chưa thanh toán giam hàng 24h
 function mammart_note_no_stock_deduct_at_checkout( $order ) {
     if ( ! $order || 'yes' === $order->get_meta( '_mammart_checkout_noted' ) ) {
         return;
@@ -93,7 +222,6 @@ function mammart_note_no_stock_deduct_at_checkout( $order ) {
 add_action( 'woocommerce_checkout_order_created', 'mammart_note_no_stock_deduct_at_checkout', 10 );
 add_action( 'woocommerce_store_api_checkout_order_processed', 'mammart_note_no_stock_deduct_at_checkout', 10 );
 
-// 2.2. Chặn WooCommerce tự động trừ kho mặc định; chỉ mở khóa khi hàm kiểm tra của Mầm Mart gọi
 add_filter( 'woocommerce_can_reduce_order_stock', function ( $can_reduce, $order ) {
     if ( ! $order || 'yes' === $order->get_meta( '_mammart_stock_deducted' ) ) {
         return false;
@@ -114,10 +242,6 @@ function mammart_release_workflow_lock( $lock ) {
     $wpdb->get_var( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', $lock ) );
 }
 
-/**
- * Kiểm tra tồn kho thực tế và trừ kho 1 lần duy nhất.
- * Trả về true nếu đủ hàng & đã trừ thành công; trả về false nếu hết hàng.
- */
 function mammart_check_and_deduct_stock_once( $order, $source_label ) {
     global $wpdb;
 
@@ -125,12 +249,10 @@ function mammart_check_and_deduct_stock_once( $order, $source_label ) {
         return false;
     }
 
-    // Cờ chống trừ lặp 2 lần
     if ( 'yes' === $order->get_meta( '_mammart_stock_deducted' ) ) {
         return true;
     }
 
-    // Các biến thể có thể cùng lấy tồn từ sản phẩm cha.
     $required_stock = array();
     $managed_items  = array();
     foreach ( $order->get_items() as $item ) {
@@ -144,13 +266,12 @@ function mammart_check_and_deduct_stock_once( $order, $source_label ) {
             }
             continue;
         }
-        $stock_id = $product->get_stock_managed_by_id();
+        $stock_id        = $product->get_stock_managed_by_id();
         $managed_items[] = $item;
         $required_stock[ $stock_id ] = ( $required_stock[ $stock_id ] ?? 0 )
             + max( 0, $item->get_quantity() - (float) $item->get_meta( '_reduced_stock' ) );
     }
 
-    // Khóa theo cùng thứ tự cho COD và SePay, rồi đọc tồn mới nhất từ database.
     ksort( $required_stock, SORT_NUMERIC );
     $locks = array();
     try {
@@ -159,7 +280,7 @@ function mammart_check_and_deduct_stock_once( $order, $source_label ) {
             if ( ! $lock ) {
                 return false;
             }
-            $locks[] = $lock;
+            $locks[]   = $lock;
             $available = $wpdb->get_var( $wpdb->prepare(
                 "SELECT meta_value FROM {$wpdb->postmeta} WHERE post_id = %d AND meta_key = '_stock' LIMIT 1",
                 $stock_id
@@ -191,11 +312,6 @@ function mammart_check_and_deduct_stock_once( $order, $source_label ) {
     }
 }
 
-/**
- * 2.3. Xử lý khi SePay báo Paid:
- * - Đủ hàng -> Trừ kho 1 lần & chuyển sang Confirmed (Chờ đóng gói)
- * - Hết hàng lúc tiền về -> Không trừ kho, chuyển thẳng Refund_Pending (hoàn 100% gồm phí ship)
- */
 function mammart_process_sepay_paid_order( $order_id, $order = null ) {
     static $processed = array();
     if ( isset( $processed[ $order_id ] ) ) {
@@ -240,10 +356,7 @@ function mammart_process_sepay_paid_order( $order_id, $order = null ) {
 add_action( 'woocommerce_order_status_on-hold_to_processing', 'mammart_process_sepay_paid_order', 20, 2 );
 add_action( 'woocommerce_order_status_pending_to_processing', 'mammart_process_sepay_paid_order', 20, 2 );
 
-/**
- * 2.4. Kiểm tra trước khi WooCommerce lưu trạng thái COD từ màn hình sửa đơn.
- * Khóa cùng tài nguyên với yêu cầu tự hủy để không duyệt/đóng gói trên trạng thái cũ.
- */
+// Kiểm tra luồng chuyển trạng thái COD trên Admin
 $mammart_cod_status_locks = array();
 add_action( 'woocommerce_before_order_object_save', function ( $order ) use ( &$mammart_cod_status_locks ) {
     if ( ! $order->get_id() || 'cod' !== $order->get_payment_method()
@@ -262,7 +375,7 @@ add_action( 'woocommerce_before_order_object_save', function ( $order ) use ( &$
     $current = new WC_Order( $order->get_id() );
     $from    = $current->get_status();
     $to      = $order->get_status();
-    $waiting = array( 'cod-awaiting', 'on-hold', 'pending' ); // Bao gồm đơn COD cũ.
+    $waiting = array( 'cod-awaiting', 'on-hold', 'pending' );
     if ( $from === $to ) {
         return;
     }
@@ -310,9 +423,7 @@ add_action( 'admin_notices', function () {
     }
 } );
 
-/**
- * 2.5. Hoàn tồn kho 1 lần duy nhất khi đơn bị Hủy / Chờ hoàn tiền (chỉ hoàn nếu trước đó đã trừ tồn)
- */
+// 2.5. Hoàn tồn kho 1 lần duy nhất khi đơn bị Hủy / Chờ hoàn tiền
 function mammart_restock_order_once( $order ) {
     if ( ! $order || 'yes' === $order->get_meta( '_mammart_stock_restocked' ) ) {
         return;
@@ -341,7 +452,40 @@ add_action( 'woocommerce_order_status_refund-pending', function ( $order_id, $or
 
 /**
  * =========================================================================
- * 3. METABOX ADMIN: XEM CỜ TỒN KHO, ĐỐI SOÁT TIỀN TRỄ & ADMIN HỦY KÈM LÝ DO
+ * 2B. KHÓA SỬA ĐƠN ĐÃ ĐẶT Ở ADMIN (X5): CHẶN SỬA MÓN, SỐ LƯỢNG, PHÍ SHIP, ĐỊA CHỈ
+ * =========================================================================
+ */
+add_filter( 'wc_order_is_editable', function ( $is_editable, $order ) {
+    if ( ! $order ) {
+        return $is_editable;
+    }
+    return in_array( $order->get_status(), array( 'auto-draft', 'checkout-draft' ), true );
+}, 99, 2 );
+
+add_action( 'admin_footer', function () {
+    $screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+    if ( ! $screen || ! in_array( $screen->id, array( 'woocommerce_page_wc-orders', 'shop_order' ), true ) ) {
+        return;
+    }
+    ?>
+    <script>
+    document.addEventListener('DOMContentLoaded', function () {
+        var statusEl = document.getElementById('order_status');
+        if (!statusEl) return;
+        var st = statusEl.value || '';
+        if (st && st !== 'wc-auto-draft' && st !== 'wc-checkout-draft') {
+            document.querySelectorAll('#order_data .edit_address').forEach(function (btn) {
+                btn.style.display = 'none';
+            });
+        }
+    });
+    </script>
+    <?php
+} );
+
+/**
+ * =========================================================================
+ * 3. METABOX ADMIN: CỜ TỒN KHO, MỐC THỜI GIAN, HỦY KÈM LÝ DO & HOÀN TIỀN THỦ CÔNG
  * =========================================================================
  */
 add_action( 'add_meta_boxes', function () {
@@ -365,19 +509,35 @@ function mammart_render_admin_workflow_metabox( $post_or_order ) {
 
     wp_nonce_field( 'mammart_admin_workflow_save', 'mammart_admin_workflow_nonce' );
 
-    $is_deducted      = ( 'yes' === $order->get_meta( '_mammart_stock_deducted' ) );
-    $is_restocked     = ( 'yes' === $order->get_meta( '_mammart_stock_restocked' ) );
-    $manual_reconcile = ( 'yes' === $order->get_meta( '_mammart_manual_reconcile' ) );
-    $refund_amount    = $order->get_meta( '_mammart_refund_amount' );
-    $cancel_reason    = $order->get_meta( '_mammart_cancel_reason' );
-    $cancelled_by     = $order->get_meta( '_mammart_cancelled_by' );
+    $is_deducted         = ( 'yes' === $order->get_meta( '_mammart_stock_deducted' ) );
+    $is_restocked        = ( 'yes' === $order->get_meta( '_mammart_stock_restocked' ) );
+    $manual_reconcile    = ( 'yes' === $order->get_meta( '_mammart_manual_reconcile' ) );
+    $packing_started_at  = $order->get_meta( '_mammart_packing_started_at' );
+    $completed_at        = $order->get_meta( '_mammart_completed_at' );
+    $cancelled_at        = $order->get_meta( '_mammart_cancelled_at' );
+    $refund_amount       = $order->get_meta( '_mammart_refund_amount' );
+    $refunded_at         = $order->get_meta( '_mammart_refunded_at' );
+    $refund_reference    = $order->get_meta( '_mammart_refund_reference' );
+    $cancel_reason       = $order->get_meta( '_mammart_cancel_reason' );
+    $cancelled_by        = $order->get_meta( '_mammart_cancelled_by' );
     $cancelled_by_labels = array( 'admin' => 'Admin', 'customer' => 'Khách hàng', 'system' => 'Hệ thống' );
     ?>
     <div style="font-size:13px; line-height:1.5;">
         <p style="margin-bottom:6px;">
             <strong>Cờ tồn kho:</strong><br>
-            • Đã trừ tồn (1 lần): <strong><?php echo $is_deducted ? '✅ Có' : '⏳ Chưa trừ'; ?></strong><br>
-            • Đã hoàn tồn (1 lần): <strong><?php echo $is_restocked ? '✅ Đã xử lý' : '— Chưa'; ?></strong>
+            - Đã trừ tồn (1 lần): <strong><?php echo $is_deducted ? '✅ Có' : '⏳ Chưa trừ'; ?></strong><br>
+            - Đã hoàn tồn (1 lần): <strong><?php echo $is_restocked ? '✅ Đã xử lý' : '— Chưa'; ?></strong>
+        </p>
+
+        <p style="margin-bottom:6px; font-size:12px; color:#50575e;">
+            <strong>Mốc thời gian xử lý:</strong><br>
+            - Bắt đầu đóng gói: <code><?php echo esc_html( $packing_started_at ?: 'Chưa bắt đầu' ); ?></code><br>
+            <?php if ( $completed_at ) : ?>
+                - Hoàn thành: <code><?php echo esc_html( $completed_at ); ?></code><br>
+            <?php endif; ?>
+            <?php if ( $cancelled_at ) : ?>
+                - Thời điểm hủy: <code><?php echo esc_html( $cancelled_at ); ?></code><br>
+            <?php endif; ?>
         </p>
 
         <?php if ( $manual_reconcile ) : ?>
@@ -387,10 +547,24 @@ function mammart_render_admin_workflow_metabox( $post_or_order ) {
             </div>
         <?php endif; ?>
 
-        <?php if ( $refund_amount ) : ?>
-            <p style="margin:6px 0; color:#b32d2e;">
-                <strong>Mức hoàn tiền (100% gồm ship):</strong> <?php echo wp_kses_post( wc_price( $refund_amount ) ); ?>
-            </p>
+        <?php if ( $refund_amount || $manual_reconcile || $order->has_status( 'refund-pending' ) ) : ?>
+            <div style="padding:8px; margin:8px 0; background:#f6f7f7; border-left:3px solid #2271b1;">
+                <strong>Thông tin hoàn tiền thủ công:</strong><br>
+                <?php if ( $refunded_at ) : ?>
+                    - Số tiền đã hoàn: <strong><?php echo wp_kses_post( wc_price( $refund_amount ) ); ?></strong><br>
+                    - Thời gian hoàn: <code><?php echo esc_html( $refunded_at ); ?></code><br>
+                    - Mã GD hoàn: <code><?php echo esc_html( $refund_reference ?: 'N/A' ); ?></code>
+                <?php else : ?>
+                    <label style="display:block; margin-top:4px;">Số tiền hoàn (đ):</label>
+                    <input type="number" step="1" name="mammart_refund_amount_input" value="<?php echo esc_attr( $refund_amount ? $refund_amount : $order->get_total() ); ?>" style="width:100%; margin-bottom:4px;">
+                    <label style="display:block;">Mã giao dịch hoàn tiền:</label>
+                    <input type="text" name="mammart_refund_reference_input" value="<?php echo esc_attr( $refund_reference ); ?>" placeholder="VD: REF26112901" style="width:100%; margin-bottom:6px;">
+                    <label>
+                        <input type="checkbox" name="mammart_confirm_manual_refund" value="yes">
+                        Xác nhận đã hoàn tiền thủ công
+                    </label>
+                <?php endif; ?>
+            </div>
         <?php endif; ?>
 
         <hr>
@@ -431,6 +605,29 @@ add_action( 'woocommerce_process_shop_order_meta', function ( $order_id ) {
         return;
     }
 
+    // Lưu xác nhận hoàn tiền thủ công nếu Admin nhập
+    if ( isset( $_POST['mammart_confirm_manual_refund'] ) && 'yes' === $_POST['mammart_confirm_manual_refund'] && ! $order->get_meta( '_mammart_refunded_at' ) ) {
+        $ref_amt = isset( $_POST['mammart_refund_amount_input'] ) ? (float) $_POST['mammart_refund_amount_input'] : (float) $order->get_total();
+        $ref_ref = sanitize_text_field( wp_unslash( $_POST['mammart_refund_reference_input'] ?? '' ) );
+        $now_iso = current_time( 'c' );
+
+        $order->update_meta_data( '_mammart_refund_amount', $ref_amt );
+        $order->update_meta_data( '_mammart_refund_reference', $ref_ref );
+        $order->update_meta_data( '_mammart_refunded_at', $now_iso );
+        $order->update_meta_data( '_mammart_payment_status', 'Refunded' );
+        $order->add_order_note( sprintf(
+            '[HOÀN TIỀN THỦ CÔNG] Đã hoàn %s lúc %s (Mã GD hoàn: %s).',
+            wp_strip_all_tags( wc_price( $ref_amt ) ),
+            $now_iso,
+            $ref_ref ?: 'N/A'
+        ) );
+        $order->save();
+
+        if ( function_exists( 'mammart_sync_contract_export_files' ) ) {
+            mammart_sync_contract_export_files();
+        }
+    }
+
     if ( isset( $_POST['mammart_admin_do_cancel'] ) && 'yes' === $_POST['mammart_admin_do_cancel'] ) {
         $is_running   = true;
         $admin_reason = sanitize_text_field( wp_unslash( $_POST['mammart_admin_cancel_reason'] ?? '' ) );
@@ -440,6 +637,7 @@ add_action( 'woocommerce_process_shop_order_meta', function ( $order_id ) {
 
         $order->update_meta_data( '_mammart_cancel_reason', $admin_reason );
         $order->update_meta_data( '_mammart_cancelled_by', 'admin' );
+        $order->update_meta_data( '_mammart_cancelled_at', current_time( 'c' ) );
 
         if ( 'Paid' === $order->get_meta( '_mammart_payment_status' ) ) {
             $refund_total = $order->get_total();
@@ -459,21 +657,22 @@ add_action( 'woocommerce_process_shop_order_meta', function ( $order_id ) {
 
 /**
  * =========================================================================
- * 4. KHÁCH TỰ HỦY Ở Pending / On-Hold / Confirmed; KHÓA KHI SANG Processing
+ * 4. TRANG "ĐƠN HÀNG CỦA TÔI" (X4) & KHÁCH TỰ HỦY TRƯỚC KHI ĐÓNG GÓI
  * =========================================================================
  */
 function mammart_can_customer_cancel_order( $order ) {
     if ( ! $order ) {
         return false;
     }
-    // Confirmed = Đã xác nhận / Chờ đóng gói -> khách VẪN tự hủy được
-    // Processing = Đang đóng gói -> KHÓA nút hủy
     return $order->has_status( array( 'pending', 'on-hold', 'cod-awaiting', 'confirmed' ) );
 }
 
-// COD và SePay dùng biểu mẫu có lý do thay cho liên kết hủy mặc định của WooCommerce.
 add_filter( 'woocommerce_valid_order_statuses_for_cancel', function ( $statuses, $order ) {
-    return $order && in_array( $order->get_payment_method(), array( 'cod', 'mammart_sepay' ), true ) ? array() : $statuses;
+    if ( ! $order ) {
+        return $statuses;
+    }
+    $pm = $order->get_payment_method();
+    return ( 'cod' === $pm || mammart_is_sepay_payment_method( $pm ) ) ? array() : $statuses;
 }, 10, 2 );
 
 function mammart_customer_cancel_reasons() {
@@ -485,6 +684,39 @@ function mammart_customer_cancel_reasons() {
         'Lý do khác',
     );
 }
+
+// Hiển thị rõ trạng thái, payment_method chuẩn và các mốc thời gian trên trang Chi tiết đơn của khách
+add_action( 'woocommerce_order_details_after_order_table', function ( $order ) {
+    if ( ! is_user_logged_in() || (int) $order->get_user_id() !== get_current_user_id() ) {
+        return;
+    }
+
+    $pm_norm            = function_exists( 'mammart_normalize_payment_method' ) ? mammart_normalize_payment_method( $order->get_payment_method() ) : $order->get_payment_method();
+    $pay_status         = $order->get_meta( '_mammart_payment_status' ) ?: ( $order->has_status( 'completed' ) ? 'Paid' : 'Unpaid' );
+    $packing_started_at = $order->get_meta( '_mammart_packing_started_at' );
+    $completed_at       = $order->get_meta( '_mammart_completed_at' );
+    $cancelled_at       = $order->get_meta( '_mammart_cancelled_at' );
+    $refunded_at        = $order->get_meta( '_mammart_refunded_at' );
+    $refund_ref         = $order->get_meta( '_mammart_refund_reference' );
+
+    echo '<div style="margin-top:20px; padding:16px; border:1px solid #dcdcde; border-radius:8px; background:#ffffff;">';
+    echo '<h3 style="margin-top:0; margin-bottom:10px;">Thông tin xử lý & Thanh toán đơn hàng</h3>';
+    echo '<ul style="margin:0; padding-left:18px; line-height:1.7;">';
+    echo '<li><strong>Trạng thái đơn hàng:</strong> ' . esc_html( wc_get_order_status_name( $order->get_status() ) ) . '</li>';
+    echo '<li><strong>Phương thức thanh toán:</strong> <code>' . esc_html( $pm_norm ) . '</code> — Trạng thái thanh toán: <strong>' . esc_html( $pay_status ) . '</strong></li>';
+    echo '<li><strong>Thời điểm bắt đầu đóng gói:</strong> ' . ( $packing_started_at ? '<code>' . esc_html( $packing_started_at ) . '</code>' : '<em>Chưa bắt đầu đóng gói</em>' ) . '</li>';
+    if ( $completed_at ) {
+        echo '<li><strong>Thời điểm hoàn thành:</strong> <code>' . esc_html( $completed_at ) . '</code></li>';
+    }
+    if ( $cancelled_at ) {
+        echo '<li><strong>Thời điểm hủy đơn:</strong> <code>' . esc_html( $cancelled_at ) . '</code></li>';
+    }
+    if ( $refunded_at ) {
+        echo '<li><strong>Đã hoàn tiền thủ công lúc:</strong> <code>' . esc_html( $refunded_at ) . '</code> (Mã GD hoàn: <code>' . esc_html( $refund_ref ?: 'N/A' ) . '</code>)</li>';
+    }
+    echo '</ul>';
+    echo '</div>';
+}, 5 );
 
 add_action( 'woocommerce_order_details_after_order_table', function ( $order ) {
     if ( ! is_user_logged_in() || (int) $order->get_user_id() !== get_current_user_id() ) {
@@ -534,7 +766,7 @@ add_action( 'woocommerce_order_details_after_order_table', function ( $order ) {
         </form>
     </div>
     <?php
-} );
+}, 15 );
 
 add_action( 'template_redirect', function () {
     if ( ! isset( $_POST['mammart_submit_cancel'], $_POST['mammart_cancel_order_id'] ) ) {
@@ -573,6 +805,7 @@ add_action( 'template_redirect', function () {
 
         $order->update_meta_data( '_mammart_cancel_reason', $reason );
         $order->update_meta_data( '_mammart_cancelled_by', 'customer' );
+        $order->update_meta_data( '_mammart_cancelled_at', current_time( 'c' ) );
 
         if ( 'Paid' === $order->get_meta( '_mammart_payment_status' ) ) {
             $refund_total = $order->get_total();
