@@ -75,9 +75,11 @@ function mm_cp_handle_post() {
 		'birth_date'       => $dob,
 		'dob_consent_at'   => $now,
 		'is_primary'       => $first ? 1 : 0,
+		'dob_version'      => 1,
 		'created_at'       => $now,
 		'updated_at'       => $now,
 	) );
+	do_action( 'mm_cp_dob_approved', mm_cp_dob_event( (int) $wpdb->insert_id ) ); // T3: hồ sơ mới = DOB phiên bản 1
 	// Opt-in marketing: CHỈ khi khách tự tích; không tích sẵn; cấp tài khoản.
 	if ( ! empty( $_POST['marketing_optin'] ) && ! mm_cp_marketing_granted( $uid ) ) {
 		$wpdb->insert( mm_cp_t( 'marketing_consent' ), array( 'customer_id' => $uid, 'status' => 'granted', 'granted_at' => $now ) );
