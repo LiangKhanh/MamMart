@@ -231,4 +231,29 @@ final class RecurringPlan
             'source_order_id' => $this->initialOrderId,
         ];
     }
+
+    /** Export the mutable state needed to resume an existing domain plan. */
+    public function persistenceState(): array
+    {
+        return $this->snapshot() + [
+            'initial_order_cancelled' => $this->initialOrderCancelled,
+            'order_periods' => $this->orderPeriods,
+            'finished_orders' => $this->finishedOrders,
+        ];
+    }
+
+    /** Restore state written by the LO repository after the initial order has been bound. */
+    public static function restore(array $state): self
+    {
+        $plan = new self(
+            $state['plan_id'], $state['customer_id'], $state['product_id'], $state['source_order_id'],
+            $state['quantity'], $state['frequency_days'], $state['variation_id'],
+        );
+        $plan->status = $state['status'];
+        $plan->nextExpectedDate = $state['next_expected_date'];
+        $plan->initialOrderCancelled = $state['initial_order_cancelled'];
+        $plan->orderPeriods = $state['order_periods'];
+        $plan->finishedOrders = $state['finished_orders'];
+        return $plan;
+    }
 }
