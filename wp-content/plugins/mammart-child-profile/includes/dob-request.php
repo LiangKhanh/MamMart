@@ -89,7 +89,8 @@ add_action( 'admin_post_mm_cp_review', function () {
 				wp_safe_redirect( add_query_arg( array( 'page' => 'mm-dob-requests', 'mm_msg' => 'Không duyệt được: ngày sinh không hợp lệ hoặc trùng hồ sơ khác. Hãy từ chối.' ), admin_url( 'admin.php' ) ) ); exit;
 			}
 			$m = mm_cp_age_months( $req['new_birth_date'] );
-			$wpdb->update( mm_cp_t( 'child_profile' ), array( 'birth_date' => $req['new_birth_date'], 'current_stage_id' => mm_cp_stage_for( (int) $m, mm_cp_stages() ), 'updated_at' => $now ), array( 'child_id' => $req['child_id'] ) );
+			$wpdb->update( mm_cp_t( 'child_profile' ), array( 'birth_date' => $req['new_birth_date'], 'current_stage_id' => mm_cp_stage_for( (int) $m, mm_cp_stages() ), 'dob_version' => (int) $child['dob_version'] + 1, 'updated_at' => $now ), array( 'child_id' => $req['child_id'] ) );
+			do_action( 'mm_cp_dob_approved', mm_cp_dob_event( (int) $req['child_id'] ) ); // T3: tăng dob_version + phát sự kiện cho PH
 			$status = 'approved'; $msg = 'Đã duyệt: cập nhật ngày sinh và nhóm tuổi.'; // không cấp mã hồ sơ mới
 		}
 		$wpdb->update( mm_cp_t( 'dob_change_request' ), array( 'status' => $status, 'reviewed_by' => get_current_user_id(), 'reviewed_at' => $now ), array( 'request_id' => $rid ) );
