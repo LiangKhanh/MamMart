@@ -1,0 +1,48 @@
+{
+    "executed_at_utc": "2026-12-01T03:22:39+00:00",
+    "candidate_base": "bf4e8c0",
+    "leader_approval_verified": false,
+    "live_wordpress_executed": false,
+    "results": [
+        {
+            "path": "wp-content\/plugins\/mammart-child-profile\/includes\/profile.php",
+            "status": "PASS",
+            "execution": "STATIC_SOURCE_CONTRACT",
+            "sha256": "b1f7f51b6976cd21ba0ecf3d5c1b7cb862ad29634335ae2c295487ac1201dc28"
+        },
+        {
+            "path": "wp-content\/plugins\/mammart-child-profile\/includes\/audience.php",
+            "status": "PASS",
+            "execution": "STATIC_SOURCE_CONTRACT",
+            "sha256": "01e2070640c493c1a53134eec3275962159d1ca5e8fb8dbac50a06aae274d704"
+        },
+        {
+            "path": "wp-content\/plugins\/mammart-child-profile\/includes\/dob-request.php",
+            "status": "PASS",
+            "execution": "STATIC_SOURCE_CONTRACT",
+            "sha256": "882bfbe26e79f9db4cbb97b8a9cf7a274655d55abe93bd83760efdbfb5749f99"
+        },
+        {
+            "path": "wp-content\/plugins\/mammart-provinces\/contract-events-and-samples.php",
+            "status": "PASS",
+            "execution": "STATIC_SOURCE_CONTRACT",
+            "sha256": "dc0ca52b7db07d04c1f95a5113ec2d76f19e6969c539995d19cb549f8cd6b97b"
+        },
+        {
+            "path": "wp-content\/mu-plugins\/mammart-account-orders.php",
+            "status": "PASS",
+            "execution": "STATIC_SOURCE_CONTRACT",
+            "sha256": "1a4a6c3b07f8cb4a5708b8565e65af27e8b7c833d21fe0db491c90e2eff06ebb"
+        },
+        {
+            "path": "YL age.php versus PH calendar boundary",
+            "status": "PASS",
+            "execution": "ACTUAL_YL_PURE_FUNCTION_WITH_FAKE_CLOCK",
+            "yl_months": 6,
+            "ph_decision": {
+                "status": "PENDING_POLICY",
+                "reason": "DOB_DAY_29_31"
+            }
+        }
+    ]
+}

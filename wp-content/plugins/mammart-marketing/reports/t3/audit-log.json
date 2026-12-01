@@ -1,0 +1,161 @@
+{
+    "label": "SIMULATION ONLY",
+    "entries": [
+        {
+            "at_utc": "2026-12-01T03:22:39+00:00",
+            "action": "validation",
+            "data": {
+                "status": "WRONG_OWNER",
+                "customer_id": 202
+            }
+        },
+        {
+            "at_utc": "2026-12-01T03:22:39+00:00",
+            "action": "reserved",
+            "data": {
+                "status": "RESERVED",
+                "baby_id": 101
+            }
+        },
+        {
+            "at_utc": "2026-12-01T03:22:39+00:00",
+            "action": "issue",
+            "data": {
+                "status": "ISSUED",
+                "coupon_id": 901,
+                "baby_id": 101
+            }
+        },
+        {
+            "at_utc": "2026-12-01T03:22:39+00:00",
+            "action": "issue",
+            "data": {
+                "status": "ALREADY_ISSUED",
+                "coupon_id": 901,
+                "baby_id": 101
+            }
+        },
+        {
+            "at_utc": "2026-12-01T03:22:39+00:00",
+            "action": "reserved",
+            "data": {
+                "status": "RESERVED",
+                "baby_id": 101
+            }
+        },
+        {
+            "at_utc": "2026-12-01T03:22:39+00:00",
+            "action": "recovery",
+            "data": {
+                "status": "BLOCKED",
+                "reason": "COUPON_LINK_RETRY_REQUIRED",
+                "baby_id": 101
+            }
+        },
+        {
+            "at_utc": "2026-12-01T03:22:39+00:00",
+            "action": "issue",
+            "data": {
+                "status": "ISSUED",
+                "coupon_id": 901,
+                "baby_id": 101
+            }
+        },
+        {
+            "at_utc": "2026-12-01T03:22:39+00:00",
+            "action": "reserved",
+            "data": {
+                "status": "RESERVED",
+                "baby_id": 101
+            }
+        },
+        {
+            "at_utc": "2026-12-01T03:22:39+00:00",
+            "action": "issue",
+            "data": {
+                "status": "ISSUED",
+                "coupon_id": 901,
+                "baby_id": 101
+            }
+        },
+        {
+            "at_utc": "2026-12-01T03:22:39+00:00",
+            "action": "mail-simulation",
+            "data": {
+                "status": "FAILED",
+                "coupon_id": 901
+            }
+        },
+        {
+            "at_utc": "2026-12-01T03:22:39+00:00",
+            "action": "mail-simulation",
+            "data": {
+                "status": "SIMULATED_SENT",
+                "coupon_id": 901
+            }
+        },
+        {
+            "at_utc": "2026-12-01T03:22:39+00:00",
+            "action": "issue",
+            "data": {
+                "status": "ALREADY_ISSUED",
+                "coupon_id": 901,
+                "baby_id": 101
+            }
+        },
+        {
+            "at_utc": "2026-12-01T03:22:39+00:00",
+            "action": "order-observation",
+            "data": {
+                "status": "PENDING_POLICY",
+                "reason": "ORDER_USAGE_MAPPING_UNCONFIRMED",
+                "order_id": 401
+            }
+        },
+        {
+            "at_utc": "2026-12-01T03:22:39+00:00",
+            "action": "order-observation",
+            "data": {
+                "status": "PENDING_POLICY",
+                "reason": "ORDER_USAGE_MAPPING_UNCONFIRMED",
+                "order_id": 401
+            }
+        },
+        {
+            "at_utc": "2026-12-01T03:22:39+00:00",
+            "action": "order-observation",
+            "data": {
+                "status": "PENDING_POLICY",
+                "reason": "ORDER_USAGE_MAPPING_UNCONFIRMED",
+                "order_id": 401
+            }
+        },
+        {
+            "at_utc": "2026-12-01T03:22:39+00:00",
+            "action": "order-observation",
+            "data": {
+                "status": "PENDING_POLICY",
+                "reason": "ORDER_USAGE_MAPPING_UNCONFIRMED",
+                "order_id": 401
+            }
+        },
+        {
+            "at_utc": "2026-12-01T03:22:39+00:00",
+            "action": "order-observation",
+            "data": {
+                "status": "PENDING_POLICY",
+                "reason": "ORDER_USAGE_MAPPING_UNCONFIRMED",
+                "order_id": 401
+            }
+        },
+        {
+            "at_utc": "2026-12-01T03:22:39+00:00",
+            "action": "order-observation",
+            "data": {
+                "status": "PENDING_POLICY",
+                "reason": "ORDER_USAGE_MAPPING_UNCONFIRMED",
+                "order_id": 401
+            }
+        }
+    ]
+}
