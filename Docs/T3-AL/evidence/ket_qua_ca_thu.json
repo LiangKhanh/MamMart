@@ -1,0 +1,298 @@
+[
+  {
+    "id": "TC3-01",
+    "name": "Trang chủ: 3 thẻ giai đoạn là liên kết lọc tuổi (nối YL)",
+    "ok": true,
+    "obs": "liên kết: ['/mammart/cua-hang/?mm_age=0', '/mammart/cua-hang/?mm_age=12', '/mammart/cua-hang/?mm_age=24']",
+    "owner": "AL",
+    "shot": "d-home"
+  },
+  {
+    "id": "TC3-02-0",
+    "name": "Lọc tuổi 0 tháng: đúng tập sản phẩm đã gắn nhãn",
+    "ok": true,
+    "obs": "hiện 3: ['Khăn lau hạ sốt Dr.Papie (5 tờ) cho trẻ từ 0 tháng tuổi', 'Nước giặt Hàn quốc AGA – AE kháng khuẩn & bảo vệ da bé – Moonlight 3L', 'Tã dán Mầm Mart Natural'] | mong đợi 3: ['Tã dán Mầm Mart Natural', 'Khăn lau hạ sốt Dr.Papie (5 tờ) cho trẻ từ 0 tháng tuổi', 'Nước giặt Hàn quốc AGA - AE kháng khuẩn & bảo vệ da bé - Moonlight 3L']",
+    "owner": "",
+    "shot": null
+  },
+  {
+    "id": "TC3-02-18",
+    "name": "Lọc tuổi 18 tháng: đúng tập sản phẩm đã gắn nhãn",
+    "ok": true,
+    "obs": "hiện 3: ['Bộ quần áo cotton cho bé', 'Combo 2 Nước rửa bình sữa kháng khuẩn Animo túi 500ml (Xanh da trời) – Pink plus', 'Nước giặt Hàn quốc AGA – AE kháng khuẩn & bảo vệ da bé – Moonlight 3L'] | mong đợi 3: ['Combo 2 Nước rửa bình sữa kháng khuẩn Animo túi 500ml (Xanh da trời) - Pink plus', 'Bộ quần áo cotton cho bé', 'Nước giặt Hàn quốc AGA - AE kháng khuẩn & bảo vệ da bé - Moonlight 3L']",
+    "owner": "",
+    "shot": null
+  },
+  {
+    "id": "TC3-02-30",
+    "name": "Lọc tuổi 30 tháng: đúng tập sản phẩm đã gắn nhãn",
+    "ok": true,
+    "obs": "hiện 3: ['Bộ quần áo cotton cho bé', 'Combo 2 Nước rửa bình sữa kháng khuẩn Animo chai 500ml (Xanh da trời) – Pink plus', 'Nước giặt Hàn quốc AGA – AE kháng khuẩn & bảo vệ da bé – Moonlight 3L'] | mong đợi 3: ['Bộ quần áo cotton cho bé', 'Combo 2 Nước rửa bình sữa kháng khuẩn Animo chai 500ml (Xanh da trời) - Pink plus', 'Nước giặt Hàn quốc AGA - AE kháng khuẩn & bảo vệ da bé - Moonlight 3L']",
+    "owner": "",
+    "shot": null
+  },
+  {
+    "id": "TC3-03",
+    "name": "Lọc tuổi + khoảng giá ≤200.000đ cùng lúc",
+    "ok": true,
+    "obs": "2 sản phẩm: ['Khăn lau hạ sốt Dr.Papie (5 tờ) cho trẻ từ 0 tháng tuổi', 'Tã dán Mầm Mart Natural']",
+    "owner": "",
+    "shot": null
+  },
+  {
+    "id": "TC3-04",
+    "name": "Ô lọc tuổi (của YL, AL tạo kiểu) giữ giá trị đang lọc, có nút bỏ lọc",
+    "ok": true,
+    "obs": "giá trị ô tuổi: 6; số ô lọc tuổi trên trang: 1",
+    "owner": "AL/YL",
+    "shot": null
+  },
+  {
+    "id": "TC3-05",
+    "name": "Tìm kiếm 'khăn' trên 510 sản phẩm",
+    "ok": true,
+    "obs": "12 kết quả đầu: ['Khăn sữa cotton (set 6 cái)', 'Khăn ướt Mầm Mart 100 tờ', 'Khăn ướt không mùi 80 tờ']",
+    "owner": "",
+    "shot": null
+  },
+  {
+    "id": "TC3-06",
+    "name": "Cửa hàng 510+ sản phẩm: có phân trang, tải ≤ 12/trang",
+    "ok": true,
+    "obs": "12 thẻ/trang, phân trang=True",
+    "owner": "AL",
+    "shot": null
+  },
+  {
+    "id": "TC3-07",
+    "name": "Thanh danh mục theo dữ liệu thật",
+    "ok": true,
+    "obs": "9 mục: ['Tất cả sản phẩm', 'Thực phẩm ăn dặm', 'Sữa bột công thức', 'Chăm sóc da & Vệ sinh', 'Đồ dùng ăn dặm', 'Quần áo & Sơ sinh', 'Tã & Bỉm', 'Ăn dặm', 'Bình sữa & Ty ngậm']",
+    "owner": "",
+    "shot": null
+  },
+  {
+    "id": "TC3-10",
+    "name": "Thêm SP thật (510) vào giỏ, hiện đủ tên/giá/thương hiệu",
+    "ok": true,
+    "obs": "[{'n': 'Khăn lau hạ sốt Dr.Papie (5 tờ) cho trẻ từ 0 tháng tuổi', 'q': '2'}]",
+    "owner": "AL",
+    "shot": "d-cart-real"
+  },
+  {
+    "id": "TC3-11",
+    "name": "Từ giỏ bấm thanh toán (đã đăng nhập) → trang thanh toán",
+    "ok": true,
+    "obs": "/mammart/thanh-toan/",
+    "owner": "AL",
+    "shot": null
+  },
+  {
+    "id": "TC3-12",
+    "name": "Trang thanh toán: có COD và SePay, nhãn tiếng Việt",
+    "ok": true,
+    "obs": "['Phí giao hàng', 'Thanh toán khi nhận hàng (COD)', 'Chuyển khoản ngân hàng qua SePay (QR Code)']",
+    "owner": "NL/AL",
+    "shot": null
+  },
+  {
+    "id": "TC3-13",
+    "name": "Trang thanh toán còn chuỗi tiếng Anh chính?",
+    "ok": true,
+    "obs": "còn tiếng Anh: []",
+    "owner": "AL",
+    "shot": null
+  },
+  {
+    "id": "TC3-14",
+    "name": "Chọn Hồ Chí Minh: phí giao 20.000đ, tổng = hàng + 20.000",
+    "ok": true,
+    "obs": "hàng 310.000; kỳ vọng tổng 330.000; thực tế:  tờ) cho trẻ từ 0 tháng tuổi item: 310.000 ₫ | 310.000 ₫ | Thêm mã giảm giá | Tạm tính | 310.000 ₫ | Phí giao hàng | 20.000 ₫ | Thành tiền | 330.000 ₫",
+    "owner": "NL",
+    "shot": null
+  },
+  {
+    "id": "TC3-15",
+    "name": "Đổi sang Hà Nội: phí giao 30.000đ, tổng = hàng + 30.000",
+    "ok": true,
+    "obs": "kỳ vọng tổng 340.000; thực tế:  tờ) cho trẻ từ 0 tháng tuổi item: 310.000 ₫ | 310.000 ₫ | Thêm mã giảm giá | Tạm tính | 310.000 ₫ | Phí giao hàng | 30.000 ₫ | Thành tiền | 340.000 ₫",
+    "owner": "NL",
+    "shot": null
+  },
+  {
+    "id": "TC3-16",
+    "name": "Đặt COD tại TP.HCM: sang trang đặt hàng thành công",
+    "ok": true,
+    "obs": "/mammart/thanh-toan/order-received/1131/ [mã truy cập ẩn]",
+    "owner": "NL",
+    "shot": null
+  },
+  {
+    "id": "TC3-17",
+    "name": "Đơn COD: trạng thái 'Chờ xác nhận', tổng = hàng + 20.000, CHƯA trừ tồn (trừ khi admin duyệt)",
+    "ok": true,
+    "obs": "trạng thái=wc-cod-awaiting; tổng=330000.00000000; tồn 311→311",
+    "owner": "NL",
+    "shot": null
+  },
+  {
+    "id": "TC3-18",
+    "name": "Trang đặt hàng thành công: nhãn tiếng Việt",
+    "ok": true,
+    "obs": "còn tiếng Anh: []; đoạn: 'Đặt hàng thành công\\n\\nCảm ơn bạn. Đơn hàng đã được ghi nhận.\\n\\nMã đơn:\\n1131\\nNgày:\\n01/12/2026\\nTổng tiền:\\n330.000\\xa0₫\\nEmail:\\[email thử ẩn]\\nThanh toán:\\nThanh'",
+    "owner": "AL",
+    "shot": null
+  },
+  {
+    "id": "TC3-19",
+    "name": "Sau khi đặt: giỏ trống",
+    "ok": true,
+    "obs": "0 dòng",
+    "owner": "NL/AL",
+    "shot": null
+  },
+  {
+    "id": "TC3-20",
+    "name": "Tài khoản → Đơn hàng của tôi: đơn vừa đặt có trong danh sách (LI), cột trạng thái tiếng Việt",
+    "ok": true,
+    "obs": "Đơn hàng của tôi\nMã đơn\tNgày đặt\tTổng tiền\tTrạng thái thanh toán\tTrạng thái xử lý\tThao tác\n#1131\t01/12/2026\t330.000 ₫\tChưa thanh toán\tChờ xác nhận\t\nXem chi tiết\n\n#1129\t01/12/2026\t60.000 ₫\tChưa thanh toán\tChờ xác nhận\t\nXem chi tiết",
+    "owner": "LI",
+    "shot": null
+  },
+  {
+    "id": "TC3-21",
+    "name": "Xem chi tiết đơn của chính mình",
+    "ok": true,
+    "obs": "Chi tiết đơn hàng\n\nMã đơn: #1131\nNgày đặt: 01/12/2026\nTrạng thái thanh toán: Chưa thanh toán\nTrạng thái xử lý: Chờ xác nhận\n\nChi tiết đơn hàng\nSản phẩm\tThành tiền\nKhăn lau hạ sốt Dr.Papie (5 tờ) cho trẻ từ 0 tháng tuổi × 2\t310.000 ₫\nTiền hàng\t310.000 ₫\nGiảm gi",
+    "owner": "LI",
+    "shot": null
+  },
+  {
+    "id": "TC3-22",
+    "name": "Khách B mở đơn của khách A: bị từ chối, không lộ chi tiết",
+    "ok": true,
+    "obs": "Tài khoản Tất cả sản phẩm Thực phẩm ăn dặm Sữa bột công thức Chăm sóc da & Vệ sinh Đồ dùng ăn dặm Quần áo & Sơ sinh Tã & Bỉm Ăn dặm Bình sữa & Ty ngậm Order #11",
+    "owner": "LI",
+    "shot": null
+  },
+  {
+    "id": "TC3-23",
+    "name": "Đơn chưa đóng gói: khách thấy nút hủy đơn (NL)",
+    "ok": true,
+    "obs": "nút: ['Xác nhận hủy đơn hàng']",
+    "owner": "NL",
+    "shot": null
+  },
+  {
+    "id": "TC3-24",
+    "name": "Đặt SePay (mô phỏng) tỉnh khác: phí 30.000, đơn 'Chờ thanh toán', hướng dẫn chuyển khoản hiện ở trang thành công",
+    "ok": true,
+    "obs": "trạng thái=wc-on-hold; tổng=185000.00000000; trang: 'Thanh toán:\\nChuyển khoản ngân hàng qua SePay (QR Code)\\nChi tiết đơn hàng\\nSản phẩm\\tThành tiền\\nKhăn lau hạ sốt Dr.Papie (5 tờ) cho trẻ từ 0 tháng tuổi\\xa0 ×\\xa01\\t155.000\\xa0₫\\nPhí giao:\\t30.000\\xa0₫\\nTổng tiền:\\t185.00'",
+    "owner": "NL",
+    "shot": null
+  },
+  {
+    "id": "TC3-25",
+    "name": "Hết hàng ngay lúc đặt (người khác mua trước): không tạo đơn, báo rõ cho khách",
+    "ok": true,
+    "obs": "URL=/mammart/thanh-toan/; thông báo: ['\"Bộ đồ sơ sinh NB\" đã hết hàng, không thể đặt. Vui lòng xóa khỏi giỏ hàng.', 'Chỉ còn 1 bộ — thử giới hạn số lượng. (Dữ liệu thử)', '\"Bộ đồ sơ sinh NB\" đã hết hàng, không thể đặt. Vui lòng xóa khỏi giỏ hàng.']",
+    "owner": "NL/AL",
+    "shot": null
+  },
+  {
+    "id": "TC3-30",
+    "name": "Khung tài khoản sau ghép: giữ mục của LI/YL, không còn mục giả 'mm-baby'",
+    "ok": true,
+    "obs": "menu: ['Tổng quan', 'Đơn hàng của tôi', 'Hồ sơ bé', 'Kế hoạch nhắc mua', 'Ưu đãi của tôi', 'Địa chỉ', 'Thông tin tài khoản', 'Đăng xuất']",
+    "owner": "AL",
+    "shot": null
+  },
+  {
+    "id": "TC3-31",
+    "name": "Mở 'Hồ sơ bé' (YL) trong khung tài khoản của AL",
+    "ok": true,
+    "obs": "Hồ sơ bé\nTên\tNgày sinh\tTuổi (tháng)\tNhóm tuổi\tSửa ngày sinh\nBé Na\t2026-03-31\t8\t0–12 tháng\t\n Gửi yêu cầu\n\nĐổi ngày sinh cần quản trị viên duyệt.\n\nThêm hồ sơ bé\n\nTên bé *\n\n\nNgày sinh *\n\n\n Tôi đồng ý cho",
+    "owner": "YL/AL",
+    "shot": null
+  },
+  {
+    "id": "TC3-32-mm-offers",
+    "name": "Mục mm-offers: hiện ghi chú rõ chưa có bản thật (PH)",
+    "ok": true,
+    "obs": "Mục này do T2-PH phụ trách.\nChưa có bản thật nối vào khung tài khoản (mới là bản thử độc lập). Khi có, module đăng ký nội dung cho endpoint ",
+    "owner": "AL",
+    "shot": null
+  },
+  {
+    "id": "TC3-32-mm-plans",
+    "name": "Mục mm-plans: hiện ghi chú rõ chưa có bản thật (LO)",
+    "ok": true,
+    "obs": "Mục này do T2-LO phụ trách.\nChưa có bản thật nối vào khung tài khoản (mới là bản thử độc lập). Khi có, module đăng ký nội dung cho endpoint ",
+    "owner": "AL",
+    "shot": null
+  },
+  {
+    "id": "TC3-33",
+    "name": "Tạo hồ sơ bé trong khung tài khoản (YL) rồi thấy trong danh sách",
+    "ok": true,
+    "obs": "child_id=3; trang: 'Đã tạo hồ sơ bé.\\nHồ sơ bé\\nTên\\tNgày sinh\\tTuổi (tháng)\\tNhóm tuổi\\tSửa ngày sinh\\nBé Na\\t2026-03-31\\t8\\t0–12 tháng\\t\\n Gửi yêu cầu\\n\\nĐổi ngày sinh cần '",
+    "owner": "YL",
+    "shot": null
+  },
+  {
+    "id": "TC3-34",
+    "name": "Lọc theo bé đã tạo (≈8 tháng): ra 3 sản phẩm đúng nhãn, ô chọn bé giữ lựa chọn",
+    "ok": true,
+    "obs": "3 sản phẩm; select=3; ['Khăn lau hạ sốt Dr.Papie (5 tờ) cho trẻ từ 0 tháng tuổi', 'Nước giặt Hàn quốc AGA – AE kháng khuẩn & bảo vệ da bé – Moonlight 3L', 'Tã dán Mầm Mart Natural']",
+    "owner": "AL/YL",
+    "shot": null
+  },
+  {
+    "id": "TC3-40",
+    "name": "Điện thoại 390px: cả hành trình (trang chủ → lọc tuổi → chi tiết → giỏ → đăng nhập → thanh toán → đặt COD → xem đơn) hoàn tất",
+    "ok": true,
+    "obs": "đặt xong=True; giỏ 2 dòng",
+    "owner": "AL",
+    "shot": null
+  },
+  {
+    "id": "TC3-41",
+    "name": "Điện thoại: không trang nào tràn ngang",
+    "ok": true,
+    "obs": "tràn ngang: {'home': False, 'shop-age': False, 'shop': False, 'product': False, 'cart': False, 'checkout': False, 'thanks': False, 'orders': False}",
+    "owner": "AL",
+    "shot": null
+  },
+  {
+    "id": "TC3-42",
+    "name": "Điện thoại: nút Thêm vào giỏ cố định ở đáy trang chi tiết",
+    "ok": true,
+    "obs": "position=fixed",
+    "owner": "AL",
+    "shot": "m-product"
+  },
+  {
+    "id": "TC3-50",
+    "name": "Site nằm ở thư mục con /mammart/: mọi liên kết nội bộ ở trang chủ/cửa hàng/giỏ/tài khoản mở được (không 404)",
+    "ok": true,
+    "obs": "đã thử 53 liên kết; lỗi: []",
+    "owner": "AL",
+    "shot": null
+  },
+  {
+    "id": "TC3-51",
+    "name": "Ảnh sản phẩm: không còn ảnh trỏ vào file thiếu trong uploads; ảnh thiếu file dùng link gốc/ảnh giữ chỗ",
+    "ok": true,
+    "obs": "12 ảnh trên trang; link gốc: 11; file cục bộ thiếu: []",
+    "owner": "AL/KH",
+    "shot": null
+  },
+  {
+    "id": "TC3-52",
+    "name": "Bộ kiểm tra máy (kiem_tra_may.php) không báo lỗi sau khi chạy setup",
+    "ok": true,
+    "obs": "Kết quả: 0 lỗi, 1 cảnh báo.; lỗi: []",
+    "owner": "AL",
+    "shot": null
+  }
+]

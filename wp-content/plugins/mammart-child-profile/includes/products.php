@@ -12,20 +12,34 @@ function mm_cp_import_page() {
 	echo '<div class="wrap"><h1>Nhập nhãn tuổi sản phẩm mẫu</h1>';
 	if ( ! empty( $_POST['mm_import'] ) && check_admin_referer( 'mm_import_labels' ) ) {
 		$res = mm_cp_import_labels( ABSPATH . 'Data/sample_age_labels.csv' );
+	} elseif ( ! empty( $_POST['mm_import_kh'] ) && check_admin_referer( 'mm_import_labels' ) ) { // T3-YL: nhãn cho danh mục KH, chỉ cập nhật SKU đã có
+		$res = mm_cp_import_labels( ABSPATH . 'Data/t3_yl_age_labels_kh.csv', false );
+	}
+	if ( isset( $res ) ) {
 		echo '<div class="notice notice-success"><p>' . esc_html( $res ) . '</p></div>';
 	}
 	echo '<p>Đọc <code>Data/sample_age_labels.csv</code> ở thư mục gốc Mầm Mart. SKU chưa có thì tạo sản phẩm mẫu (giá 100.000đ, chỉ để demo); SKU có rồi thì chỉ cập nhật nhãn. Chạy lại nhiều lần vẫn an toàn.</p><form method="post">';
 	wp_nonce_field( 'mm_import_labels' );
-	echo '<input type="hidden" name="mm_import" value="1"><button class="button button-primary">Nhập nhãn</button></form></div>';
+	echo '<input type="hidden" name="mm_import" value="1"><button class="button button-primary">Nhập nhãn</button></form>';
+	echo '<hr><h2>T3-YL: nhãn cho danh mục KH (510 SP)</h2><p>Đọc <code>Data/t3_yl_age_labels_kh.csv</code>. Chỉ cập nhật SKU đã có, không tạo sản phẩm mới.</p><form method="post">';
+	wp_nonce_field( 'mm_import_labels' );
+	echo '<input type="hidden" name="mm_import_kh" value="1"><button class="button button-primary">Nhập nhãn KH</button></form></div>';
 }
 
-function mm_cp_import_labels( $file ) {
-	if ( ! is_readable( $file ) ) { return 'Không đọc được file CSV.'; }
-	$fh = fopen( $file, 'r' ); $head = fgetcsv( $fh ); $head[0] = ltrim( $head[0], "\xEF\xBB\xBF" );
-	$created = $updated = $unlabeled = 0;
+function mm_cp_import_labels( $file, $create = true ) {
+	$fh = @fopen( $file, 'r' );
+	if ( false === $fh ) { return 'Không đọc được file CSV.'; }
+	$head = fgetcsv( $fh );
+	if ( false === $head || null === $head[0] ) {
+		fclose( $fh );
+		return 'File CSV không có tiêu đề.';
+	}
+	$head[0] = ltrim( $head[0], "\xEF\xBB\xBF" );
+	$created = $updated = $unlabeled = $missing = 0;
 	while ( ( $row = fgetcsv( $fh ) ) !== false ) {
 		$r = array_combine( $head, $row );
 		$id = wc_get_product_id_by_sku( $r['sku'] );
+		if ( ! $id && ! $create ) { $missing++; continue; }
 		if ( ! $id ) {
 			$p = new WC_Product_Simple();
 			$p->set_name( $r['name'] ); $p->set_sku( $r['sku'] ); $p->set_regular_price( '100000' ); $p->set_status( 'publish' );
@@ -39,10 +53,11 @@ function mm_cp_import_labels( $file ) {
 		}
 		update_post_meta( $id, '_mm_age_label_raw', $r['age_label_raw'] );
 		update_post_meta( $id, '_mm_age_source_url', $r['source_url'] );
-		update_post_meta( $id, '_mm_age_accessed_on', $r['accessed_on'] );
+		update_post_meta( $id, '_mm_age_accessed_on', $r['accessed_on'] ?? '' );
+		update_post_meta( $id, '_mm_age_label_field', $r['label_field'] ?? '' );
 	}
 	fclose( $fh );
-	return "Tạo mới $created, cập nhật $updated, không có nhãn tuổi $unlabeled.";
+	return "Tạo mới $created, cập nhật $updated, không có nhãn tuổi $unlabeled, không tìm thấy SKU $missing.";
 }
 
 // Hiện nhãn + nguồn trên trang sản phẩm

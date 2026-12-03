@@ -1,0 +1,313 @@
+{
+    "label": "T3 partial integration; SIMULATION ONLY tests",
+    "executed_at_utc": "2026-12-01T03:22:39+00:00",
+    "php_version": "8.0.30",
+    "candidate_base": "bf4e8c0",
+    "baseline_16nov_approved": false,
+    "counts": {
+        "PASS": 26,
+        "FAIL": 0,
+        "BLOCKED": 4,
+        "PENDING_POLICY": 7
+    },
+    "results": [
+        {
+            "id": "I01",
+            "name": "YL maps child and owner; minimizes profile",
+            "status": "PASS",
+            "assertions": true,
+            "detail": "Executed against contract doubles; not a live WordPress result.",
+            "execution": "SIMULATED_ADAPTER_CONTRACT"
+        },
+        {
+            "id": "I02",
+            "name": "YL rejects cross-account and anonymous IDs",
+            "status": "PASS",
+            "assertions": true,
+            "detail": "Executed against contract doubles; not a live WordPress result.",
+            "execution": "SIMULATED_ADAPTER_CONTRACT"
+        },
+        {
+            "id": "I03",
+            "name": "Consent defaults false and refreshes after opt-out",
+            "status": "PASS",
+            "assertions": true,
+            "detail": "Executed against contract doubles; not a live WordPress result.",
+            "execution": "SIMULATED_ADAPTER_CONTRACT"
+        },
+        {
+            "id": "I04",
+            "name": "Audience scoped to requested parent",
+            "status": "PASS",
+            "assertions": true,
+            "detail": "Executed against contract doubles; not a live WordPress result.",
+            "execution": "SIMULATED_ADAPTER_CONTRACT"
+        },
+        {
+            "id": "I05",
+            "name": "Pending DOB does not replace current date",
+            "status": "PASS",
+            "assertions": true,
+            "detail": "Executed against contract doubles; not a live WordPress result.",
+            "execution": "SIMULATED_ADAPTER_CONTRACT"
+        },
+        {
+            "id": "I06",
+            "name": "Approved DOB and fingerprint, mismatch blocked",
+            "status": "PASS",
+            "assertions": true,
+            "detail": "Executed against contract doubles; not a live WordPress result.",
+            "execution": "SIMULATED_ADAPTER_CONTRACT"
+        },
+        {
+            "id": "I07",
+            "name": "Milestone and month-exclusive expiry",
+            "status": "PASS",
+            "assertions": true,
+            "detail": "Executed against contract doubles; not a live WordPress result.",
+            "execution": "SIMULATED_ADAPTER_CONTRACT"
+        },
+        {
+            "id": "I08",
+            "name": "Invalid, impossible and future DOB rejected",
+            "status": "PASS",
+            "assertions": true,
+            "detail": "Executed against contract doubles; not a live WordPress result.",
+            "execution": "SIMULATED_ADAPTER_CONTRACT"
+        },
+        {
+            "id": "I09",
+            "name": "29\/30\/31 unresolved, including leap February",
+            "status": "PENDING_POLICY",
+            "assertions": true,
+            "detail": "Executed against contract doubles; not a live WordPress result.",
+            "execution": "SIMULATED_ADAPTER_CONTRACT"
+        },
+        {
+            "id": "I10",
+            "name": "Late signup requires policy; trial next-day and no catch-up",
+            "status": "PENDING_POLICY",
+            "assertions": true,
+            "detail": "Executed against contract doubles; not a live WordPress result.",
+            "execution": "SIMULATED_ADAPTER_CONTRACT"
+        },
+        {
+            "id": "I11",
+            "name": "Source timezone and missing timestamps do not get guessed",
+            "status": "PENDING_POLICY",
+            "assertions": true,
+            "detail": "Executed against contract doubles; not a live WordPress result.",
+            "execution": "SIMULATED_ADAPTER_CONTRACT"
+        },
+        {
+            "id": "I12",
+            "name": "Products use Woo source price and exact variation SKU",
+            "status": "PASS",
+            "assertions": true,
+            "detail": "Executed against contract doubles; not a live WordPress result.",
+            "execution": "SIMULATED_ADAPTER_CONTRACT"
+        },
+        {
+            "id": "I13",
+            "name": "Food excluded even if SKU erroneously listed",
+            "status": "PASS",
+            "assertions": true,
+            "detail": "Executed against contract doubles; not a live WordPress result.",
+            "execution": "SIMULATED_ADAPTER_CONTRACT"
+        },
+        {
+            "id": "I14",
+            "name": "No official whitelist: native writes and pricing blocked",
+            "status": "PENDING_POLICY",
+            "assertions": true,
+            "detail": "Executed against contract doubles; not a live WordPress result.",
+            "execution": "SIMULATED_ADAPTER_CONTRACT"
+        },
+        {
+            "id": "I15",
+            "name": "Mixed server-price preview; client price ignored; ship unchanged",
+            "status": "PASS",
+            "assertions": true,
+            "detail": "Executed against contract doubles; not a live WordPress result.",
+            "execution": "SIMULATED_ADAPTER_CONTRACT"
+        },
+        {
+            "id": "I16",
+            "name": "Sale server price, trial minimum\/cap\/rounding",
+            "status": "PASS",
+            "assertions": true,
+            "detail": "Executed against contract doubles; not a live WordPress result.",
+            "execution": "SIMULATED_ADAPTER_CONTRACT"
+        },
+        {
+            "id": "I17",
+            "name": "Owner, not-before, expired and one-code validation",
+            "status": "PASS",
+            "assertions": true,
+            "detail": "Executed against contract doubles; not a live WordPress result.",
+            "execution": "SIMULATED_ADAPTER_CONTRACT"
+        },
+        {
+            "id": "I18",
+            "name": "Repeated issue remains one benefit and coupon",
+            "status": "PASS",
+            "assertions": true,
+            "detail": "Executed against contract doubles; not a live WordPress result.",
+            "execution": "SIMULATED_ADAPTER_CONTRACT"
+        },
+        {
+            "id": "I19",
+            "name": "Crash after coupon save recovers same code and coupon",
+            "status": "PASS",
+            "assertions": true,
+            "detail": "Executed against contract doubles; not a live WordPress result.",
+            "execution": "SIMULATED_ADAPTER_CONTRACT"
+        },
+        {
+            "id": "I20",
+            "name": "DOB after issue never rewrites or creates another coupon",
+            "status": "PENDING_POLICY",
+            "assertions": true,
+            "detail": "Executed against contract doubles; not a live WordPress result.",
+            "execution": "SIMULATED_ADAPTER_CONTRACT"
+        },
+        {
+            "id": "I21",
+            "name": "Fake mail retry same code; opt-out stops resend only",
+            "status": "PASS",
+            "assertions": true,
+            "detail": "Executed against contract doubles; not a live WordPress result.",
+            "execution": "SIMULATED_ADAPTER_CONTRACT"
+        },
+        {
+            "id": "I22",
+            "name": "Order CRUD preserves before\/after discount, ship, owner",
+            "status": "PASS",
+            "assertions": true,
+            "detail": "Executed against contract doubles; not a live WordPress result.",
+            "execution": "SIMULATED_ADAPTER_CONTRACT"
+        },
+        {
+            "id": "I23",
+            "name": "Cancel\/refund\/paid observed without changing order or coupon use",
+            "status": "PENDING_POLICY",
+            "assertions": true,
+            "detail": "Executed against contract doubles; not a live WordPress result.",
+            "execution": "SIMULATED_ADAPTER_CONTRACT"
+        },
+        {
+            "id": "I24",
+            "name": "Two PHP processes contend on same issue (simulation storage)",
+            "status": "PASS",
+            "assertions": true,
+            "detail": "Executed against contract doubles; not a live WordPress result.",
+            "execution": "SIMULATED_ADAPTER_CONTRACT"
+        },
+        {
+            "id": "I25",
+            "name": "Native writer remains disabled even under trial-ready policy",
+            "status": "PASS",
+            "assertions": true,
+            "detail": "Executed against contract doubles; not a live WordPress result.",
+            "execution": "SIMULATED_ADAPTER_CONTRACT"
+        },
+        {
+            "id": "I26",
+            "name": "Audit omits code, email and phone",
+            "status": "PASS",
+            "assertions": true,
+            "detail": "Executed against contract doubles; not a live WordPress result.",
+            "execution": "SIMULATED_ADAPTER_CONTRACT"
+        },
+        {
+            "id": "I27",
+            "name": "MySQL DDL contains own unique key; construction executes no SQL",
+            "status": "PASS",
+            "assertions": true,
+            "detail": "Executed against contract doubles; not a live WordPress result.",
+            "execution": "SIMULATED_ADAPTER_CONTRACT"
+        },
+        {
+            "id": "I28",
+            "name": "Woo coupon reader reads owner\/expiry\/ledger metadata",
+            "status": "PASS",
+            "assertions": true,
+            "detail": "Executed against contract doubles; not a live WordPress result.",
+            "execution": "SIMULATED_ADAPTER_CONTRACT"
+        },
+        {
+            "id": "I29",
+            "name": "New pending DOB request does not change current fingerprint",
+            "status": "PASS",
+            "assertions": true,
+            "detail": "Executed against contract doubles; not a live WordPress result.",
+            "execution": "SIMULATED_ADAPTER_CONTRACT"
+        },
+        {
+            "id": "I30",
+            "name": "Opt-out before first issue creates no reservation",
+            "status": "PASS",
+            "assertions": true,
+            "detail": "Executed against contract doubles; not a live WordPress result.",
+            "execution": "SIMULATED_ADAPTER_CONTRACT"
+        },
+        {
+            "id": "I31",
+            "name": "DOB changes during orphan recovery: quarantine, no replacement",
+            "status": "PENDING_POLICY",
+            "assertions": true,
+            "detail": "Executed against contract doubles; not a live WordPress result.",
+            "execution": "SIMULATED_ADAPTER_CONTRACT"
+        },
+        {
+            "id": "I32",
+            "name": "Two babies same parent receive distinct once-only benefits",
+            "status": "PASS",
+            "assertions": true,
+            "detail": "Executed against contract doubles; not a live WordPress result.",
+            "execution": "SIMULATED_ADAPTER_CONTRACT"
+        },
+        {
+            "id": "I33",
+            "name": "Variable parent cannot grant eligibility to every variation",
+            "status": "PASS",
+            "assertions": true,
+            "detail": "Executed against contract doubles; not a live WordPress result.",
+            "execution": "SIMULATED_ADAPTER_CONTRACT"
+        },
+        {
+            "id": "L01",
+            "name": "Real YL\/Woo database, two customer sessions and source DOB approval",
+            "status": "BLOCKED",
+            "assertions": false,
+            "execution": "LIVE_NOT_EXECUTED",
+            "detail": "No verified live runtime\/approved policies. Contract doubles do not establish live integration."
+        },
+        {
+            "id": "L02",
+            "name": "MySQL issue unique constraint, cross-process lock and Woo save recovery",
+            "status": "BLOCKED",
+            "assertions": false,
+            "execution": "LIVE_NOT_EXECUTED",
+            "detail": "No verified live runtime\/approved policies. Contract doubles do not establish live integration."
+        },
+        {
+            "id": "L03",
+            "name": "Classic\/Block checkout, HPOS and LI rendered order comparisons",
+            "status": "BLOCKED",
+            "assertions": false,
+            "execution": "LIVE_NOT_EXECUTED",
+            "detail": "No verified live runtime\/approved policies. Contract doubles do not establish live integration."
+        },
+        {
+            "id": "L04",
+            "name": "Official SKU\/pricing\/calendar\/usage policy and 16-Nov approved input manifest",
+            "status": "BLOCKED",
+            "assertions": false,
+            "execution": "LIVE_NOT_EXECUTED",
+            "detail": "No verified live runtime\/approved policies. Contract doubles do not establish live integration."
+        }
+    ],
+    "live_coupon_created": false,
+    "real_email_sent": false
+}

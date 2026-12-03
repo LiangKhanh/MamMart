@@ -8,6 +8,7 @@
 defined( 'ABSPATH' ) || exit;
 
 require_once __DIR__ . '/inc/vi-strings.php';
+require_once __DIR__ . '/inc/links-and-images.php';
 
 add_action( 'wp_enqueue_scripts', function () {
 	wp_enqueue_style( 'twentytwentyfive-style', get_template_directory_uri() . '/style.css', [], wp_get_theme( 'twentytwentyfive' )->get( 'Version' ) );
@@ -41,20 +42,28 @@ add_filter( 'woocommerce_blocks_mini_cart_footer_buttons_text', fn() => 1 ); // 
 
 /* ---------- Shortcode: điều hướng danh mục, lối vào Stage, lưới danh mục, chính sách ---------- */
 add_shortcode( 'mammart_cat_nav', function () {
-	$terms = get_terms( [ 'taxonomy' => 'product_cat', 'hide_empty' => true, 'parent' => 0, 'exclude' => [ (int) get_option( 'default_product_cat' ) ] ] );
+	$terms = get_terms( [ 'taxonomy' => 'product_cat', 'hide_empty' => true, 'parent' => 0, 'exclude' => [ (int) get_option( 'default_product_cat' ) ], 'orderby' => 'count', 'order' => 'DESC', 'number' => 8 ] );
 	$html  = '<nav class="alignwide" aria-label="Danh mục" style="max-width:1280px;margin:auto"><ul><li><a href="' . esc_url( wc_get_page_permalink( 'shop' ) ) . '">Tất cả sản phẩm</a></li>';
 	foreach ( (array) $terms as $t ) { $html .= '<li><a href="' . esc_url( get_term_link( $t ) ) . '">' . esc_html( $t->name ) . '</a></li>'; }
 	return $html . '</ul></nav>';
 } );
 add_shortcode( 'mammart_stage_entry', function () {
-	// Chỉ là LỐI VÀO (wireframe 6.1 mục 2). Quy tắc Stage/hồ sơ bé/lọc thuộc T2-YL -> tạm vô hiệu, ghi trong DIEM_NOI.md (N-02).
-	$s = [ [ '0–12 tháng', 'Bé sơ sinh & tập ăn dặm' ], [ '12–24 tháng', 'Bé biết đi, biết nói' ], [ 'Từ 24 tháng', 'Bé lớn hơn' ] ];
+	// Thẻ giai đoạn luôn là liên kết tới /cua-hang/?mm_age=<tháng>. Có module YL (mammart-child-profile) -> lọc thật; chưa bật YL -> tham số bị bỏ qua, hiện toàn bộ sản phẩm.
+	$shop  = wc_get_page_permalink( 'shop' );
+	$stage = [ [ '0–12 tháng', 'Bé sơ sinh & tập ăn dặm', 0 ], [ '12–24 tháng', 'Bé biết đi, biết nói', 12 ], [ 'Từ 24 tháng', 'Bé lớn hơn', 24 ] ];
+	if ( function_exists( 'mm_cp_stages' ) ) {
+		$stage = [];
+		$desc  = [ 'Bé sơ sinh & tập ăn dặm', 'Bé biết đi, biết nói', 'Bé lớn hơn' ];
+		foreach ( (array) mm_cp_stages() as $i => $s ) { $stage[] = [ $s['stage_name'], $desc[ $i ] ?? '', (int) $s['min_age_months'] ]; }
+	}
 	$h = '<div class="mm-stage-grid alignwide" data-connection="T2-YL">';
-	foreach ( $s as $x ) { $h .= '<div class="mm-card is-stage" aria-disabled="true"><span class="mm-badge">Sắp có</span><strong>' . esc_html( $x[0] ) . '</strong><br><span>' . esc_html( $x[1] ) . '</span></div>'; }
+	foreach ( $stage as $s ) {
+		$h .= '<a class="mm-card is-stage" href="' . esc_url( add_query_arg( 'mm_age', (int) $s[2], $shop ) ) . '"><strong>' . esc_html( $s[0] ) . '</strong><br><span>' . esc_html( $s[1] ) . '</span></a>';
+	}
 	return $h . '</div>';
 } );
 add_shortcode( 'mammart_categories', function () {
-	$terms = get_terms( [ 'taxonomy' => 'product_cat', 'hide_empty' => true, 'parent' => 0, 'exclude' => [ (int) get_option( 'default_product_cat' ) ] ] );
+	$terms = get_terms( [ 'taxonomy' => 'product_cat', 'hide_empty' => true, 'parent' => 0, 'exclude' => [ (int) get_option( 'default_product_cat' ) ], 'orderby' => 'count', 'order' => 'DESC', 'number' => 6 ] );
 	$h = '<div class="mm-cat-grid alignwide">';
 	foreach ( (array) $terms as $t ) {
 		$thumb = get_term_meta( $t->term_id, 'thumbnail_id', true );
@@ -118,30 +127,46 @@ add_filter( 'woocommerce_get_availability_text', function ( $text, $product ) {
 	return $product->is_in_stock() ? 'Còn hàng' : 'Hết hàng';
 }, 20, 2 );
 
-/* ---------- Khung tài khoản (wireframe: không làm thay danh sách đơn của T2-LI) ---------- */
+/* ---------- Khung tài khoản (T3-AL: ghép với module thật của YL/LI; không ghi đè menu của module khác) ---------- */
+// Quy tắc: AL chỉ SẮP XẾP và gắn nhãn; mục nào module khác đã đăng ký (YL: mm-children, LI: orders) thì giữ nguyên, không tạo bản giả.
+// Mục chưa có module thật (LO: mm-plans, PH: mm-offers) mới hiện giữ chỗ "Sắp có" (xem Docs/T3-AL/DIEM_NOI_T3.md).
 add_filter( 'woocommerce_account_menu_items', function ( $items ) {
-	$child_profile_endpoint = defined( 'MM_CP_ENDPOINT' ) ? MM_CP_ENDPOINT : 'mm-baby';
-	$new = [
-		'dashboard'      => 'Tổng quan',
-		'orders'         => 'Đơn hàng của tôi',          // T2-LI thay nội dung endpoint này
-		$child_profile_endpoint => 'Hồ sơ của bé',       // T2-YL
-		'mm-plans'       => 'Kế hoạch nhắc mua',          // T2-LO
-		'mm-offers'      => 'Ưu đãi của tôi',             // T2-PH
-		'edit-address'   => 'Địa chỉ',
-		'edit-account'   => 'Thông tin tài khoản',
-		'customer-logout'=> 'Đăng xuất',
-	];
-	return $new;
-} );
-foreach ( [ 'mm-baby' => 'T2-YL', 'mm-plans' => 'T2-LO', 'mm-offers' => 'T2-PH' ] as $ep => $owner ) {
+	$placeholders = [ 'mm-plans' => 'Kế hoạch nhắc mua', 'mm-offers' => 'Ưu đãi của tôi' ];
+	foreach ( $placeholders as $ep => $label ) {
+		if ( ! isset( $items[ $ep ] ) ) { $items[ $ep ] = $label; }
+	}
+	unset( $items['downloads'] ); // cửa hàng bán hàng vật lý, không có tải xuống
+	$items['dashboard'] = 'Tổng quan';
+	$order  = [ 'dashboard', 'orders', 'mm-children', 'mm-plans', 'mm-offers', 'edit-address', 'edit-account' ];
+	$sorted = [];
+	foreach ( $order as $k ) { if ( isset( $items[ $k ] ) ) { $sorted[ $k ] = $items[ $k ]; } }
+	foreach ( $items as $k => $v ) { if ( ! isset( $sorted[ $k ] ) && 'customer-logout' !== $k ) { $sorted[ $k ] = $v; } } // mục lạ của module khác: giữ
+	if ( isset( $items['customer-logout'] ) ) { $sorted['customer-logout'] = 'Đăng xuất'; }
+	if ( isset( $sorted['edit-address'] ) ) { $sorted['edit-address'] = 'Địa chỉ'; }
+	if ( isset( $sorted['edit-account'] ) ) { $sorted['edit-account'] = 'Thông tin tài khoản'; }
+	return $sorted;
+}, 99 );
+function mammart_ui_account_has_module( string $endpoint ): bool {
+	global $wp_filter;
+	$hook = $wp_filter[ "woocommerce_account_{$endpoint}_endpoint" ] ?? null;
+	// The theme registers one fallback. Another callback supplies the module content.
+	return $hook && array_sum( array_map( 'count', $hook->callbacks ) ) > 1;
+}
+
+foreach ( [ 'mm-plans' => 'T2-LO', 'mm-offers' => 'T2-PH' ] as $ep => $owner ) {
 	add_action( 'init', fn() => add_rewrite_endpoint( $ep, EP_ROOT | EP_PAGES ) );
-	add_action( "woocommerce_account_{$ep}_endpoint", function () use ( $owner ) {
-		echo '<div class="mm-account-note"><strong>Mục này do ' . esc_html( $owner ) . ' phụ trách.</strong><br>Điểm nối đã chừa sẵn trong khung tài khoản; chưa tích hợp module thật.</div>';
+	add_action( "woocommerce_account_{$ep}_endpoint", function () use ( $ep, $owner ) {
+		if ( mammart_ui_account_has_module( $ep ) ) {
+			return;
+		}
+		echo '<div class="mm-account-note"><strong>Mục này do ' . esc_html( $owner ) . ' phụ trách.</strong><br>Chưa có bản thật nối vào khung tài khoản (mới là bản thử độc lập). Khi có, module đăng ký nội dung cho endpoint này.</div>';
 	} );
 }
-add_filter( 'woocommerce_get_query_vars', function ( $v ) { foreach ( [ 'mm-baby', 'mm-plans', 'mm-offers' ] as $e ) { $v[ $e ] = $e; } return $v; } );
+add_filter( 'woocommerce_get_query_vars', function ( $v ) { foreach ( [ 'mm-plans', 'mm-offers' ] as $e ) { $v[ $e ] = $e; } return $v; } );
 add_filter( 'woocommerce_account_menu_item_classes', function ( $classes, $endpoint ) {
-	if ( in_array( $endpoint, [ 'mm-baby', 'mm-plans', 'mm-offers' ], true ) ) { $classes[] = 'is-pending'; }
+	if ( in_array( $endpoint, [ 'mm-plans', 'mm-offers' ], true ) && ! mammart_ui_account_has_module( $endpoint ) ) {
+		$classes[] = 'is-pending';
+	}
 	return $classes;
 }, 10, 2 );
 add_action( 'woocommerce_account_dashboard', function () {
@@ -161,8 +186,11 @@ add_shortcode( 'mammart_filters', function () {
 	$max = isset( $_GET['max_price'] ) ? absint( $_GET['max_price'] ) : '';
 	$in  = isset( $_GET['filter_stock_status'] ) && 'instock' === $_GET['filter_stock_status'];
 	$act = esc_url( remove_query_arg( [ 'paged', 'min_price', 'max_price', 'filter_stock_status' ] ) );
+	$keep = '';
+	foreach ( [ 'mm_age', 'mm_child', 'orderby', 's', 'post_type' ] as $k ) { if ( isset( $_GET[ $k ] ) && is_scalar( $_GET[ $k ] ) && '' !== $_GET[ $k ] ) { $keep .= '<input type="hidden" name="' . esc_attr( $k ) . '" value="' . esc_attr( wp_unslash( $_GET[ $k ] ) ) . '">'; } }
 	ob_start(); ?>
 	<form class="mm-filter" method="get" action="<?php echo $act; ?>">
+		<?php echo $keep; // phpcs:ignore ?>
 		<strong>Khoảng giá (đ)</strong>
 		<div class="mm-filter-row"><input type="number" name="min_price" min="0" step="1000" placeholder="Từ" value="<?php echo esc_attr( $min ); ?>"><span>–</span><input type="number" name="max_price" min="0" step="1000" placeholder="Đến" value="<?php echo esc_attr( $max ); ?>"></div>
 		<label class="mm-check"><input type="checkbox" name="filter_stock_status" value="instock" <?php checked( $in ); ?>> Chỉ hiện sản phẩm còn hàng</label>
@@ -192,3 +220,6 @@ add_action( 'woocommerce_cart_loaded_from_session', function ( $cart ) {
 		}
 	}
 } );
+
+/* T3-AL: lưới 3 cột trong cột lọc -> 12 sản phẩm/trang (mặc định WooCommerce 16 làm hàng cuối lẻ). */
+add_filter( 'loop_shop_per_page', fn() => 12, 20 );

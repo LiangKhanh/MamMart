@@ -1,0 +1,13 @@
+{
+  "label": "SIMULATION ONLY — numeric IDs are fake, not local database IDs",
+  "profiles": [
+    {"child_id": 101, "customer_id": 201, "birth_date": "2026-05-06", "dob_consent_at": "2026-10-01 09:00:00", "created_at": "2026-10-01 09:00:00"},
+    {"child_id": 102, "customer_id": 202, "birth_date": "2026-05-06", "dob_consent_at": "2026-10-01 09:00:00", "created_at": "2026-10-01 09:00:00"}
+  ],
+  "products": [
+    {"id": 301, "sku": "T3-FAKE-BOWL", "price": "200000", "categories": [11], "type": "simple"},
+    {"id": 302, "sku": "T3-FAKE-FOOD", "price": "120000", "categories": [12], "type": "simple"},
+    {"id": 303, "sku": "T3-FAKE-OTHER", "price": "80000", "categories": [13], "type": "simple"},
+    {"id": 304, "sku": "T3-FAKE-VARIATION", "price": "150000", "categories": [], "type": "variation", "parent": 301}
+  ]
+}

@@ -64,6 +64,9 @@ function mammart_apply_sepay_transfer( $order_id, $source, $transfer_content, $a
     if ( ! $order ) {
         return mammart_write_webhook_log( $source, 'ORDER_NOT_FOUND', $transfer_content, $amount_in, 0, $txn_ref, 'Không tồn tại đơn hàng #' . $order_id );
     }
+    if ( 'mammart_sepay' !== $order->get_payment_method() ) {
+        return mammart_write_webhook_log( $source, 'IGNORED_PAYMENT_METHOD', $transfer_content, $amount_in, 0, $txn_ref, 'Đơn không dùng cổng SePay mô phỏng.' );
+    }
 
     // Lưu mã giao dịch đã tiếp nhận để chặn trùng lặp
     $processed_refs[] = $txn_ref;
@@ -73,10 +76,37 @@ function mammart_apply_sepay_transfer( $order_id, $source, $transfer_content, $a
     if ( '' !== $simulation_action ) {
         $amount_in = $order_total;
         if ( 'underpaid' === $simulation_action ) {
-            $amount_in = max( 1000, $order_total - 10000 );
-        } elseif ( 'late_after_cancel' === $simulation_action ) {
-            $order->update_status( 'cancelled', 'Giả lập đơn hết hạn 24h tự hủy trước khi tiền về.' );
+            $amount_in = max( 0, $order_total - 10000 );
         }
+    }
+
+    $pay_status = $order->get_meta( '_mammart_payment_status' );
+    if ( ( 'late_after_cancel' === $simulation_action && ! $order->has_status( 'cancelled' ) )
+        || ! $order->has_status( array( 'cancelled', 'pending', 'on-hold' ) ) ) {
+        $order->update_meta_data( '_mammart_manual_reconcile', 'yes' );
+        $order->add_order_note( sprintf( '[%s] Giao dịch %s cần đối soát vì trạng thái đơn không còn cho phép xác nhận thanh toán.', $source, $txn_ref ) );
+        $order->save_meta_data();
+        return mammart_write_webhook_log( $source, 'ANOMALY_ORDER_STATE', $transfer_content, $amount_in, $order_total, $txn_ref, 'Giữ nguyên trạng thái đơn và thanh toán.' );
+    }
+    if ( $order->get_date_paid() || in_array( $pay_status, array( 'Paid', 'Refund_Pending', 'Refunded' ), true ) ) {
+        $order->update_meta_data( '_mammart_manual_reconcile', 'yes' );
+        $order->add_order_note( sprintf( '[%s] Đã có dữ liệu thanh toán hoặc hoàn tiền. Đối soát giao dịch mới %s.', $source, $txn_ref ) );
+        $order->save_meta_data();
+        return mammart_write_webhook_log( $source, 'ANOMALY_ALREADY_PAID', $transfer_content, $amount_in, $order_total, $txn_ref, 'Giữ nguyên ghi nhận tiền và hoàn tiền.' );
+    }
+
+    // Sai số tiền luôn cần đối soát, kể cả khi đơn đã hủy.
+    if ( $amount_in !== $order_total ) {
+        $underpaid = $amount_in < $order_total;
+        if ( $underpaid && $order->has_status( array( 'pending', 'on-hold' ) ) ) {
+            $order->update_meta_data( '_mammart_payment_status', 'Unpaid_Partial' );
+        }
+        $order->update_meta_data( '_mammart_payment_anomaly', $underpaid ? 'underpaid' : 'overpaid' );
+        $order->update_meta_data( '_mammart_manual_reconcile', 'yes' );
+        $order->update_meta_data( '_mammart_sepay_ref', $txn_ref );
+        $order->add_order_note( sprintf( '[%s] Sai số tiền. Nhận %s so với tổng %s (mã %s), cần đối soát.', $source, $amount_in, $order_total, $txn_ref ) );
+        $order->save_meta_data();
+        return mammart_write_webhook_log( $source, $underpaid ? 'ANOMALY_UNDERPAID' : 'ANOMALY_OVERPAID', $transfer_content, $amount_in, $order_total, $txn_ref, 'Không xác nhận thanh toán hoặc tự xác định số tiền hoàn.' );
     }
 
     // Kịch bản 4: Tiền về trễ khi đơn đã bị hủy (Cancelled) -> Không mở lại đơn, gắn cờ đối soát thủ công
@@ -105,38 +135,11 @@ function mammart_apply_sepay_transfer( $order_id, $source, $transfer_content, $a
         );
     }
 
-    // Kịch bản 2: Chuyển thiếu tiền (amount_in < order_total)
-    if ( $amount_in < $order_total ) {
-        $shortfall = $order_total - $amount_in;
-        $order->update_meta_data( '_mammart_payment_status', 'Unpaid_Partial' );
-        $order->update_meta_data( '_mammart_payment_anomaly', 'underpaid' );
-        $order->update_meta_data( '_mammart_manual_reconcile', 'yes' );
-        $order->update_meta_data( '_mammart_sepay_ref', $txn_ref );
-        $order->add_order_note( sprintf(
-            '[%s] SePay nhận THIẾU TIỀN: nhận %s đ / tổng đơn %s đ (thiếu %s đ, Mã GD: %s). Giữ nguyên trạng thái chờ, gắn cờ đối soát.',
-            $source,
-            number_format( $amount_in, 0, ',', '.' ),
-            number_format( $order_total, 0, ',', '.' ),
-            number_format( $shortfall, 0, ',', '.' ),
-            $txn_ref
-        ) );
-        $order->save();
-
-        return mammart_write_webhook_log(
-            $source,
-            'ANOMALY_UNDERPAID',
-            $transfer_content,
-            $amount_in,
-            $order_total,
-            $txn_ref,
-            'Đơn #' . $order_id . ' chuyển thiếu ' . number_format( $shortfall, 0, ',', '.' ) . ' đ -> Không xác nhận thanh toán, gắn cờ đối soát.'
-        );
-    }
-
-    // Kịch bản 1: Thanh toán đủ tiền (amount_in >= order_total)
+    // Xác nhận đúng số tiền. Processing dành riêng cho lúc bắt đầu đóng gói.
     $order->update_meta_data( '_mammart_payment_status', 'Paid' );
     $order->update_meta_data( '_mammart_sepay_ref', $txn_ref );
     $order->update_meta_data( '_mammart_paid_at', current_time( 'mysql' ) );
+    $order->set_date_paid( time() );
     $order->add_order_note( sprintf(
         '[%s] SePay xác nhận ĐÃ THANH TOÁN ĐỦ %s đ (Nội dung: %s | Mã GD: %s).',
         $source,
@@ -144,7 +147,7 @@ function mammart_apply_sepay_transfer( $order_id, $source, $transfer_content, $a
         $transfer_content,
         $txn_ref
     ) );
-    $order->update_status( 'processing', 'Cập nhật trạng thái sau khi nhận thanh toán SePay.' );
+    mammart_process_sepay_paid_order( $order );
 
     return mammart_write_webhook_log(
         $source,

@@ -1,0 +1,164 @@
+{
+  "executed_at_utc": "2026-12-01T04:26:51+00:00",
+  "environment": "mammart_t3_qa only",
+  "label": "NATIVE QA RECORDS — SYNTHETIC DATA/TRIAL COUPON",
+  "counts": {
+    "PASS": 14,
+    "FAIL": 0,
+    "BLOCKED": 4,
+    "PENDING_POLICY": 3
+  },
+  "results": [
+    {
+      "id": "Q01",
+      "name": "QA DB/site/marketing lock",
+      "status": "PASS",
+      "detail": "Assertions executed.",
+      "scope": "NATIVE_QA_DATABASE_AND_APIS"
+    },
+    {
+      "id": "Q02",
+      "name": "Email guard suppresses wp_mail",
+      "status": "PASS",
+      "detail": "Assertions executed.",
+      "scope": "NATIVE_QA_DATABASE_AND_APIS"
+    },
+    {
+      "id": "Q03",
+      "name": "Server HTTP guard rejects external call",
+      "status": "PASS",
+      "detail": "Assertions executed.",
+      "scope": "NATIVE_QA_DATABASE_AND_APIS"
+    },
+    {
+      "id": "Q04",
+      "name": "Real YL DOB and owner mapping",
+      "status": "PASS",
+      "detail": "Assertions executed.",
+      "scope": "NATIVE_QA_DATABASE_AND_APIS"
+    },
+    {
+      "id": "Q05",
+      "name": "Real consent source: B defaults false, A granted",
+      "status": "PASS",
+      "detail": "Assertions executed.",
+      "scope": "NATIVE_QA_DATABASE_AND_APIS"
+    },
+    {
+      "id": "Q06",
+      "name": "QA DB opt-out, retained coupon identity; restore by consent history",
+      "status": "PASS",
+      "detail": "Assertions executed.",
+      "scope": "NATIVE_QA_FIXTURE_CONSENT_ROWS_NOT_BROWSER"
+    },
+    {
+      "id": "Q07",
+      "name": "DOB approved-row fixture read; preserve source after test",
+      "status": "PASS",
+      "detail": "Assertions executed.",
+      "scope": "NATIVE_QA_APPROVED_RECORD_FIXTURE_NOT_ADMIN_APPROVAL_WORKFLOW"
+    },
+    {
+      "id": "Q08",
+      "name": "Woo SKU and current server price",
+      "status": "PASS",
+      "detail": "Assertions executed.",
+      "scope": "NATIVE_QA_DATABASE_AND_APIS"
+    },
+    {
+      "id": "Q09",
+      "name": "Woo variation explicit; variable parent blocked",
+      "status": "PASS",
+      "detail": "Assertions executed.",
+      "scope": "NATIVE_QA_DATABASE_AND_APIS"
+    },
+    {
+      "id": "Q10",
+      "name": "Coupon metadata reader: correct account and expiry",
+      "status": "PASS",
+      "detail": "Assertions executed.",
+      "scope": "NATIVE_QA_DATABASE_AND_APIS"
+    },
+    {
+      "id": "Q11",
+      "name": "Native Woo order totals: 520000 - 60000 + 20000 = 480000",
+      "status": "PASS",
+      "detail": "Assertions executed.",
+      "scope": "NATIVE_QA_DATABASE_AND_APIS"
+    },
+    {
+      "id": "Q12",
+      "name": "Native order read blocks cross-account and anonymous",
+      "status": "PASS",
+      "detail": "Assertions executed.",
+      "scope": "NATIVE_QA_DATABASE_AND_APIS"
+    },
+    {
+      "id": "Q13",
+      "name": "Native Woo cart mixed discount and shipping HCM / other",
+      "status": "PASS",
+      "detail": "Assertions executed.",
+      "scope": "NATIVE_WOO_CART_WITH_QA_ONLY_TRIAL_COUPON_NO_PAYMENT"
+    },
+    {
+      "id": "Q14",
+      "name": "HPOS runtime observation",
+      "status": "BLOCKED",
+      "detail": "Assertions executed.",
+      "scope": "NATIVE_QA_DATABASE_AND_APIS"
+    },
+    {
+      "id": "Q15",
+      "name": "Native PH database unique/lock with two processes (no coupon issue)",
+      "status": "PASS",
+      "detail": "Assertions executed.",
+      "scope": "NATIVE_QA_DATABASE_AND_APIS"
+    },
+    {
+      "id": "Q16",
+      "name": "Native cancel observation leaves usage decision pending",
+      "status": "PENDING_POLICY",
+      "detail": "Assertions executed.",
+      "scope": "NATIVE_QA_DATABASE_AND_APIS"
+    },
+    {
+      "id": "Q17",
+      "name": "Official policy stays unresolved; native writer refuses",
+      "status": "PENDING_POLICY",
+      "detail": "Assertions executed.",
+      "scope": "NATIVE_QA_DATABASE_AND_APIS"
+    },
+    {
+      "id": "Q18",
+      "name": "Boundary and late rules with native DOB read, injected test clock",
+      "status": "PENDING_POLICY",
+      "detail": "Assertions executed.",
+      "scope": "NATIVE_SOURCE_READ_PLUS_INJECTED_CLOCK_NOT_APPROVED_CALENDAR"
+    },
+    {
+      "id": "M01",
+      "name": "Browser administrator/customer/anonymous sessions, nonce and LI rendered totals",
+      "status": "BLOCKED",
+      "detail": "Not executed by this CLI harness; requires browser evidence or approved policy.",
+      "scope": "NOT_EXECUTED"
+    },
+    {
+      "id": "M02",
+      "name": "Approved marketing checkout, native coupon issue/recovery and refund usage policy",
+      "status": "BLOCKED",
+      "detail": "Not executed by this CLI harness; requires browser evidence or approved policy.",
+      "scope": "NOT_EXECUTED"
+    },
+    {
+      "id": "M03",
+      "name": "Refund completed/partial workflow and real admin DOB approval UI",
+      "status": "BLOCKED",
+      "detail": "Not executed by this CLI harness; requires browser evidence or approved policy.",
+      "scope": "NOT_EXECUTED"
+    }
+  ],
+  "real_payment": false,
+  "real_email": false,
+  "marketing_live_enabled": false,
+  "hpos": false
+}
