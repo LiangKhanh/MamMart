@@ -52,10 +52,41 @@ function mammart_vi_strings() {
 		'View cart' => 'Xem giỏ hàng', 'Continue shopping' => 'Tiếp tục mua sắm',
 		'%s has been removed from your cart because it can no longer be purchased. Please contact us if you need assistance.' => '%s đã được gỡ khỏi giỏ vì sản phẩm không còn bán. Vui lòng liên hệ cửa hàng nếu cần hỗ trợ.',
 		'An item which is no longer available was removed from your cart.' => 'Một sản phẩm không còn bán đã được gỡ khỏi giỏ.',
+		// T3-AL: trang thanh toán / đơn đã đặt (chỉ nhãn giao diện, logic của T2-NL giữ nguyên)
+		'Contact information' => 'Thông tin liên hệ', 'Shipping address' => 'Địa chỉ giao hàng', 'Billing address' => 'Địa chỉ thanh toán',
+		'Use same address for billing' => 'Dùng địa chỉ này làm địa chỉ thanh toán', 'Shipping options' => 'Phương thức giao hàng',
+		'Payment options' => 'Phương thức thanh toán', 'Place Order' => 'Đặt hàng', 'Place order' => 'Đặt hàng', 'Add a note to your order' => 'Thêm ghi chú cho đơn hàng',
+		'Country/Region' => 'Quốc gia', 'Address' => 'Địa chỉ', 'City' => 'Quận / Huyện / Thành phố', 'Phone' => 'Số điện thoại', 'Phone (optional)' => 'Số điện thoại (không bắt buộc)',
+		'Postal code' => 'Mã bưu chính', 'Postal code (optional)' => 'Mã bưu chính (không bắt buộc)', 'Free shipping' => 'Miễn phí giao hàng', 'FREE' => 'Miễn phí',
+		'Add apartment, suite, etc.' => 'Thêm số nhà, tòa nhà…', '+ Add apartment, suite, etc.' => '+ Thêm số nhà, tòa nhà…', 'Apartment, suite, etc. (optional)' => 'Số nhà, tòa nhà (không bắt buộc)',
+		'Select a state' => 'Chọn tỉnh / thành phố', 'Return to Cart' => 'Quay lại giỏ hàng', 'Return to cart' => 'Quay lại giỏ hàng', 'Order received' => 'Đặt hàng thành công',
+		'Thank you. Your order has been received.' => 'Cảm ơn bạn. Đơn hàng đã được ghi nhận.', 'Order number:' => 'Mã đơn:', 'Date:' => 'Ngày:', 'Email:' => 'Email:', 'Total:' => 'Tổng tiền:', 'Payment method:' => 'Phương thức thanh toán:',
+		'Order details' => 'Chi tiết đơn hàng', 'Billing details' => 'Thông tin thanh toán', 'Shipping' => 'Phí giao', 'Order summary' => 'Tóm tắt đơn',
+		'Express checkout' => 'Thanh toán nhanh', 'Checkout' => 'Thanh toán', 'Coupon code' => 'Mã giảm giá', 'Enter code' => 'Nhập mã', 'Apply' => 'Áp dụng',
+		'Terms and Conditions' => 'Điều khoản và điều kiện',
+		'Privacy Policy' => 'Chính sách bảo mật',
+		'By proceeding with your purchase you agree to our %1$s and %2$s' => 'Khi tiếp tục đặt hàng, bạn đồng ý với %1$s và %2$s của cửa hàng.',
+		'You must accept our %1$s and %2$s to continue with your purchase.' => 'Bạn cần đồng ý với %1$s và %2$s của cửa hàng để đặt hàng.',
+		'Please read and accept the terms and conditions.' => 'Vui lòng đọc và chấp nhận điều khoản và điều kiện.',
+		'Pay with cash upon delivery.' => 'Trả tiền mặt khi nhận hàng.',
+		'Please enter a valid email address' => 'Vui lòng nhập email hợp lệ', 'Please enter a valid phone number' => 'Vui lòng nhập số điện thoại hợp lệ',
+		'Please fix the following errors before continuing.' => 'Vui lòng sửa các lỗi sau trước khi tiếp tục.', 'Please fix the following errors before continuing' => 'Vui lòng sửa các lỗi sau trước khi tiếp tục.',
+		'Please enter a valid shipping first name' => 'Vui lòng nhập tên người nhận', 'Please enter a valid shipping last name' => 'Vui lòng nhập họ người nhận', 'Please enter a valid shipping address' => 'Vui lòng nhập địa chỉ giao hàng',
+		'Please select a state' => 'Vui lòng chọn tỉnh / thành phố',
+		'Please fix the following' => 'Vui lòng sửa các lỗi sau',
+		'Order #:' => 'Mã đơn:', 'Order #' => 'Mã đơn', 'Payment:' => 'Thanh toán:', 'Order number' => 'Mã đơn', 'Delivery' => 'Giao hàng',
+		'Shipping:' => 'Phí giao:', 'Subtotal:' => 'Tiền hàng:', 'Total:' => 'Tổng tiền:', 'Payment method:' => 'Thanh toán:', 'Downloads' => 'Tải xuống',
+		'&quot;%s&quot; is out of stock and cannot be purchased. Please remove it from your cart.' => '“%s” đã hết hàng, không thể đặt. Vui lòng xóa khỏi giỏ hàng.',
+		'"%s" is out of stock and cannot be purchased. Please remove it from your cart.' => '“%s” đã hết hàng, không thể đặt. Vui lòng xóa khỏi giỏ hàng.',
+		'You cannot add that amount to the cart &mdash; we have %1$s in stock and you already have %2$s in your cart.' => 'Chỉ còn %1$s sản phẩm trong kho, bạn đã có %2$s trong giỏ — không thể thêm số lượng này.',
+		'Sorry, &quot;%s&quot; is not in stock. Please edit your cart and try again. We apologize for any inconvenience caused.' => '“%s” hiện không đủ hàng. Vui lòng sửa giỏ hàng và thử lại.',
+		'%s is out of stock and cannot be purchased. Please remove it from your cart.' => '%s đã hết hàng, không thể đặt. Vui lòng xóa khỏi giỏ hàng.',
+		'&quot;%s&quot; is out of stock and cannot be purchased.' => '“%s” đã hết hàng, không thể đặt.',
 	];
 }
 function mammart_vi_plurals() {
 	return [
 		'%s has been added to your cart.' => '%s đã được thêm vào giỏ.', '%d item' => '%d sản phẩm', '%d item in cart' => '%d sản phẩm', 'Showing %d result' => 'Hiển thị %d kết quả',
+		'Please fix the following error before continuing' => 'Vui lòng sửa lỗi sau trước khi tiếp tục.',
 	];
 }

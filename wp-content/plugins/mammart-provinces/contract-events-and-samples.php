@@ -5,9 +5,20 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /**
  * =========================================================================
- * BƯỚC 5: PHÁT SỰ KIỆN CHUẨN GIAO ƯỚC (IDEMPOTENT) & BỘ ĐƠN MẪU O-1001..O-1008
+ * BƯỚC 5 (CẬP NHẬT T3-NL): PHÁT SỰ KIỆN CHUẨN GIAO ƯỚC & BỘ ĐƠN MẪU O-1001..O-1008
  * =========================================================================
  */
+
+/**
+ * Chuẩn hóa slug trong JSON T3-NL. WooCommerce vẫn dùng slug gốc của cổng.
+ */
+function mammart_normalize_payment_method( $raw_method ) {
+    $raw_method = strtolower( trim( (string) $raw_method ) );
+    if ( in_array( $raw_method, array( 'sepay', 'mammart_sepay', 'mammart-sepay' ), true ) ) {
+        return 'mammart-sepay';
+    }
+    return $raw_method;
+}
 
 /**
  * 1. Lấy mã đơn chuẩn giao ước (ưu tiên O-1001..O-1008 nếu là đơn mẫu, ngược lại dùng ORD-<ID>)
@@ -31,19 +42,42 @@ add_filter( 'woocommerce_order_number', function ( $order_number, $order ) {
     return $order_number;
 }, 10, 2 );
 
+// Dùng meta nghiệp vụ. Chỉ suy COD đã thu ở Completed cho dữ liệu cũ.
+function mammart_order_payment_status( $order ) {
+    $status = $order->get_meta( '_mammart_payment_status' );
+    if ( 'Paid' === $status && $order->has_status( 'refund-pending' ) ) {
+        return 'Refund_Pending';
+    }
+    if ( '' !== $status ) {
+        return $status;
+    }
+    $is_paid = 'cod' === $order->get_payment_method()
+        ? $order->has_status( 'completed' )
+        : (bool) $order->get_date_paid();
+    return $is_paid ? 'Paid' : 'Unpaid';
+}
+
+function mammart_recurring_first_order_flag( $order, $plan_id, $period_id ) {
+    if ( null === $plan_id || null === $period_id || ! $order->get_customer_id() ) {
+        return null;
+    }
+    $flag = $order->get_meta( '_mammart_is_first_order' );
+    if ( in_array( $flag, array( true, 'yes', 1, '1' ), true ) ) {
+        return true;
+    }
+    return in_array( $flag, array( false, 'no', 0, '0' ), true ) ? false : null;
+}
+
 /**
- * 2. Chuẩn hóa dữ liệu đơn hàng theo bảng trường quy ước (Mục 3 thẻ bàn giao)
- * Lưu ý: Nếu nhóm thống nhất đổi tên key trong Mục 3, chỉ cần sửa tên key ở mảng return bên dưới.
+ * 2. Chuẩn hóa dữ liệu đơn hàng theo hợp đồng dữ liệu Tuần 1 - Tuần 3
  */
 function mammart_build_order_contract_payload( $order ) {
     $order_code     = mammart_get_contract_order_code( $order );
-    $payment_method = $order->get_payment_method(); // 'cod' hoặc 'sepay'
+    $payment_method = mammart_normalize_payment_method( $order->get_payment_method() );
     $raw_status     = $order->get_status();
-    $pay_status     = $order->get_meta( '_mammart_payment_status' );
-
-    if ( empty( $pay_status ) ) {
-        $pay_status = ( 'completed' === $raw_status ) ? 'Paid' : 'Unpaid';
-    }
+    $pay_status     = mammart_order_payment_status( $order );
+    $plan_id        = $order->get_meta( '_mammart_plan_id' ) ?: null;
+    $period_id      = $order->get_meta( '_mammart_period_id' ) ?: null;
 
     // Chuẩn hóa trạng thái giao vận để Long/Phúc/Liêm đọc trực tiếp
     $delivery_map = array(
@@ -58,7 +92,17 @@ function mammart_build_order_contract_payload( $order ) {
         'refund-pending' => 'cancelled_refund_pending',
     );
     $delivery_status = $delivery_map[ $raw_status ] ?? $raw_status;
+    if ( 'on-hold' === $raw_status && mammart_is_sepay_payment_method( $order->get_payment_method() ) ) {
+        $delivery_status = 'pending_payment';
+    }
     $cod_collected   = ( 'cod' === $payment_method && 'Paid' === $pay_status );
+
+    $completed_at = $order->get_meta( '_mammart_completed_at' );
+    if ( empty( $completed_at ) && $order->get_date_completed() ) {
+        $completed_at = wp_date( DATE_ATOM, $order->get_date_completed()->getTimestamp() );
+    }
+
+    $refund_amount_meta = $order->get_meta( '_mammart_refund_amount' );
 
     $items = array();
     foreach ( $order->get_items() as $item ) {
@@ -70,7 +114,8 @@ function mammart_build_order_contract_payload( $order ) {
         $total   = (float) $item->get_total();
 
         $items[] = array(
-            'product_id' => $item->get_product_id(),
+            'product_id'   => $item->get_product_id(),
+            'variation_id' => $item->get_variation_id() ?: null,
             'sku'        => $product ? ( $product->get_sku() ?: 'SKU-' . $item->get_product_id() ) : 'N/A',
             'name'       => $item->get_name(),
             'quantity'   => $qty,
@@ -80,30 +125,42 @@ function mammart_build_order_contract_payload( $order ) {
     }
 
     return array(
-        'order_code'        => $order_code,
-        'woo_order_id'      => $order->get_id(),
-        'customer_id'       => (int) $order->get_user_id(),
-        'customer_name'     => trim( $order->get_billing_first_name() . ' ' . $order->get_billing_last_name() ),
-        'customer_phone'    => $order->get_billing_phone(),
-        'customer_email'    => $order->get_billing_email(),
-        'shipping_province' => $order->get_shipping_state() ?: $order->get_billing_state(),
-        'order_status'      => $raw_status,
-        'delivery_status'   => $delivery_status,
-        'payment_method'    => $payment_method,
-        'payment_status'    => $pay_status,
-        'cod_collected'     => $cod_collected,
-        'sepay_reference'   => $order->get_meta( '_mammart_sepay_ref' ) ?: null,
-        'shipping_fee'      => (float) $order->get_shipping_total(),
-        'total_amount'      => (float) $order->get_total(),
-        'currency'          => $order->get_currency(),
-        'cancel_reason'     => $order->get_meta( '_mammart_cancel_reason' ) ?: null,
-        'cancelled_by'      => $order->get_meta( '_mammart_cancelled_by' ) ?: null,
-        'items'             => $items,
+        // Các trường chuẩn hóa theo hợp đồng dữ liệu Tuần 1 & chốt T3
+        'order_id'           => $order_code,
+        'order_code'         => $order_code,
+        'woo_order_id'       => (int) $order->get_id(),
+        'customer_id'        => (int) $order->get_user_id(),
+        'plan_id'            => $plan_id,
+        'period_id'          => $period_id,
+        'is_first_order'     => mammart_recurring_first_order_flag( $order, $plan_id, $period_id ),
+        'customer_name'      => trim( $order->get_billing_first_name() . ' ' . $order->get_billing_last_name() ),
+        'customer_phone'     => $order->get_billing_phone(),
+        'customer_email'     => $order->get_billing_email(),
+        'shipping_province'  => $order->get_shipping_state() ?: $order->get_billing_state(),
+        'order_status'       => $raw_status,
+        'delivery_status'    => $delivery_status,
+        'payment_method'     => $payment_method,
+        'woo_payment_method' => $order->get_payment_method(),
+        'payment_status'     => $pay_status,
+        'cod_collected'      => $cod_collected,
+        'sepay_reference'    => $order->get_meta( '_mammart_sepay_ref' ) ?: null,
+        'shipping_fee'       => (float) $order->get_shipping_total(),
+        'total_amount'       => (float) $order->get_total(),
+        'currency'           => $order->get_currency(),
+        'packing_started_at' => $order->get_meta( '_mammart_packing_started_at' ) ?: null,
+        'completed_at'       => $completed_at ?: null,
+        'cancelled_at'       => $order->get_meta( '_mammart_cancelled_at' ) ?: null,
+        'cancel_reason'      => $order->get_meta( '_mammart_cancel_reason' ) ?: null,
+        'cancelled_by'       => $order->get_meta( '_mammart_cancelled_by' ) ?: null,
+        'refund_amount'      => ( '' !== $refund_amount_meta && null !== $refund_amount_meta ) ? (float) $refund_amount_meta : null,
+        'refunded_at'        => $order->get_meta( '_mammart_refunded_at' ) ?: null,
+        'refund_reference'   => $order->get_meta( '_mammart_refund_reference' ) ?: null,
+        'items'              => $items,
     );
 }
 
 /**
- * 3. Bộ phát sự kiện Idempotent (Chống lặp 2 lần theo khóa event_name + order_code)
+ * 3. Bộ phát sự kiện Idempotent (Chống lặp 2 lần theo khóa event_type + order_id)
  * Hỗ trợ 4 sự kiện: OrderPlaced, PaymentConfirmed, OrderCompleted, OrderCancelled
  */
 function mammart_emit_contract_event( $event_name, $order, $occurred_at = null, $extra_meta = array() ) {
@@ -122,7 +179,7 @@ function mammart_emit_contract_event( $event_name, $order, $occurred_at = null, 
     $order_code = mammart_get_contract_order_code( $order );
     $dedupe_key = $event_name . ':' . $order_code;
 
-    // Kiểm tra khóa chống trùng lặp (để Long không bao giờ tính kỳ nhắc 2 lần)
+    // Kiểm tra khóa chống trùng lặp
     $emitted_index = get_option( 'mammart_emitted_contract_events', array() );
     if ( isset( $emitted_index[ $dedupe_key ] ) ) {
         mammart_append_event_audit_log( sprintf(
@@ -140,10 +197,13 @@ function mammart_emit_contract_event( $event_name, $order, $occurred_at = null, 
 
     $event_record = array_merge(
         array(
-            'event_id'       => $event_id,
-            'event_name'     => $event_name,
-            'occurred_at'    => $timestamp,
-            'idempotency_key'=> $dedupe_key,
+            'event_id'        => $event_id,
+            'event_type'      => $event_name,
+            'event_time'      => $timestamp,
+            // Giữ thêm khóa cũ để tương thích ngược
+            'event_name'      => $event_name,
+            'occurred_at'     => $timestamp,
+            'idempotency_key' => $dedupe_key,
         ),
         mammart_build_order_contract_payload( $order ),
         $extra_meta
@@ -152,8 +212,11 @@ function mammart_emit_contract_event( $event_name, $order, $occurred_at = null, 
     // Lưu chỉ mục chống trùng
     $emitted_index[ $dedupe_key ] = array(
         'event_id'    => $event_id,
+        'event_type'  => $event_name,
         'event_name'  => $event_name,
+        'order_id'    => $order_code,
         'order_code'  => $order_code,
+        'event_time'  => $timestamp,
         'occurred_at' => $timestamp,
     );
     update_option( 'mammart_emitted_contract_events', $emitted_index, false );
@@ -169,7 +232,7 @@ function mammart_emit_contract_event( $event_name, $order, $occurred_at = null, 
 
     mammart_sync_contract_export_files();
     mammart_append_event_audit_log( sprintf(
-        "[%s] [EMITTED] Event: %s | Order: %s | event_id: %s | occurred_at: %s",
+        "[%s] [EMITTED] Event: %s | Order: %s | event_id: %s | event_time: %s",
         current_time( 'Y-m-d H:i:s' ),
         $event_name,
         $order_code,
@@ -188,8 +251,8 @@ function mammart_append_event_audit_log( $line ) {
 
 /**
  * Xuất đồng bộ ra 2 file trong wp-content/uploads/ để đồng đội đọc độc lập:
- * - mammart-contract-events.json (gồm cả danh sách events và snapshot O-1001..O-1008)
- * - mammart-contract-events.jsonl (mỗi dòng 1 sự kiện JSON)
+ * - mammart-contract-events.json
+ * - mammart-contract-events.jsonl
  */
 function mammart_sync_contract_export_files() {
     $upload_dir = wp_upload_dir();
@@ -214,7 +277,7 @@ function mammart_sync_contract_export_files() {
     }
 
     $bundle = array(
-        'schema_version' => '1.0-handover-week2',
+        'schema_version' => '1.1-t3-nl-contract',
         'generated_at'   => current_time( 'c' ),
         'total_events'   => count( $all_events ),
         'events'         => $all_events,
@@ -255,7 +318,7 @@ add_action( 'woocommerce_order_status_cod-awaiting', function ( $order_id, $orde
     }
 }, 25, 2 );
 
-// 4.2. PaymentConfirmed khi SePay xác nhận Paid (đơn chuyển sang Confirmed với trạng thái Paid)
+// 4.2. PaymentConfirmed khi SePay xác nhận Paid
 add_action( 'woocommerce_order_status_confirmed', function ( $order_id, $order ) {
     if ( ! $order ) {
         $order = wc_get_order( $order_id );
@@ -265,9 +328,7 @@ add_action( 'woocommerce_order_status_confirmed', function ( $order_id, $order )
     }
 }, 30, 2 );
 
-// 4.3. Khi đơn Hoàn thành (Completed):
-// - Nếu là COD: tự động ghi nhận đã thu tiền COD (Paid) -> phát PaymentConfirmed trước rồi phát OrderCompleted
-// - Nếu là SePay: phát OrderCompleted
+// 4.3. Khi đơn Hoàn thành (Completed)
 add_action( 'woocommerce_order_status_completed', function ( $order_id, $order ) {
     if ( ! $order ) {
         $order = wc_get_order( $order_id );
@@ -276,41 +337,50 @@ add_action( 'woocommerce_order_status_completed', function ( $order_id, $order )
         return;
     }
 
+    $completed_iso = $order->get_meta( '_mammart_completed_at' );
+    if ( ! $completed_iso ) {
+        $date_completed = $order->get_date_completed();
+        $completed_iso = $date_completed ? wp_date( DATE_ATOM, $date_completed->getTimestamp() ) : current_time( 'c' );
+        $order->update_meta_data( '_mammart_completed_at', $completed_iso );
+    }
+
     if ( 'cod' === $order->get_payment_method() && 'Paid' !== $order->get_meta( '_mammart_payment_status' ) ) {
         $order->update_meta_data( '_mammart_payment_status', 'Paid' );
         $order->update_meta_data( '_mammart_paid_at', current_time( 'mysql' ) );
+        if ( ! $order->get_date_paid() ) {
+            $order->set_date_paid( time() );
+        }
         $order->add_order_note( '[COD ĐÃ THU] Giao hàng thành công -> Ghi nhận đã thu tiền COD (Paid).' );
         $order->save();
 
-        mammart_emit_contract_event( 'PaymentConfirmed', $order );
+        mammart_emit_contract_event( 'PaymentConfirmed', $order, $completed_iso );
+    } else {
+        $order->save();
     }
 
-    mammart_emit_contract_event( 'OrderCompleted', $order );
+    mammart_emit_contract_event( 'OrderCompleted', $order, $completed_iso );
 }, 30, 2 );
 
-// 4.4. OrderCancelled khi đơn chuyển sang Cancelled hoặc Refund_Pending (chống phát lặp 2 lần)
-add_action( 'woocommerce_order_status_cancelled', function ( $order_id, $order ) {
-    if ( ! $order ) {
-        $order = wc_get_order( $order_id );
+// 4.4. Một mốc hủy cho Cancelled và Refund_Pending.
+function mammart_emit_order_cancelled( $order_id, $order ) {
+    $order = $order ?: wc_get_order( $order_id );
+    if ( ! $order || $order->get_meta( '_mammart_sample_code' ) ) {
+        return;
     }
-    if ( $order && ! $order->get_meta( '_mammart_sample_code' ) ) {
-        mammart_emit_contract_event( 'OrderCancelled', $order );
-    }
-}, 30, 2 );
 
-add_action( 'woocommerce_order_status_refund-pending', function ( $order_id, $order ) {
-    if ( ! $order ) {
-        $order = wc_get_order( $order_id );
+    $cancelled_iso = $order->get_meta( '_mammart_cancelled_at' );
+    if ( ! $cancelled_iso ) {
+        $cancelled_iso = current_time( 'c' );
+        $order->update_meta_data( '_mammart_cancelled_at', $cancelled_iso );
+        $order->save_meta_data();
     }
-    if ( $order && ! $order->get_meta( '_mammart_sample_code' ) ) {
-        mammart_emit_contract_event( 'OrderCancelled', $order );
-    }
-}, 30, 2 );
+    mammart_emit_contract_event( 'OrderCancelled', $order, $cancelled_iso );
+}
+add_action( 'woocommerce_order_status_cancelled', 'mammart_emit_order_cancelled', 30, 2 );
+add_action( 'woocommerce_order_status_refund-pending', 'mammart_emit_order_cancelled', 30, 2 );
 
 /**
- * 5. REST API Read-Only để Long, Phúc, Liêm gọi thử độc lập nếu cần
- * - GET /wp-json/mammart/v1/contract-events
- * - GET /wp-json/mammart/v1/sample-orders
+ * 5. REST API Read-Only để Long, Phúc, Liêm gọi thử độc lập
  */
 add_action( 'rest_api_init', function () {
     register_rest_route( 'mammart/v1', '/contract-events', array(
@@ -353,12 +423,8 @@ add_action( 'rest_api_init', function () {
 
 /**
  * 6. Trình tạo bộ 8 đơn mẫu chuẩn O-1001 đến O-1008
- * Đặc biệt:
- * - O-1006: Đã giao (completed) + COD đã thu (Paid, cod_collected = true)
- * - O-1008: Đang giao (shipping) + COD chưa thu (Unpaid, cod_collected = false)
  */
 function mammart_seed_sample_orders_o1001_to_o1008() {
-    // Xóa bộ đơn mẫu cũ nếu bấm chạy lại để không bị trùng
     $existing = wc_get_orders( array(
         'limit'      => 50,
         'meta_query' => array(
@@ -385,7 +451,6 @@ function mammart_seed_sample_orders_o1001_to_o1008() {
     update_option( 'mammart_emitted_contract_events', $emitted_index, false );
     update_option( 'mammart_contract_events_stream', $all_events, false );
 
-    // Lấy tối đa 3 sản phẩm thật có sẵn trong cửa hàng
     $products = wc_get_products( array(
         'status' => 'publish',
         'limit'  => 3,
@@ -431,7 +496,7 @@ function mammart_seed_sample_orders_o1001_to_o1008() {
             'email'          => 'hoangnam.o1003@mammart.local',
             'province'       => 'TP. Hồ Chí Minh',
             'ship_fee'       => 20000,
-            'payment_method' => 'sepay',
+            'payment_method' => 'mammart_sepay',
             'payment_title'  => 'Chuyển khoản ngân hàng qua SePay (QR Code)',
             'payment_status' => 'Unpaid',
             'status'         => 'on-hold',
@@ -446,7 +511,7 @@ function mammart_seed_sample_orders_o1001_to_o1008() {
             'email'          => 'ngocmai.o1004@mammart.local',
             'province'       => 'Đà Nẵng',
             'ship_fee'       => 30000,
-            'payment_method' => 'sepay',
+            'payment_method' => 'mammart_sepay',
             'payment_title'  => 'Chuyển khoản ngân hàng qua SePay (QR Code)',
             'payment_status' => 'Paid',
             'sepay_ref'      => 'FT263181004',
@@ -462,12 +527,13 @@ function mammart_seed_sample_orders_o1001_to_o1008() {
             'email'          => 'giahuy.o1005@mammart.local',
             'province'       => 'TP. Hồ Chí Minh',
             'ship_fee'       => 20000,
-            'payment_method' => 'sepay',
+            'payment_method' => 'mammart_sepay',
             'payment_title'  => 'Chuyển khoản ngân hàng qua SePay (QR Code)',
             'payment_status' => 'Paid',
             'sepay_ref'      => 'FT263181005',
             'status'         => 'processing',
             'stock_deducted' => 'yes',
+            'has_packing'    => true,
             'events'         => array( 'OrderPlaced', 'PaymentConfirmed' ),
         ),
         array(
@@ -483,6 +549,7 @@ function mammart_seed_sample_orders_o1001_to_o1008() {
             'payment_status' => 'Paid',
             'status'         => 'completed',
             'stock_deducted' => 'yes',
+            'has_packing'    => true,
             'events'         => array( 'OrderPlaced', 'PaymentConfirmed', 'OrderCompleted' ),
         ),
         array(
@@ -493,7 +560,7 @@ function mammart_seed_sample_orders_o1001_to_o1008() {
             'email'          => 'thanhtung.o1007@mammart.local',
             'province'       => 'Cần Thơ',
             'ship_fee'       => 30000,
-            'payment_method' => 'sepay',
+            'payment_method' => 'mammart_sepay',
             'payment_title'  => 'Chuyển khoản ngân hàng qua SePay (QR Code)',
             'payment_status' => 'Refund_Pending',
             'sepay_ref'      => 'FT263181007',
@@ -517,11 +584,12 @@ function mammart_seed_sample_orders_o1001_to_o1008() {
             'payment_status' => 'Unpaid',
             'status'         => 'shipping',
             'stock_deducted' => 'yes',
+            'has_packing'    => true,
             'events'         => array( 'OrderPlaced' ),
         ),
     );
 
-    $base_ts = current_time( 'timestamp' ) - ( 8 * 3600 );
+    $base_ts = time() - ( 8 * HOUR_IN_SECONDS );
 
     foreach ( $scenarios as $idx => $sc ) {
         $order = wc_create_order( array(
@@ -529,7 +597,6 @@ function mammart_seed_sample_orders_o1001_to_o1008() {
             'status'      => 'pending',
         ) );
 
-        // Gắn dòng sản phẩm mẫu (không làm ảnh hưởng tồn kho thực của shop khi seed)
         if ( ! empty( $products ) ) {
             $prod = $products[ $idx % count( $products ) ];
             $order->add_product( $prod, 1 );
@@ -541,7 +608,6 @@ function mammart_seed_sample_orders_o1001_to_o1008() {
             $order->add_item( $fee_item );
         }
 
-        // Gắn phí vận chuyển theo đúng quy tắc 20.000đ HCM / 30.000đ tỉnh khác
         $shipping = new WC_Order_Item_Shipping();
         $shipping->set_method_title( 'Phí giao hàng tiêu chuẩn (' . $sc['province'] . ')' );
         $shipping->set_method_id( 'flat_rate' );
@@ -560,14 +626,19 @@ function mammart_seed_sample_orders_o1001_to_o1008() {
         $order->set_address( $address, 'billing' );
         $order->set_address( $address, 'shipping' );
 
+        $created_ts = $base_ts + $idx * 1800;
+        $order->set_date_created( $created_ts );
         $order->set_payment_method( $sc['payment_method'] );
         $order->set_payment_method_title( $sc['payment_title'] );
         $order->calculate_totals();
 
-        // Gắn các cờ meta chuẩn Mầm Mart
         $order->update_meta_data( '_mammart_sample_code', $sc['code'] );
         $order->update_meta_data( '_mammart_payment_status', $sc['payment_status'] );
         $order->update_meta_data( '_mammart_stock_deducted', $sc['stock_deducted'] );
+
+        if ( ! empty( $sc['has_packing'] ) ) {
+            $order->update_meta_data( '_mammart_packing_started_at', wp_date( DATE_ATOM, $created_ts + 450 ) );
+        }
         if ( ! empty( $sc['stock_restocked'] ) ) {
             $order->update_meta_data( '_mammart_stock_restocked', $sc['stock_restocked'] );
         }
@@ -575,20 +646,24 @@ function mammart_seed_sample_orders_o1001_to_o1008() {
             $order->update_meta_data( '_mammart_sepay_ref', $sc['sepay_ref'] );
         }
         if ( 'Paid' === $sc['payment_status'] ) {
-            $order->update_meta_data( '_mammart_paid_at', gmdate( 'Y-m-d H:i:s', $base_ts + ( $idx * 1800 ) + 300 ) );
+            $order->update_meta_data( '_mammart_paid_at', wp_date( 'Y-m-d H:i:s', $created_ts + 300 ) );
         }
         if ( ! empty( $sc['cancel_reason'] ) ) {
             $order->update_meta_data( '_mammart_cancel_reason', $sc['cancel_reason'] );
             $order->update_meta_data( '_mammart_cancelled_by', $sc['cancelled_by'] );
+            $order->update_meta_data( '_mammart_cancelled_at', wp_date( DATE_ATOM, $created_ts + 600 ) );
             $order->update_meta_data( '_mammart_refund_amount', $order->get_total() );
         }
 
+        if ( 'completed' === $sc['status'] ) {
+            $order->set_date_completed( $created_ts + 600 );
+            $order->update_meta_data( '_mammart_completed_at', wp_date( DATE_ATOM, $created_ts + 600 ) );
+        }
         $order->save();
         $order->update_status( $sc['status'], '[ĐƠN MẪU ' . $sc['code'] . '] ' . $sc['desc'] );
 
-        // Phát chuỗi sự kiện theo đúng thứ tự thời gian của đơn mẫu
         foreach ( $sc['events'] as $step_idx => $event_name ) {
-            $evt_time = gmdate( 'Y-m-d\TH:i:s+07:00', $base_ts + ( $idx * 1800 ) + ( $step_idx * 300 ) );
+            $evt_time = wp_date( DATE_ATOM, $created_ts + $step_idx * 300 );
             mammart_emit_contract_event( $event_name, $order, $evt_time );
         }
     }
@@ -618,7 +693,7 @@ function mammart_render_contract_events_admin_page() {
 
         if ( 'seed_samples' === $act ) {
             mammart_seed_sample_orders_o1001_to_o1008();
-            $notice = 'Đã tạo mới bộ 8 đơn mẫu O-1001 → O-1008, phát sự kiện kèm event_id và xuất file JSON/JSONL!';
+            $notice = 'Đã tạo mới bộ 8 đơn mẫu O-1001 → O-1008, phát sự kiện chuẩn T3 kèm event_id và xuất file JSON/JSONL!';
         } elseif ( 'test_duplicate_event' === $act ) {
             $sample_o1006 = wc_get_orders( array(
                 'limit'      => 1,
@@ -663,9 +738,9 @@ function mammart_render_contract_events_admin_page() {
     $audit_lines = file_exists( $audit_file ) ? file_get_contents( $audit_file ) : "Chưa có log phát sự kiện.\n";
     ?>
     <div class="wrap">
-        <h1>Xuất Sự Kiện Giao Ước & Bộ Đơn Mẫu O-1001 → O-1008 (Bước 5)</h1>
+        <h1>Xuất Sự Kiện Giao Ước & Bộ Đơn Mẫu O-1001 → O-1008 (Bước 5 - T3)</h1>
         <p>
-            Dữ liệu sự kiện và đơn mẫu tự động xuất ra <code>wp-content/uploads/mammart-contract-events.json</code> (và <code>.jsonl</code>) để <strong>Long, Phúc, Liêm</strong> dùng độc lập ở Tuần 3.
+            Dữ liệu sự kiện và đơn mẫu tự động xuất ra <code>wp-content/uploads/mammart-contract-events.json</code> (và <code>.jsonl</code>) theo chuẩn trường Tuần 1–3.
         </p>
 
         <?php if ( $notice ) : ?>

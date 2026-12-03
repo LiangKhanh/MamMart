@@ -1,0 +1,42 @@
+# Từ điển dữ liệu hợp nhất · Mầm Mart
+
+`{p}` là tiền tố bảng WordPress của site. Kiểu trong cột dữ liệu là kiểu nghiệp vụ hoặc kiểu SQL nếu tên bảng nội bộ được nêu. Tiền là VND theo cấu hình QA và dùng kiểu số thập phân của Woo. Các cột Woo HPOS được truy cập qua API để giữ tương thích kho đơn cũ. [Đặc tả ánh xạ KH](../KH_Design_specification.md) · [Bàn giao LI](../BAN-GIAO-T3-LI.md) · [ERD](ERD.md)
+
+## Tuần 2 · Tài khoản, danh mục, giỏ và Xem đơn LI
+
+| Đối tượng và trường | Kiểu và cách lưu | Chủ dữ liệu và cách đọc |
+| --- | --- | --- |
+| Customer `user_id`, email, vai trò | ID nguyên trong `{p}users.ID`, email chuỗi, quyền từ WordPress/Woo. | Tài khoản đã đăng nhập định phạm vi hồ sơ, kế hoạch, giỏ và đơn. LI dựa trên quyền `view_order` của Woo khi render chi tiết và tiêu đề. |
+| Product `product_id`, `variation_id`, `sku` | ID trong `{p}posts` loại `product` / `product_variation`. Biến thể có `post_parent`. SKU là chuỗi từ `_sku`, tra bằng Woo. | KH nhập dữ liệu. AL dùng đúng ID biến thể và số lượng xuyên đăng nhập. Với dòng đơn Woo, `variation_id=0` là không có biến thể. |
+| Product tên, loại, giá, tồn, danh mục | Tên post, loại/taxonomy Woo, `_regular_price`, giá Woo hiện hành, `_stock`, `_stock_status`. Category dùng `product_cat`. | Hiện giá/tồn từ `WC_Product`. NL cập nhật tồn tại mốc đã chốt. Giá đặt lưu tại dòng đơn nên LI đọc theo Order. |
+| Cart/checkout `product_id`, `variation_id`, `quantity` | ID và số nguyên dương trong dòng giỏ Woo, thuộc phiên trình duyệt/tài khoản. Phí và tổng được Woo tính khi checkout. | AL hiển thị và bảo toàn giỏ. NL xử lý sau khi đặt. Woo tự quản lý bản nháp checkout và TTL liên quan. |
+| Order `id`, `order_number`, `customer_id`, `date_created` | ID nguyên, mã hiển thị chuỗi, tài khoản và timestamp. Woo HPOS lưu order trong `{p}wc_orders` và metadata trong `{p}wc_orders_meta`. | LI lấy `get_id()` để tạo URL, `get_order_number()` để hiển thị, `get_date_created()` để định dạng. Mã mẫu có thể khác ID. |
+| Order tiền hàng, giảm, phí giao, tổng | `get_subtotal()`, `get_discount_total()`, `get_shipping_total()`, `get_total()`. Địa chỉ Woo lưu theo snapshot của đơn. | LI hiện từ Order khi khách có quyền. Trình bày theo Woo và bộ lọc LI. Các nguồn này tránh tính lại từ catalog hoặc cart hiện tại. |
+| Dòng hàng và dòng coupon | `{p}woocommerce_order_items` / `{p}woocommerce_order_itemmeta` qua `get_items()`. Dòng hàng có tên, product/variation, số lượng, subtotal/total. Dòng coupon có code, discount, discount tax, có thể có snapshot `coupon_info` / `coupon_data`. | LI đọc tên, biến thể, số lượng và tiền. PH T3 đọc ID lịch sử từ snapshot. Nếu thiếu ID hợp lệ, adapter trả `null`. |
+| Order `woo_status`, `payment_method`, `_mammart_payment_status` | Woo status, ID gateway `cod` hoặc `mammart_sepay`, và chuỗi trạng thái tiền NL. | LI hiển thị trạng thái xử lý riêng với thanh toán. NL quản lý workflow và các mốc tồn. 24 giờ đọc thời gian tạo đơn và điều kiện chưa trả tiền. |
+| NL sự kiện đơn | Bản ghi trong option `mammart_contract_events_stream`, gồm `event_id`, `woo_order_id`, `event_type`, `event_time`, `idempotency_key`, payload đơn. | NL phát `OrderPlaced`, `PaymentConfirmed`, `OrderCompleted`, `OrderCancelled`. LI dùng dữ liệu Woo Order trực tiếp. |
+
+## Tuần 2 · Hồ sơ bé và giai đoạn
+
+| Đối tượng và trường | Kiểu và cách lưu | Cách dùng |
+| --- | --- | --- |
+| `{p}mm_stage` | `stage_id` INT UNSIGNED PK, `stage_name` VARCHAR(60), `min_age_months` INT UNSIGNED, `max_age_months` INT UNSIGNED NULL, `description` VARCHAR(255) NULL, `display_order` INT. | Chọn giai đoạn theo khoảng tháng gồm cận dưới và loại cận trên. NULL cận trên là không giới hạn. |
+| `{p}mm_child_profile` | `child_id` BIGINT UNSIGNED PK, `customer_id` BIGINT UNSIGNED, `current_stage_id` INT UNSIGNED NULL, `birth_date` DATE, `name`/`name_norm` VARCHAR(100), `dob_consent_at` DATETIME NULL, `is_primary` TINYINT, `created_at`/`updated_at` DATETIME. | Chỉ tra hồ sơ trong tài khoản hiện tại. Unique `(customer_id,name_norm,birth_date)`. `dob_version` được bổ sung ở T3. |
+| `{p}mm_dob_change_request` | `request_id` BIGINT UNSIGNED PK, `child_id` BIGINT UNSIGNED, `old_birth_date`/`new_birth_date` DATE, `status` VARCHAR(10), `requested_at` DATETIME, `reviewed_by` BIGINT NULL, `reviewed_at` DATETIME NULL. | Lưu yêu cầu và người duyệt. Trạng thái `pending`, `approved`, `rejected`. DOB hiện hành chỉ đổi khi duyệt hợp lệ. |
+| `{p}mm_marketing_consent` | `consent_id` BIGINT UNSIGNED PK, `customer_id` BIGINT UNSIGNED, `status` VARCHAR(10), `granted_at`/`withdrawn_at` DATETIME NULL. | Consent marketing độc lập với đồng ý lưu DOB và đăng ký nhắc mua. |
+| Meta tuổi sản phẩm | `_mm_age_min`, `_mm_age_max_excl` là tháng nguyên. YL lọc `min <= age < max`. `_mm_age_label_raw`, `_mm_age_source_url` là chuỗi. | Cơ sở là nhãn nguồn. Mô hình `PRODUCT_STAGE` trong BT3 và `_product_stage_ids` trong đặc tả KH là tham chiếu thiết kế. Query YL dùng `_mm_age_*`. |
+
+## Tuần 3 · Thay đổi tích hợp
+
+| Đối tượng và trường | Kiểu và cách lưu | Đọc/ghi và điều kiện |
+| --- | --- | --- |
+| Cờ LO trên catalog | `_recurring_eligible` hiện hành hoặc `_is_recurring_eligible` cũ, giá trị 0/1. | KH đánh dấu sản phẩm. LO đọc qua `WooProductEligibility`. Thiếu cờ là từ chối. Cờ mâu thuẫn hoặc sai giá trị cần sửa nguồn. Khi chọn biến thể, xét cờ trên sản phẩm cha. |
+| Nhãn tuổi và nguồn import | CSV `sku, age_min_months, age_max_months_exclusive, age_label_raw, source_url, accessed_on, label_field`. `_mm_age_accessed_on`, `_mm_age_label_field` bổ sung provenance. | YL ghép theo SKU đã tồn tại, không dùng 23 SKU chờ duyệt cho import. |
+| Version DOB | `mm_child_profile.dob_version` INT UNSIGNED NOT NULL DEFAULT 1. Hook `mm_cp_dob_approved` phát `event_id`, `baby_id`, `customer_id`, `birth_date`, `dob_version`, `dob_approved`, `type`. | YL tăng 1 khi duyệt đổi DOB và commit cùng yêu cầu. Từ chối/duyệt lặp không tăng. PH dùng `source_revision=CURRENT_DOB:<ngày>` cùng ID yêu cầu hợp lệ và consent. Chuẩn revision/event chung còn mở. |
+| NL hoàn & tồn | `_mammart_refund_amount` số tiền, `_mammart_refunded_at` thời điểm, `_mammart_refund_reference` chuỗi, `_mammart_stock_deducted` và `_mammart_stock_restocked` là cờ. Woo native refund có chứng từ riêng qua `get_total_refunded()`. | NL ghi trạng thái và dấu xác nhận. LI dùng tổng hoàn Woo hoặc meta NL đủ căn cứ cho hoàn toàn bộ. Hoàn một phần, chờ hoàn và hủy có thể hiển thị khác nhau dù cùng một đơn có nhiều trạng thái. |
+| LO Plan | Post riêng tư `mammart_lo_plan`, trạng thái array trong `_mammart_lo_state`. `customer_id`, `product_id` và `variation_id` là ID chuỗi hoặc NULL nếu không chọn biến thể. `quantity` và `frequency_days` là số nguyên. `status`, `next_expected_date`, `source_order_id` và event receipts nằm cùng trạng thái. | UI nhận chọn SKU/biến thể và xác nhận. Plan mới pending, chu kỳ 21/28/35, mặc định 28. Kích hoạt khi đơn đầu Completed. |
+| LO Period và Reminder | Post riêng tư `mammart_lo_period` có `post_parent=plan_id`. `order_role` initial/reorder, `expected_date` ngày hoặc NULL cho kỳ đầu, `order_id` chuỗi/NULL, `status`. Reminder receipt nằm trong trạng thái kỳ. | Scheduler đọc kỳ reorder đang mở, nhắc T−2 một lần theo mốc dự kiến. Email chỉ dẫn tới kỳ. |
+| LO ở Order và NL payload | `_mammart_lo_plan_id`, `_mammart_lo_period_id`, `_mammart_lo_order_role` là chuỗi trên Woo Order. Envelope NL đọc nhóm key riêng `_mammart_plan_id`, `_mammart_period_id`, `_mammart_is_first_order`. | Adapter LO xác định liên kết theo Order meta của LO và trả `is_first_order` từ role. Ba trường tương ứng trong raw NL có thể `null` trên đơn thật, dù có giá trị trong JSON mẫu. |
+| PH coupon và quyền ghi | Coupon line, `discount_total`, `shipping_total`, `refunded_total`, `refund_pending_amount` và currency đọc từ Woo. DDL cấp/audit riêng của PH là cấu trúc có sẵn trong code. | Mặc định `integration-readonly`, `allow_coupon_writes=false` và `usage_decision=PENDING_POLICY`. Đường tự cấp và quản lý lượt nằm ngoài nghiệm thu đang chạy. |
+
+Nguồn schema và runtime [YL db.php](../../wp-content/plugins/mammart-child-profile/includes/db.php) · [Meta sự kiện NL](../../wp-content/plugins/mammart-provinces/contract-events-and-samples.php) · [LO Records](../../wp-content/plugins/mammart-recurring/src/RecurringRecords.php) · [Adapter PH](../../wp-content/plugins/mammart-marketing/src/Integration/WooReadAdapters.php) · [Nguồn đọc trạng thái LI](../../wp-content/mu-plugins/mammart-account-orders.php).

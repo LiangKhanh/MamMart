@@ -1,5 +1,11 @@
 <?php
 // S1: tạo 4 bảng + seed 3 Stage.
+function mm_cp_maybe_upgrade() {
+	if ( '2' !== (string) get_option( 'mm_cp_schema_version' ) ) {
+		mm_cp_install();
+	}
+}
+
 function mm_cp_install() {
 	global $wpdb; require_once ABSPATH . "wp-admin/includes/upgrade.php";
 	$p = $wpdb->prefix . "mm_"; $c = $wpdb->get_charset_collate();
@@ -20,6 +26,7 @@ function mm_cp_install() {
 	 name_norm VARCHAR(100) NOT NULL,
 	 birth_date DATE NOT NULL,
 	 dob_consent_at DATETIME NULL,
+	 dob_version INT UNSIGNED NOT NULL DEFAULT 1,
 	 is_primary TINYINT(1) NOT NULL DEFAULT 0,
 	 created_at DATETIME NOT NULL,
 	 updated_at DATETIME NOT NULL,
@@ -49,5 +56,8 @@ function mm_cp_install() {
 	) $c;" );
 	if ( ! $wpdb->get_var( "SELECT COUNT(*) FROM {$p}stage" ) ) {
 		$wpdb->query( "INSERT INTO {$p}stage (stage_name,min_age_months,max_age_months,display_order) VALUES (\"0–12 tháng\",0,12,1),(\"12–24 tháng\",12,24,2),(\"Từ 24 tháng\",24,NULL,3)" );
+	}
+	if ( 'dob_version' === $wpdb->get_var( "SHOW COLUMNS FROM {$p}child_profile LIKE 'dob_version'" ) ) {
+		update_option( 'mm_cp_schema_version', 2 );
 	}
 }

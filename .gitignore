@@ -2,3 +2,8 @@ wp-content/uploads/
 wp-content/cache/
 wp-content/plugins/google-listings-and-ads/
 *.log
+docs_plan/
+/wp-config.php
+/SQL/mammart_backup_t1.sql
+/SQL/mammart_T2_510_products.sql
+/SQL/mammart_T3_backup_test.sql

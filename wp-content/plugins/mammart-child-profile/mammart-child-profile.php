@@ -14,4 +14,5 @@ require_once MM_CP_DIR . 'includes/profile.php';
 require_once MM_CP_DIR . 'includes/dob-request.php';
 require_once MM_CP_DIR . 'includes/products.php';
 require_once MM_CP_DIR . 'includes/audience.php';
+add_action( 'plugins_loaded', 'mm_cp_maybe_upgrade' );
 register_activation_hook( __FILE__, function () { mm_cp_install(); mm_cp_add_endpoint(); flush_rewrite_rules(); } );

@@ -67,7 +67,7 @@ function mm_cp_handle_post() {
 	$months = mm_cp_age_months( $dob );
 	$now    = current_time( 'mysql' );
 	$first  = 0 === count( mm_cp_children( $uid ) );
-	$wpdb->insert( mm_cp_t( 'child_profile' ), array(
+	$created = $wpdb->insert( mm_cp_t( 'child_profile' ), array(
 		'customer_id'      => $uid,
 		'current_stage_id' => mm_cp_stage_for( (int) $months, mm_cp_stages() ),
 		'name'             => $name,
@@ -75,13 +75,18 @@ function mm_cp_handle_post() {
 		'birth_date'       => $dob,
 		'dob_consent_at'   => $now,
 		'is_primary'       => $first ? 1 : 0,
+		'dob_version'      => 1,
 		'created_at'       => $now,
 		'updated_at'       => $now,
 	) );
+	if ( 1 !== $created ) { wc_add_notice( 'Không lưu được hồ sơ bé. Vui lòng thử lại.', 'error' ); return; }
+	$child_id = (int) $wpdb->insert_id;
 	// Opt-in marketing: CHỈ khi khách tự tích; không tích sẵn; cấp tài khoản.
 	if ( ! empty( $_POST['marketing_optin'] ) && ! mm_cp_marketing_granted( $uid ) ) {
 		$wpdb->insert( mm_cp_t( 'marketing_consent' ), array( 'customer_id' => $uid, 'status' => 'granted', 'granted_at' => $now ) );
 	}
+	$event = mm_cp_dob_event( $child_id );
+	if ( $event ) { do_action( 'mm_cp_dob_approved', $event ); }
 	wc_add_notice( 'Đã tạo hồ sơ bé.', 'success' );
 	wp_safe_redirect( wc_get_account_endpoint_url( MM_CP_ENDPOINT ) );
 	exit;

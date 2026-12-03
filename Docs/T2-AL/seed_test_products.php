@@ -2,10 +2,10 @@
 /**
  * T2-AL — Nạp sản phẩm THỬ cho ca kiểm giỏ hàng (dữ liệu giả, không thay CSV của T2-KH).
  * Chạy: php Docs/T2-AL/seed_test_products.php   (từ thư mục gốc của repo, đã cấu hình wp-config)
- * Chạy lại nhiều lần an toàn: bỏ qua SKU đã có.
+ * Chỉ dùng cho site thử. Khi chạy lại, bỏ qua SKU đã có.
  */
 $root = dirname( __DIR__, 2 );
-require $root . '/wp-load.php';
+require __DIR__ . '/require-test-cli.php';
 require_once ABSPATH . 'wp-admin/includes/image.php';
 require_once ABSPATH . 'wp-admin/includes/file.php';
 require_once ABSPATH . 'wp-admin/includes/media.php';

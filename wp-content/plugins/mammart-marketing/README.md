@@ -1,5 +1,33 @@
 # Mầm Mart — T2-PH marketing sandbox
 
+**Bổ sung T3-PH (0.2.0):** có adapter đọc YL/Woo và màn hình **Tools → Mầm Mart T3 — chỉ đọc**.
+Chưa bật phát hành coupon, checkout, migration, lịch gửi hoặc email thật. Tham khảo
+[`docs/T3-HANDOFF.md`](docs/T3-HANDOFF.md), [`docs/T3-DESIGN.md`](docs/T3-DESIGN.md)
+và [`docs/T3-CONDITIONS.md`](docs/T3-CONDITIONS.md). Phần dưới tiếp tục mô tả sandbox T2.
+
+Chạy T3 từ thư mục plugin:
+
+```powershell
+php tests/t3/run.php
+foreach ($case in @('denied','missing','invalid','valid','get')) {
+    php tests/t3/read-guard.php $case
+}
+```
+
+Kết quả nằm trong `reports/t3/`. Test contract dùng API giả và numeric ID giả;
+không được coi là test checkout/HPOS/MySQL thật. `PENDING_POLICY` có thể là kết quả
+dừng đúng đã được assertion kiểm tra; các ca live chưa chạy vẫn `BLOCKED`.
+
+`tests/t3/source-contract.php <repository-root>` đọc và ghi hash source YL/NL/LI,
+đồng thời chạy hàm tuổi YL thật với đồng hồ giả; không bootstrap WordPress.
+
+Để thử giao diện chỉ đọc: chép plugin vào website QA riêng đã có Woo/YL, bật plugin,
+đăng nhập admin rồi mở Tools → Mầm Mart T3 — chỉ đọc. Dùng ID/SKU của hồ sơ,
+sản phẩm, đơn QA có sẵn. Nhập customer + baby để đọc YL, customer + order để đọc
+đơn, SKU để đọc sản phẩm. Màn hình này không tạo dữ liệu, không cài schema PH,
+không thay cấu hình hệ thống. Lưu kết quả và ảnh riêng khi đã chạy thật; chưa có
+bằng chứng trình duyệt T3 trong lần bàn giao này.
+
 **SIMULATION ONLY — module thử độc lập theo giao ước 10/11/2026.**
 
 Tác giả task: Ngụy Trọng Phúc. Hạn T2-PH: 15/11/2026 23:59, giờ Việt Nam.
@@ -10,7 +38,7 @@ Plugin không tạo `WC_Coupon`, không nối checkout, không tạo đơn Woo, 
 
 Yêu cầu: PHP **8.0 trở lên**, JSON, quyền ghi thư mục tạm của hệ điều hành và `reports/`. Không cần Composer, database, WordPress hay thư viện bổ sung. Test đồng thời T07 cần `proc_open` và quyền chạy tiến trình PHP con.
 
-Từ `D:\T2-PH` trong PowerShell:
+Từ thư mục gốc repo trong PowerShell:
 
 ```powershell
 php --version
@@ -18,12 +46,7 @@ php wp-content/plugins/mammart-marketing/tests/run.php
 php wp-content/plugins/mammart-marketing/bin/demo.php
 ```
 
-Nếu PHP không nằm trong PATH nhưng có XAMPP như môi trường đã kiểm tra:
-
-```powershell
-& 'D:\XamPP\php\php.exe' wp-content/plugins/mammart-marketing/tests/run.php
-& 'D:\XamPP\php\php.exe' wp-content/plugins/mammart-marketing/bin/demo.php
-```
+Nếu PHP chưa có trong PATH, chỉ định trình PHP của máy qua tham số `-PhpBinary` khi chạy `tests/t3/verify.ps1`.
 
 Runner tạo dữ liệu thử mới trong thư mục tạm với tên ngẫu nhiên cho mỗi lần chạy; không sửa fixtures. Kết quả lần chạy gần nhất được ghi đè trong `reports/`:
 
@@ -115,3 +138,11 @@ Kho JSON chỉ dành cho thử cục bộ trên filesystem hỗ trợ khóa và 
 Không có cơ chế tự dọn dữ liệu tạm để tránh xóa nhầm. Thư mục tạm chỉ có dữ liệu giả; có thể dọn thủ công đúng thư mục `mammart-ph-*` / `mammart-marketing-*` sau khi không còn tiến trình thử. Không chạy hai runner cùng lúc nếu muốn giữ riêng các file báo cáo cuối vì chúng dùng cùng `reports/`.
 
 Chưa xác nhận chạy trên nền WordPress/WooCommerce của nhóm, checkout Classic/Block, HPOS, email provider hoặc các module thật. Đầu ra này không tuyên bố toàn luồng thương mại điện tử đã đạt.
+
+
+## Bằng chứng QA T3 cập nhật 01/12/2026
+
+Xem [tổng kết QA](docs/T3-QA-UPDATE.md), [biên bản kiểm tay](docs/T3-QA-MANUAL.md)
+và [kết quả native QA](reports/t3/qa/native-results.json). Kết quả native dùng
+bản ghi WordPress/WooCommerce giả trên database QA riêng, tách với test mock/stub.
+Chính sách chưa duyệt; chưa nghiệm thu toàn luồng, marketing thật vẫn khóa.

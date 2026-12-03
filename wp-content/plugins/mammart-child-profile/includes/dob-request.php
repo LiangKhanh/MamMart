@@ -71,28 +71,62 @@ function mm_cp_admin_page() {
 	echo '</tbody></table></div>';
 }
 
+function mm_cp_review_dob_request( int $request_id, bool $approve, int $reviewer_id ): string {
+	global $wpdb;
+	$failed = 'Không lưu được kết quả duyệt. Vui lòng thử lại.';
+	if ( false === $wpdb->query( 'START TRANSACTION' ) ) { return $failed; }
+
+	$requests = mm_cp_t( 'dob_change_request' );
+	$children = mm_cp_t( 'child_profile' );
+	$committed = false;
+	$event = null;
+	try {
+		$req = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$requests} WHERE request_id=%d AND status='pending' FOR UPDATE", $request_id ), ARRAY_A );
+		if ( $wpdb->last_error ) { return $failed; }
+		if ( ! $req ) { return 'Yêu cầu không còn ở trạng thái chờ.'; }
+		$now = current_time( 'mysql' );
+		if ( $approve ) {
+			$child = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$children} WHERE child_id=%d FOR UPDATE", $req['child_id'] ), ARRAY_A );
+			if ( $wpdb->last_error ) { return $failed; }
+			if ( ! $child || $child['birth_date'] !== $req['old_birth_date'] || $child['birth_date'] === $req['new_birth_date'] ) {
+				return 'Ngày sinh hiện tại không khớp yêu cầu thay đổi. Hãy từ chối yêu cầu cũ.';
+			}
+			$dup = $wpdb->get_var( $wpdb->prepare( "SELECT child_id FROM {$children} WHERE customer_id=%d AND name_norm=%s AND birth_date=%s AND child_id<>%d", $child['customer_id'], $child['name_norm'], $req['new_birth_date'], $child['child_id'] ) );
+			if ( $wpdb->last_error ) { return $failed; }
+			if ( $dup || 'ok' !== mm_cp_validate_dob( $req['new_birth_date'] ) ) {
+				return 'Không duyệt được: ngày sinh không hợp lệ hoặc trùng hồ sơ khác. Hãy từ chối.';
+			}
+			if ( ! isset( $child['dob_version'] ) ) { return $failed; }
+			$m = mm_cp_age_months( $req['new_birth_date'] );
+			$changed = $wpdb->update( $children, array(
+				'birth_date' => $req['new_birth_date'],
+				'current_stage_id' => mm_cp_stage_for( (int) $m, mm_cp_stages() ),
+				'dob_version' => (int) $child['dob_version'] + 1,
+				'updated_at' => $now,
+			), array( 'child_id' => $req['child_id'] ) );
+			if ( 1 !== $changed ) { return $failed; }
+			$event = mm_cp_dob_event( (int) $req['child_id'] );
+			if ( ! $event ) { return $failed; }
+		}
+		$reviewed = $wpdb->update( $requests, array(
+			'status' => $approve ? 'approved' : 'rejected',
+			'reviewed_by' => $reviewer_id,
+			'reviewed_at' => $now,
+		), array( 'request_id' => $request_id, 'status' => 'pending' ) );
+		if ( 1 !== $reviewed || false === $wpdb->query( 'COMMIT' ) ) { return $failed; }
+		$committed = true;
+	} finally {
+		if ( ! $committed ) { $wpdb->query( 'ROLLBACK' ); }
+	}
+	if ( $event ) { do_action( 'mm_cp_dob_approved', $event ); }
+	return $approve ? 'Đã duyệt: cập nhật ngày sinh và nhóm tuổi.' : 'Đã từ chối yêu cầu.';
+}
+
 add_action( 'admin_post_mm_cp_review', function () {
 	if ( ! current_user_can( 'manage_woocommerce' ) ) { wp_die( 'Không có quyền.', 403 ); }
-	global $wpdb;
 	$rid = (int) ( $_POST['request_id'] ?? 0 );
 	check_admin_referer( 'mm_review_' . $rid );
-	$dec = ( $_POST['decision'] ?? '' ) === 'approve' ? 'approve' : 'reject';
-	$req = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . mm_cp_t( 'dob_change_request' ) . " WHERE request_id=%d AND status='pending'", $rid ), ARRAY_A );
-	$msg = 'Yêu cầu không còn ở trạng thái chờ.';
-	if ( $req ) {
-		$now = current_time( 'mysql' );
-		$status = 'rejected'; $msg = 'Đã từ chối yêu cầu.';
-		if ( 'approve' === $dec ) {
-			$child = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . mm_cp_t( 'child_profile' ) . ' WHERE child_id=%d', $req['child_id'] ), ARRAY_A );
-			$dup = $child ? $wpdb->get_var( $wpdb->prepare( 'SELECT child_id FROM ' . mm_cp_t( 'child_profile' ) . ' WHERE customer_id=%d AND name_norm=%s AND birth_date=%s AND child_id<>%d', $child['customer_id'], $child['name_norm'], $req['new_birth_date'], $child['child_id'] ) ) : 1;
-			if ( 'ok' !== mm_cp_validate_dob( $req['new_birth_date'] ) || $dup ) {
-				wp_safe_redirect( add_query_arg( array( 'page' => 'mm-dob-requests', 'mm_msg' => 'Không duyệt được: ngày sinh không hợp lệ hoặc trùng hồ sơ khác. Hãy từ chối.' ), admin_url( 'admin.php' ) ) ); exit;
-			}
-			$m = mm_cp_age_months( $req['new_birth_date'] );
-			$wpdb->update( mm_cp_t( 'child_profile' ), array( 'birth_date' => $req['new_birth_date'], 'current_stage_id' => mm_cp_stage_for( (int) $m, mm_cp_stages() ), 'updated_at' => $now ), array( 'child_id' => $req['child_id'] ) );
-			$status = 'approved'; $msg = 'Đã duyệt: cập nhật ngày sinh và nhóm tuổi.'; // không cấp mã hồ sơ mới
-		}
-		$wpdb->update( mm_cp_t( 'dob_change_request' ), array( 'status' => $status, 'reviewed_by' => get_current_user_id(), 'reviewed_at' => $now ), array( 'request_id' => $rid ) );
-	}
+	$approve = ( $_POST['decision'] ?? '' ) === 'approve';
+	$msg = mm_cp_review_dob_request( $rid, $approve, get_current_user_id() );
 	wp_safe_redirect( add_query_arg( array( 'page' => 'mm-dob-requests', 'mm_msg' => $msg ), admin_url( 'admin.php' ) ) ); exit;
 } );

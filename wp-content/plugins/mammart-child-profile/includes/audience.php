@@ -12,7 +12,7 @@ function mm_cp_get_marketing_audience( ?DateTimeImmutable $today = null ): array
 	global $wpdb;
 	$c = mm_cp_t( 'child_profile' ); $m = mm_cp_t( 'marketing_consent' );
 	$rows = $wpdb->get_results(
-		"SELECT c.child_id,c.customer_id,c.birth_date,c.dob_consent_at,m.granted_at AS marketing_granted_at
+		"SELECT c.child_id,c.customer_id,c.birth_date,c.dob_version,c.created_at AS registered_at,c.dob_consent_at,m.granted_at AS marketing_granted_at
 		 FROM $c c JOIN $m m ON m.customer_id=c.customer_id AND m.consent_id=(SELECT MAX(consent_id) FROM $m WHERE customer_id=c.customer_id)
 		 WHERE c.dob_consent_at IS NOT NULL AND m.status='granted' AND m.withdrawn_at IS NULL ORDER BY c.child_id", ARRAY_A );
 	$st = mm_cp_stages(); $out = array();
@@ -67,4 +67,18 @@ function mm_cp_seed() {
 		$n++;
 	}
 	return "Đã tạo/làm mới $n tài khoản test (mm_test_a..f, role customer, email @example.invalid).";
+}
+/**
+ * T3: sự kiện DOB đã duyệt theo hợp đồng của PH (BabyDobApproved). YL chỉ phát qua do_action('mm_cp_dob_approved', $event); PH tự nhận.
+ * baby_id = child_id (chuỗi). dob_version bắt đầu 1, +1 mỗi lần quản trị duyệt sửa DOB.
+ */
+function mm_cp_dob_event( int $child_id ): ?array {
+	global $wpdb;
+	$c = $wpdb->get_row( $wpdb->prepare( 'SELECT child_id,customer_id,birth_date,dob_version FROM ' . mm_cp_t( 'child_profile' ) . ' WHERE child_id=%d', $child_id ), ARRAY_A );
+	if ( ! $c ) { return null; }
+	return array(
+		'type' => 'BabyDobApproved', 'event_id' => 'EV-YL-' . $c['child_id'] . '-v' . $c['dob_version'],
+		'baby_id' => (string) $c['child_id'], 'customer_id' => (string) $c['customer_id'],
+		'birth_date' => $c['birth_date'], 'dob_version' => (int) $c['dob_version'], 'dob_approved' => true,
+	);
 }

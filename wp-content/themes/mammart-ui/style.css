@@ -127,4 +127,46 @@ a{text-underline-offset:3px}
 
 .mm-stock-cap{font-size:.8rem;margin-top:.35rem;white-space:normal;font-weight:600}
 .wc-block-cart .wc-block-cart-items{width:100%;table-layout:auto}
-@media (max-width:600px){.wc-block-cart-item__total{padding-right:0}.wc-block-cart-items td{min-width:0}}
+@media (max-width: 600px) {
+  .wc-block-cart table.wc-block-cart-items tbody .wc-block-cart-items__row {
+    grid-template-columns: 64px minmax(0, 1fr);
+    gap: 4px 16px;
+  }
+
+  .wc-block-cart table.wc-block-cart-items tbody .wc-block-cart-items__row > .wc-block-cart-item__image {
+    grid-row: 1 / span 2;
+    padding-right: 0;
+  }
+
+  .wc-block-cart table.wc-block-cart-items tbody .wc-block-cart-items__row > .wc-block-cart-item__product {
+    grid-column: 2;
+    grid-row: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .wc-block-cart table.wc-block-cart-items tbody .wc-block-cart-items__row > .wc-block-cart-item__total {
+    grid-column: 2;
+    grid-row: 2;
+    padding: 0;
+  }
+}
+
+.mm-muted{color:var(--mm-muted);font-size:.85rem}
+.mm-age-filter select{border:1.5px solid var(--mm-line);border-radius:10px;padding:.5rem .6rem}
+a.mm-card.is-stage:hover{background:#ffd9c7}
+
+/* Ô lọc tuổi do T2-YL xuất ra (woocommerce_before_shop_loop): AL chỉ tạo kiểu, không đổi nội dung/logic */
+.woocommerce-page form.mm-age-filter,.wp-block-woocommerce-product-collection ~ form.mm-age-filter,form.mm-age-filter{display:flex;flex-wrap:wrap;gap:.5rem .75rem;align-items:center;background:var(--mm-mint-soft);border-radius:12px;padding:.75rem 1rem;margin:0 0 1rem!important}
+form.mm-age-filter input[type=number],form.mm-age-filter select{border:1.5px solid var(--mm-line);border-radius:10px;padding:.45rem .6rem;background:#fff}
+form.mm-age-filter .button,form.mm-age-filter button{background:var(--mm-mint);color:#fff;border:0;border-radius:999px;padding:.5rem 1.1rem;cursor:pointer;font-weight:700}
+form.mm-age-filter + p small{color:var(--mm-muted)}
+
+/* 510 ảnh nguồn có tỉ lệ khác nhau -> khung vuông thống nhất (T3-AL) */
+.wc-block-components-product-image img,.wp-block-woocommerce-product-image img{aspect-ratio:1/1;object-fit:cover;width:100%;height:auto}
+.wc-block-cart-item__image img,.wc-block-components-order-summary-item__image img{object-fit:cover}
+
+/* Ảnh tải từ link ngoài/chưa tải xong không được làm giãn lưới (lỗi tràn ngang trên điện thoại) */
+.mm-cat-grid>*,.mm-stage-grid>*,.mm-policy>*{min-width:0}
+.mm-cat-card img{max-width:100%;height:auto;display:block}
+.mm-cat-card .mm-cat-name{overflow-wrap:anywhere}
