@@ -1,0 +1,136 @@
+{
+  "metadata": {
+    "project": "MamMart",
+    "task": "T4-NL",
+    "branch": "feature/t4-nl-kiem-chot",
+    "commit_sha": "4ef81def",
+    "verified_date": "2026-12-07",
+    "note": "Du lieu mau chuan hoa tu cac don kiem thu thuc te, da an danh thong tin ca nhan."
+  },
+  "orders": [
+    {
+      "order_id": 1544,
+      "test_case": "T4-A1",
+      "customer_username": "khach_t4",
+      "shipping_region": "Ho Chi Minh",
+      "payment_method": "cod",
+      "payment_status": "Unpaid",
+      "order_status": "Chờ xác nhận",
+      "currency": "VND",
+      "items": [
+        {
+          "sku": "29120000029-2",
+          "name": "Bánh Gạo Ăn Dặm Cho Trẻ Em Happy Bites Chuối 50g",
+          "qty": 1,
+          "unit_price": 74000,
+          "line_total": 74000
+        }
+      ],
+      "subtotal": 74000,
+      "discount_total": 0,
+      "shipping_total": 20000,
+      "total": 94000,
+      "control_flags": {
+        "stock_deducted": false,
+        "stock_restored": false,
+        "packing_started_at": null,
+        "sepay_ref": null
+      }
+    },
+    {
+      "order_id": 1546,
+      "test_case": "T4-A3, T4-C1, T4-C2, T4-E1, T4-E3",
+      "customer_username": "khach_t4",
+      "shipping_region": "Ho Chi Minh",
+      "payment_method": "mammart-sepay",
+      "payment_status": "Paid",
+      "order_status": "Hoàn thành",
+      "currency": "VND",
+      "items": [
+        {
+          "sku": "29120000029-2",
+          "name": "Bánh Gạo Ăn Dặm Cho Trẻ Em Happy Bites Chuối 50g",
+          "qty": 1,
+          "unit_price": 74000,
+          "line_total": 74000
+        }
+      ],
+      "subtotal": 74000,
+      "discount_total": 0,
+      "shipping_total": 20000,
+      "total": 94000,
+      "control_flags": {
+        "stock_deducted": true,
+        "stock_restored": false,
+        "packing_started_at": "2026-12-07T14:38:34+00:00",
+        "sepay_ref": "FT263180001",
+        "customer_can_cancel": false,
+        "admin_editable": false
+      }
+    },
+    {
+      "order_id": 1547,
+      "test_case": "T4-A4",
+      "customer_username": "khach_t4",
+      "shipping_region": "Ho Chi Minh",
+      "payment_method": "mammart-sepay",
+      "payment_status": "Thanh toán thiếu",
+      "order_status": "Chờ thanh toán",
+      "currency": "VND",
+      "subtotal": 74000,
+      "discount_total": 0,
+      "shipping_total": 20000,
+      "total": 94000,
+      "paid_amount": 84000,
+      "control_flags": {
+        "stock_deducted": false,
+        "stock_restored": false,
+        "packing_started_at": null,
+        "sepay_ref": "FT263180002",
+        "anomaly_flag": "ANOMALY_UNDERPAID"
+      }
+    },
+    {
+      "order_id": 1550,
+      "test_case": "T4-D1, T4-D2",
+      "customer_username": "khach_t4",
+      "shipping_region": "Ho Chi Minh",
+      "payment_method": "mammart-sepay",
+      "payment_status": "Chờ hoàn tiền",
+      "order_status": "Cancelled",
+      "currency": "VND",
+      "date_created_gmt": "2026-12-05T10:00:00+00:00",
+      "subtotal": 74000,
+      "discount_total": 0,
+      "shipping_total": 20000,
+      "total": 94000,
+      "control_flags": {
+        "stock_deducted": false,
+        "stock_restored": false,
+        "cancelled_at": "2026-12-07T15:04:54+00:00",
+        "cancelled_by": "Hệ thống",
+        "cancel_reason": "Quá hạn thanh toán SePay 24 giờ",
+        "late_sepay_ref": "FT263180003"
+      }
+    },
+    {
+      "order_id": 1553,
+      "test_case": "T4-F1, T4-F2",
+      "customer_username": "khach_t4",
+      "shipping_region": "Ho Chi Minh",
+      "payment_method": "cod",
+      "payment_status": "Unpaid",
+      "order_status": "Chờ xác nhận",
+      "currency": "VND",
+      "subtotal": 74000,
+      "discount_total": 10000,
+      "shipping_total": 20000,
+      "total": 84000,
+      "control_flags": {
+        "stock_deducted": false,
+        "stock_restored": false,
+        "packing_started_at": null
+      }
+    }
+  ]
+}
