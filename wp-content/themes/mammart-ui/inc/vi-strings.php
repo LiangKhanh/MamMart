@@ -4,7 +4,8 @@ defined( 'ABSPATH' ) || exit;
 function mammart_vi_strings() {
 	return [
 		'Cart' => 'Giỏ hàng', 'Product' => 'Sản phẩm', 'Total' => 'Thành tiền', 'Price' => 'Đơn giá', 'Quantity' => 'Số lượng',
-		'Details' => 'Chi tiết', 'Subtotal' => 'Tạm tính', 'Estimated total' => 'Tạm tính', 'Cart totals' => 'Tóm tắt đơn',
+		// D-08: giữ nhãn riêng cho tiền hàng và tổng ước tính của block.
+		'Details' => 'Chi tiết', 'Subtotal' => 'Tạm tính', 'Estimated total' => 'Tổng cộng (tạm tính)', 'Cart totals' => 'Tóm tắt đơn',
 		'Proceed to Checkout' => 'Tiến hành thanh toán', 'Proceed to checkout' => 'Tiến hành thanh toán',
 		'Your cart is currently empty!' => 'Giỏ hàng của bạn đang trống', 'Start shopping' => 'Tiếp tục mua sắm',
 		'Return to shop' => 'Tiếp tục mua sắm', 'Your cart is currently empty.' => 'Giỏ hàng của bạn đang trống.',
