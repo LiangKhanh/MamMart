@@ -1,0 +1,2824 @@
+{
+  "task": "T4-LO",
+  "tested_on": "2026-12-08",
+  "user_timezone": "Asia/Ho_Chi_Minh",
+  "baseline": {
+    "pr": 11,
+    "commit": "4ef81deff9fd880db6b968da44b518856d4ba317",
+    "runtime": {
+      "php": "8.1.0",
+      "wordpress": "7.1.4",
+      "woocommerce": "11.2.1",
+      "mariadb": "10.6.5",
+      "hpos": true,
+      "theme": "mammart-ui"
+    }
+  },
+  "coverage": {
+    "live_checks_pass": 41,
+    "live_product_defects": 1,
+    "conclusion": "Kiểm chốt xong, còn một ca chưa đạt.",
+    "t2": "74/74",
+    "t34": "35/35",
+    "t35": "33/33",
+    "reminder_pause": "22/22",
+    "php_lint": "29/29"
+  },
+  "dataset": {
+    "source": "T3-KH DEMO DATA",
+    "source_path": "Data/mammart_woocommerce_FINAL_READY.csv",
+    "source_label": "T3-KH_demo_recurring_seed",
+    "products": [
+      {
+        "sku": "MM-DEMO-KU-100",
+        "product_id": 15,
+        "type": "simple",
+        "eligible": 1,
+        "seed_price_vnd": 45000,
+        "seed_stock": 100,
+        "test_price_vnd": 47000
+      },
+      {
+        "sku": "7321000000002",
+        "product_id": 14,
+        "eligible": 0
+      }
+    ],
+    "test_plans": [
+      16,
+      23,
+      27
+    ],
+    "customer_ids": [
+      2,
+      3
+    ],
+    "legacy_source": "T3-LO DEMO DATA",
+    "legacy_sku": "T3-LO-DEMO-DIAPER-M-01",
+    "image_download": false,
+    "real_mail": false,
+    "real_bank_payment": false,
+    "shipping_test_vnd": 20000
+  },
+  "controlled_clock": {
+    "scanner_timezone": "UTC",
+    "wp_cron_hook": "mammart_lo_scan_recurring_periods",
+    "schedule": "hourly",
+    "reminder_t3": "2027-01-02T10:00:00Z",
+    "reminder_t2": "2027-01-03T10:00:00Z",
+    "reorder_completion": "2027-01-05T10:00:00Z",
+    "failed_email": "2026-12-27T10:00:00Z",
+    "missed_expected_day": "2026-12-29T10:00:00Z",
+    "missed_overdue": "2026-12-30T10:00:00Z",
+    "same_day_impact_scan": "2027-01-10T10:00:00Z"
+  },
+  "checks": [
+    {
+      "status": "PASS",
+      "name": "Homepage, DB sạch, SKU KH chuẩn và cron đăng ký hourly",
+      "evidence": {
+        "http": 200,
+        "cron": "hourly",
+        "setup": {
+          "wordpress": "7.1.4",
+          "woocommerce": "11.2.1",
+          "php": "8.1.0",
+          "mariadb": "5.5.5",
+          "theme": "mammart-ui",
+          "customer_ids": {
+            "t4qa-customer": 2,
+            "t4qa-other": 3
+          },
+          "products": {
+            "7321000000002": {
+              "id": 14,
+              "price": "180000.0",
+              "stock": 70,
+              "eligible": "0"
+            },
+            "MM-DEMO-KU-100": {
+              "id": 15,
+              "price": "45000",
+              "stock": 100,
+              "eligible": "1"
+            }
+          },
+          "cart": "http://127.0.0.1:18149/cart/",
+          "checkout": "http://127.0.0.1:18149/checkout/",
+          "plans": "http://127.0.0.1:18149/myaccount/mm-plans/",
+          "orders": "http://127.0.0.1:18149/myaccount/orders/",
+          "reminder_cron": "hourly",
+          "gateways": [
+            "bacs",
+            "cheque",
+            "cod",
+            "mammart_sepay"
+          ],
+          "plugins": [
+            "mammart-provinces/mammart-provinces.php",
+            "mammart-recurring/mammart-recurring.php",
+            "woocommerce/woocommerce.php"
+          ]
+        },
+        "order_count": 0
+      },
+      "data_source": "T3-KH DEMO DATA"
+    },
+    {
+      "status": "PASS",
+      "name": "Customer tạo Plan trên website",
+      "evidence": {
+        "plan": {
+          "plan_id": "16",
+          "customer_id": "2",
+          "product_id": "15",
+          "quantity": 1,
+          "frequency_days": 28,
+          "status": "PendingActivation",
+          "next_expected_date": null,
+          "source_order_id": null,
+          "event_receipts": []
+        },
+        "period": {
+          "period_id": "17",
+          "plan_id": "16",
+          "order_role": "initial",
+          "expected_date": null,
+          "status": "open",
+          "order_id": null
+        },
+        "order_count": 0
+      },
+      "data_source": "T3-KH DEMO DATA"
+    },
+    {
+      "status": "PASS",
+      "name": "Bấm mua đưa đúng một dòng vào giỏ, Woo chưa có đơn",
+      "evidence": {
+        "cart_items": [
+          {
+            "id": 15,
+            "quantity": 1,
+            "price": "4500000"
+          }
+        ]
+      },
+      "data_source": "T3-KH DEMO DATA"
+    },
+    {
+      "status": "TRACE",
+      "name": "Customer gửi checkout sai dữ liệu",
+      "evidence": {
+        "http": 400,
+        "order_id": null,
+        "code": "rest_invalid_param",
+        "message": "Invalid parameter(s): billing_address",
+        "payment_result": null
+      },
+      "data_source": "T3-KH DEMO DATA"
+    },
+    {
+      "status": "PASS",
+      "name": "Checkout lỗi không liên kết kỳ vào draft, không phát event",
+      "evidence": {
+        "response": 400,
+        "period": {
+          "period_id": "17",
+          "plan_id": "16",
+          "order_role": "initial",
+          "expected_date": null,
+          "status": "open",
+          "order_id": null
+        },
+        "drafts": [],
+        "events": 0
+      },
+      "data_source": "T3-KH DEMO DATA"
+    },
+    {
+      "status": "TRACE",
+      "name": "Customer chủ động gửi checkout Store API",
+      "evidence": {
+        "http": 200,
+        "order_id": 18,
+        "code": null,
+        "message": null,
+        "payment_result": "success"
+      },
+      "data_source": "T3-KH DEMO DATA"
+    },
+    {
+      "status": "PASS",
+      "name": "Checkout hợp lệ WooCommerce",
+      "evidence": {
+        "status": 200,
+        "id": 18
+      },
+      "data_source": "T3-KH DEMO DATA"
+    },
+    {
+      "status": "PASS",
+      "name": "OrderPlaced thật, liên kết, chưa thu tiền hoặc trừ tồn",
+      "evidence": {
+        "order": {
+          "id": 18,
+          "status": "on-hold",
+          "customer": 2,
+          "placed_by": "store-api",
+          "method": "mammart_sepay",
+          "total": "65000.00",
+          "shipping": "20000",
+          "paid_at": null,
+          "payment": "Unpaid",
+          "stock_deducted": "",
+          "plan": "16",
+          "period": "17",
+          "role": "initial",
+          "items": [
+            {
+              "product": 15,
+              "quantity": 1,
+              "total": "45000"
+            }
+          ],
+          "li_payment": "Chưa thanh toán",
+          "li_fulfillment": "Chờ thanh toán"
+        },
+        "event": {
+          "event_id": "EVT-4A54E54B9EA6",
+          "event_name": "OrderPlaced",
+          "occurred_at": "2026-12-08T10:47:32+07:00",
+          "idempotency_key": "OrderPlaced:ORD-18",
+          "woo_order_id": 18,
+          "customer_id": 2,
+          "plan_id": null,
+          "period_id": null,
+          "is_first_order": null,
+          "order_status": "pending",
+          "payment_status": "Unpaid",
+          "dedupe_ok": true,
+          "normalized": {
+            "event_id": "EVT-4A54E54B9EA6",
+            "event_type": "OrderPlaced",
+            "order_id": "18",
+            "customer_id": "2",
+            "plan_id": "16",
+            "period_id": "17",
+            "is_first_order": true
+          }
+        },
+        "stock": 100,
+        "period": {
+          "period_id": "17",
+          "plan_id": "16",
+          "order_role": "initial",
+          "expected_date": null,
+          "status": "linked",
+          "order_id": "18"
+        }
+      },
+      "data_source": "T3-KH DEMO DATA"
+    },
+    {
+      "status": "PASS",
+      "name": "SePay mô phỏng: PaymentConfirmed đúng một lần, tồn chỉ trừ một lần",
+      "evidence": {
+        "order": {
+          "id": 18,
+          "status": "confirmed",
+          "customer": 2,
+          "placed_by": "store-api",
+          "method": "mammart_sepay",
+          "total": "65000.00",
+          "shipping": "20000",
+          "paid_at": "2026-12-08T10:47:38+00:00",
+          "payment": "Paid",
+          "stock_deducted": "yes",
+          "plan": "16",
+          "period": "17",
+          "role": "initial",
+          "items": [
+            {
+              "product": 15,
+              "quantity": 1,
+              "total": "45000"
+            }
+          ],
+          "li_payment": "Đã thanh toán",
+          "li_fulfillment": "Đã xác nhận / Chờ đóng gói"
+        },
+        "events": [
+          {
+            "event_id": "EVT-E18F349093EE",
+            "event_name": "PaymentConfirmed",
+            "occurred_at": "2026-12-08T10:47:38+07:00",
+            "idempotency_key": "PaymentConfirmed:ORD-18",
+            "woo_order_id": 18,
+            "customer_id": 2,
+            "plan_id": null,
+            "period_id": null,
+            "is_first_order": null,
+            "order_status": "confirmed",
+            "payment_status": "Paid",
+            "dedupe_ok": true,
+            "normalized": {
+              "event_id": "EVT-E18F349093EE",
+              "event_type": "PaymentConfirmed",
+              "order_id": "18",
+              "customer_id": "2",
+              "plan_id": "16",
+              "period_id": "17",
+              "is_first_order": true
+            }
+          }
+        ],
+        "stock_before": 100,
+        "stock_after": 99,
+        "plan": {
+          "plan_id": "16",
+          "customer_id": "2",
+          "product_id": "15",
+          "quantity": 1,
+          "frequency_days": 28,
+          "status": "PendingActivation",
+          "next_expected_date": null,
+          "source_order_id": "18",
+          "event_receipts": {
+            "EVT-4A54E54B9EA6": "894a8e6b2bbc351ca1705d3d621255e43348207f7e2005c691bc7e7be036ea68",
+            "order-event:OrderPlaced:18": "894a8e6b2bbc351ca1705d3d621255e43348207f7e2005c691bc7e7be036ea68"
+          }
+        }
+      },
+      "data_source": "T3-KH DEMO DATA"
+    },
+    {
+      "status": "PASS",
+      "name": "Đơn đầu hoàn tất, kích hoạt từ OrderCompleted thật",
+      "evidence": {
+        "workflow": [
+          "processing",
+          "shipping",
+          "completed"
+        ],
+        "clock": "SYSTEM TIME",
+        "controlledAt": "",
+        "event": {
+          "event_id": "EVT-89CB14D3A531",
+          "event_name": "OrderCompleted",
+          "occurred_at": "2026-12-08T10:47:41+07:00",
+          "idempotency_key": "OrderCompleted:ORD-18",
+          "woo_order_id": 18,
+          "customer_id": 2,
+          "plan_id": null,
+          "period_id": null,
+          "is_first_order": null,
+          "order_status": "completed",
+          "payment_status": "Paid",
+          "dedupe_ok": true,
+          "normalized": {
+            "event_id": "EVT-89CB14D3A531",
+            "event_type": "OrderCompleted",
+            "order_id": "18",
+            "customer_id": "2",
+            "plan_id": "16",
+            "period_id": "17",
+            "is_first_order": true
+          }
+        },
+        "plan": {
+          "plan_id": "16",
+          "customer_id": "2",
+          "product_id": "15",
+          "quantity": 1,
+          "frequency_days": 28,
+          "status": "Active",
+          "next_expected_date": "2027-01-05",
+          "source_order_id": "18",
+          "event_receipts": {
+            "EVT-4A54E54B9EA6": "894a8e6b2bbc351ca1705d3d621255e43348207f7e2005c691bc7e7be036ea68",
+            "order-event:OrderPlaced:18": "894a8e6b2bbc351ca1705d3d621255e43348207f7e2005c691bc7e7be036ea68",
+            "EVT-89CB14D3A531": "512b28d9cd899fbe2b3233e9a5d361a770914d49e662b0ca279b84a37b96256a",
+            "order-event:OrderCompleted:18": "512b28d9cd899fbe2b3233e9a5d361a770914d49e662b0ca279b84a37b96256a"
+          }
+        },
+        "open_period": {
+          "period_id": "19",
+          "plan_id": "16",
+          "order_role": "reorder",
+          "expected_date": "2027-01-05",
+          "status": "open",
+          "order_id": null
+        },
+        "stock": 99,
+        "expected": "2027-01-05",
+        "cycle": 28
+      },
+      "data_source": "T3-KH DEMO DATA"
+    },
+    {
+      "status": "PASS",
+      "name": "T-3 chưa nhắc",
+      "evidence": {
+        "clock": "CONTROLLED TEST TIME",
+        "dates": {
+          "expected": "2027-01-05",
+          "t3": "2027-01-02",
+          "t2": "2027-01-03"
+        }
+      },
+      "data_source": "T3-KH DEMO DATA"
+    },
+    {
+      "status": "PASS",
+      "name": "T-2 chỉ một reminder, không tự đặt hay thu tiền",
+      "evidence": {
+        "clock": "CONTROLLED TEST TIME",
+        "dates": {
+          "expected": "2027-01-05",
+          "t3": "2027-01-02",
+          "t2": "2027-01-03"
+        },
+        "mail": [
+          {
+            "kind": "reminder",
+            "result": true,
+            "period_id": 19,
+            "url": "http://127.0.0.1:18149/myaccount/mm-plans/?mammart_lo_period=19#mammart-lo-period-19"
+          }
+        ],
+        "receipt": {
+          "status": "SENT",
+          "reminder_date": "2027-01-03",
+          "attempted_at": "2027-01-03T10:00:00+00:00",
+          "sent_at": "2027-01-03T10:00:00+00:00",
+          "failure": null
+        },
+        "orders": 1,
+        "events": 3,
+        "stock": 99
+      },
+      "data_source": "T3-KH DEMO DATA"
+    },
+    {
+      "status": "PASS",
+      "name": "Mở link hai lần: giỏ trống, không có đơn mới",
+      "evidence": {
+        "cart_items": 0
+      },
+      "data_source": "T3-KH DEMO DATA"
+    },
+    {
+      "status": "PASS",
+      "name": "Hết hàng bị chặn khi bấm mua",
+      "evidence": {
+        "cart_items": 0,
+        "stock": 0
+      },
+      "data_source": "T3-KH DEMO DATA"
+    },
+    {
+      "status": "TRACE",
+      "name": "Tiếp tục QA sau khi chuẩn hóa đơn vị giá Store API",
+      "evidence": {
+        "plan": 16,
+        "period": "19"
+      },
+      "data_source": "T3-KH DEMO DATA"
+    },
+    {
+      "status": "PASS",
+      "name": "Bấm mua hai lần giữ một dòng, lấy giá 47.000 hiện tại",
+      "evidence": {
+        "items": [
+          {
+            "id": 15,
+            "quantity": 1,
+            "price": 47000
+          }
+        ]
+      },
+      "data_source": "T3-KH DEMO DATA"
+    },
+    {
+      "status": "PASS",
+      "name": "Vượt số lượng tồn bị chặn trên Store API",
+      "evidence": {
+        "http": 400,
+        "code": "invalid_quantity",
+        "stock": 99,
+        "quantity": 1
+      },
+      "data_source": "T3-KH DEMO DATA"
+    },
+    {
+      "status": "TRACE",
+      "name": "Customer chủ động gửi checkout Store API",
+      "evidence": {
+        "http": 200,
+        "order_id": 20,
+        "code": null,
+        "message": null,
+        "payment_result": "success"
+      },
+      "data_source": "T3-KH DEMO DATA"
+    },
+    {
+      "status": "PASS",
+      "name": "Checkout hợp lệ WooCommerce",
+      "evidence": {
+        "status": 200,
+        "id": 20
+      },
+      "data_source": "T3-KH DEMO DATA"
+    },
+    {
+      "status": "PASS",
+      "name": "OrderPlaced thật, liên kết, chưa thu tiền hoặc trừ tồn",
+      "evidence": {
+        "order": {
+          "id": 20,
+          "status": "on-hold",
+          "customer": 2,
+          "placed_by": "store-api",
+          "method": "mammart_sepay",
+          "total": "67000.00",
+          "shipping": "20000",
+          "paid_at": null,
+          "payment": "Unpaid",
+          "stock_deducted": "",
+          "plan": "16",
+          "period": "19",
+          "role": "reorder",
+          "items": [
+            {
+              "product": 15,
+              "quantity": 1,
+              "total": "47000"
+            }
+          ],
+          "li_payment": "Chưa thanh toán",
+          "li_fulfillment": "Chờ thanh toán"
+        },
+        "event": {
+          "event_id": "EVT-795D653E8F27",
+          "event_name": "OrderPlaced",
+          "occurred_at": "2026-12-08T10:49:17+07:00",
+          "idempotency_key": "OrderPlaced:ORD-20",
+          "woo_order_id": 20,
+          "customer_id": 2,
+          "plan_id": null,
+          "period_id": null,
+          "is_first_order": null,
+          "order_status": "pending",
+          "payment_status": "Unpaid",
+          "dedupe_ok": true,
+          "normalized": {
+            "event_id": "EVT-795D653E8F27",
+            "event_type": "OrderPlaced",
+            "order_id": "20",
+            "customer_id": "2",
+            "plan_id": "16",
+            "period_id": "19",
+            "is_first_order": false
+          }
+        },
+        "stock": 99,
+        "period": {
+          "period_id": "19",
+          "plan_id": "16",
+          "order_role": "reorder",
+          "expected_date": "2027-01-05",
+          "status": "linked",
+          "order_id": "20",
+          "reminder": {
+            "status": "SENT",
+            "reminder_date": "2027-01-03",
+            "attempted_at": "2027-01-03T10:00:00+00:00",
+            "sent_at": "2027-01-03T10:00:00+00:00",
+            "failure": null
+          }
+        }
+      },
+      "data_source": "T3-KH DEMO DATA"
+    },
+    {
+      "status": "PASS",
+      "name": "OrderPlaced mua lại chưa tính kỳ",
+      "evidence": {
+        "plan": {
+          "plan_id": "16",
+          "customer_id": "2",
+          "product_id": "15",
+          "quantity": 1,
+          "frequency_days": 28,
+          "status": "Active",
+          "next_expected_date": "2027-01-05",
+          "source_order_id": "18",
+          "event_receipts": {
+            "EVT-4A54E54B9EA6": "894a8e6b2bbc351ca1705d3d621255e43348207f7e2005c691bc7e7be036ea68",
+            "order-event:OrderPlaced:18": "894a8e6b2bbc351ca1705d3d621255e43348207f7e2005c691bc7e7be036ea68",
+            "EVT-89CB14D3A531": "512b28d9cd899fbe2b3233e9a5d361a770914d49e662b0ca279b84a37b96256a",
+            "order-event:OrderCompleted:18": "512b28d9cd899fbe2b3233e9a5d361a770914d49e662b0ca279b84a37b96256a",
+            "EVT-795D653E8F27": "2c913dd081dd38d16e1d60938970eba8c63af937e17bd383cda6e0c2c2197240",
+            "order-event:OrderPlaced:20": "2c913dd081dd38d16e1d60938970eba8c63af937e17bd383cda6e0c2c2197240"
+          }
+        },
+        "order": {
+          "id": 20,
+          "status": "on-hold",
+          "customer": 2,
+          "placed_by": "store-api",
+          "method": "mammart_sepay",
+          "total": "67000.00",
+          "shipping": "20000",
+          "paid_at": null,
+          "payment": "Unpaid",
+          "stock_deducted": "",
+          "plan": "16",
+          "period": "19",
+          "role": "reorder",
+          "items": [
+            {
+              "product": 15,
+              "quantity": 1,
+              "total": "47000"
+            }
+          ],
+          "li_payment": "Chưa thanh toán",
+          "li_fulfillment": "Chờ thanh toán"
+        }
+      },
+      "data_source": "T3-KH DEMO DATA"
+    },
+    {
+      "status": "PASS",
+      "name": "LI hiển thị đơn cho chủ tài khoản",
+      "evidence": {
+        "id": 20,
+        "labels": "#20 December 8, 2026 ₫67,000.00 Chưa thanh toán Chờ thanh toán Xem chi tiết"
+      },
+      "data_source": "T3-KH DEMO DATA"
+    },
+    {
+      "status": "PASS",
+      "name": "LI mở chi tiết đúng đơn",
+      "evidence": {
+        "order_id": 20
+      },
+      "data_source": "T3-KH DEMO DATA"
+    },
+    {
+      "status": "PASS",
+      "name": "LI chặn tài khoản khác xem đơn",
+      "evidence": {
+        "order_id": 20
+      },
+      "data_source": "T3-KH DEMO DATA"
+    },
+    {
+      "status": "PASS",
+      "name": "SePay mô phỏng: PaymentConfirmed đúng một lần, tồn chỉ trừ một lần",
+      "evidence": {
+        "order": {
+          "id": 20,
+          "status": "confirmed",
+          "customer": 2,
+          "placed_by": "store-api",
+          "method": "mammart_sepay",
+          "total": "67000.00",
+          "shipping": "20000",
+          "paid_at": "2026-12-08T10:49:30+00:00",
+          "payment": "Paid",
+          "stock_deducted": "yes",
+          "plan": "16",
+          "period": "19",
+          "role": "reorder",
+          "items": [
+            {
+              "product": 15,
+              "quantity": 1,
+              "total": "47000"
+            }
+          ],
+          "li_payment": "Đã thanh toán",
+          "li_fulfillment": "Đã xác nhận / Chờ đóng gói"
+        },
+        "events": [
+          {
+            "event_id": "EVT-C8181C96A704",
+            "event_name": "PaymentConfirmed",
+            "occurred_at": "2026-12-08T10:49:30+07:00",
+            "idempotency_key": "PaymentConfirmed:ORD-20",
+            "woo_order_id": 20,
+            "customer_id": 2,
+            "plan_id": null,
+            "period_id": null,
+            "is_first_order": null,
+            "order_status": "confirmed",
+            "payment_status": "Paid",
+            "dedupe_ok": true,
+            "normalized": {
+              "event_id": "EVT-C8181C96A704",
+              "event_type": "PaymentConfirmed",
+              "order_id": "20",
+              "customer_id": "2",
+              "plan_id": "16",
+              "period_id": "19",
+              "is_first_order": false
+            }
+          }
+        ],
+        "stock_before": 99,
+        "stock_after": 98,
+        "plan": {
+          "plan_id": "16",
+          "customer_id": "2",
+          "product_id": "15",
+          "quantity": 1,
+          "frequency_days": 28,
+          "status": "Active",
+          "next_expected_date": "2027-01-05",
+          "source_order_id": "18",
+          "event_receipts": {
+            "EVT-4A54E54B9EA6": "894a8e6b2bbc351ca1705d3d621255e43348207f7e2005c691bc7e7be036ea68",
+            "order-event:OrderPlaced:18": "894a8e6b2bbc351ca1705d3d621255e43348207f7e2005c691bc7e7be036ea68",
+            "EVT-89CB14D3A531": "512b28d9cd899fbe2b3233e9a5d361a770914d49e662b0ca279b84a37b96256a",
+            "order-event:OrderCompleted:18": "512b28d9cd899fbe2b3233e9a5d361a770914d49e662b0ca279b84a37b96256a",
+            "EVT-795D653E8F27": "2c913dd081dd38d16e1d60938970eba8c63af937e17bd383cda6e0c2c2197240",
+            "order-event:OrderPlaced:20": "2c913dd081dd38d16e1d60938970eba8c63af937e17bd383cda6e0c2c2197240"
+          }
+        }
+      },
+      "data_source": "T3-KH DEMO DATA"
+    },
+    {
+      "status": "PASS",
+      "name": "Đơn mua lại hoàn tất, tính lại kỳ từ OrderCompleted thật",
+      "evidence": {
+        "workflow": [
+          "processing",
+          "shipping",
+          "completed"
+        ],
+        "clock": "CONTROLLED TEST TIME",
+        "controlledAt": "2027-01-05T10:00:00Z",
+        "event": {
+          "event_id": "EVT-1EE1F15AE92F",
+          "event_name": "OrderCompleted",
+          "occurred_at": "2027-01-05T17:00:00+07:00",
+          "idempotency_key": "OrderCompleted:ORD-20",
+          "woo_order_id": 20,
+          "customer_id": 2,
+          "plan_id": null,
+          "period_id": null,
+          "is_first_order": null,
+          "order_status": "completed",
+          "payment_status": "Paid",
+          "dedupe_ok": true,
+          "normalized": {
+            "event_id": "EVT-1EE1F15AE92F",
+            "event_type": "OrderCompleted",
+            "order_id": "20",
+            "customer_id": "2",
+            "plan_id": "16",
+            "period_id": "19",
+            "is_first_order": false
+          }
+        },
+        "plan": {
+          "plan_id": "16",
+          "customer_id": "2",
+          "product_id": "15",
+          "quantity": 1,
+          "frequency_days": 28,
+          "status": "Active",
+          "next_expected_date": "2027-02-02",
+          "source_order_id": "18",
+          "event_receipts": {
+            "EVT-4A54E54B9EA6": "894a8e6b2bbc351ca1705d3d621255e43348207f7e2005c691bc7e7be036ea68",
+            "order-event:OrderPlaced:18": "894a8e6b2bbc351ca1705d3d621255e43348207f7e2005c691bc7e7be036ea68",
+            "EVT-89CB14D3A531": "512b28d9cd899fbe2b3233e9a5d361a770914d49e662b0ca279b84a37b96256a",
+            "order-event:OrderCompleted:18": "512b28d9cd899fbe2b3233e9a5d361a770914d49e662b0ca279b84a37b96256a",
+            "EVT-795D653E8F27": "2c913dd081dd38d16e1d60938970eba8c63af937e17bd383cda6e0c2c2197240",
+            "order-event:OrderPlaced:20": "2c913dd081dd38d16e1d60938970eba8c63af937e17bd383cda6e0c2c2197240",
+            "EVT-1EE1F15AE92F": "3812b9f2d201d98ae8655c55729e5127fdf1f93712298c977a9c293814566f6a",
+            "order-event:OrderCompleted:20": "3812b9f2d201d98ae8655c55729e5127fdf1f93712298c977a9c293814566f6a"
+          }
+        },
+        "open_period": {
+          "period_id": "21",
+          "plan_id": "16",
+          "order_role": "reorder",
+          "expected_date": "2027-02-02",
+          "status": "open",
+          "order_id": null
+        },
+        "stock": 98,
+        "expected": "2027-02-02",
+        "cycle": 28
+      },
+      "data_source": "T3-KH DEMO DATA"
+    },
+    {
+      "status": "TRACE",
+      "name": "Customer chủ động gửi checkout Store API",
+      "evidence": {
+        "http": 200,
+        "order_id": 22,
+        "code": null,
+        "message": null,
+        "payment_result": "success"
+      },
+      "data_source": "T3-KH DEMO DATA"
+    },
+    {
+      "status": "PASS",
+      "name": "Checkout hợp lệ WooCommerce",
+      "evidence": {
+        "status": 200,
+        "id": 22
+      },
+      "data_source": "T3-KH DEMO DATA"
+    },
+    {
+      "status": "PASS",
+      "name": "OrderPlaced thật, liên kết, chưa thu tiền hoặc trừ tồn",
+      "evidence": {
+        "order": {
+          "id": 22,
+          "status": "on-hold",
+          "customer": 2,
+          "placed_by": "store-api",
+          "method": "mammart_sepay",
+          "total": "67000.00",
+          "shipping": "20000",
+          "paid_at": null,
+          "payment": "Unpaid",
+          "stock_deducted": "",
+          "plan": "16",
+          "period": "21",
+          "role": "reorder",
+          "items": [
+            {
+              "product": 15,
+              "quantity": 1,
+              "total": "47000"
+            }
+          ],
+          "li_payment": "Chưa thanh toán",
+          "li_fulfillment": "Chờ thanh toán"
+        },
+        "event": {
+          "event_id": "EVT-10DC7C2557BF",
+          "event_name": "OrderPlaced",
+          "occurred_at": "2026-12-08T10:49:47+07:00",
+          "idempotency_key": "OrderPlaced:ORD-22",
+          "woo_order_id": 22,
+          "customer_id": 2,
+          "plan_id": null,
+          "period_id": null,
+          "is_first_order": null,
+          "order_status": "pending",
+          "payment_status": "Unpaid",
+          "dedupe_ok": true,
+          "normalized": {
+            "event_id": "EVT-10DC7C2557BF",
+            "event_type": "OrderPlaced",
+            "order_id": "22",
+            "customer_id": "2",
+            "plan_id": "16",
+            "period_id": "21",
+            "is_first_order": false
+          }
+        },
+        "stock": 98,
+        "period": {
+          "period_id": "21",
+          "plan_id": "16",
+          "order_role": "reorder",
+          "expected_date": "2027-02-02",
+          "status": "linked",
+          "order_id": "22"
+        }
+      },
+      "data_source": "T3-KH DEMO DATA"
+    },
+    {
+      "status": "PASS",
+      "name": "Đơn mua lại bị hủy → Pause và giữ liên kết",
+      "evidence": {
+        "plan": {
+          "plan_id": "16",
+          "customer_id": "2",
+          "product_id": "15",
+          "quantity": 1,
+          "frequency_days": 28,
+          "status": "Paused",
+          "next_expected_date": "2027-02-02",
+          "source_order_id": "18",
+          "event_receipts": {
+            "EVT-4A54E54B9EA6": "894a8e6b2bbc351ca1705d3d621255e43348207f7e2005c691bc7e7be036ea68",
+            "order-event:OrderPlaced:18": "894a8e6b2bbc351ca1705d3d621255e43348207f7e2005c691bc7e7be036ea68",
+            "EVT-89CB14D3A531": "512b28d9cd899fbe2b3233e9a5d361a770914d49e662b0ca279b84a37b96256a",
+            "order-event:OrderCompleted:18": "512b28d9cd899fbe2b3233e9a5d361a770914d49e662b0ca279b84a37b96256a",
+            "EVT-795D653E8F27": "2c913dd081dd38d16e1d60938970eba8c63af937e17bd383cda6e0c2c2197240",
+            "order-event:OrderPlaced:20": "2c913dd081dd38d16e1d60938970eba8c63af937e17bd383cda6e0c2c2197240",
+            "EVT-1EE1F15AE92F": "3812b9f2d201d98ae8655c55729e5127fdf1f93712298c977a9c293814566f6a",
+            "order-event:OrderCompleted:20": "3812b9f2d201d98ae8655c55729e5127fdf1f93712298c977a9c293814566f6a",
+            "EVT-10DC7C2557BF": "f6f0238600e0af39b0430b8e4f44f7a8ab581f794ae70b0ea145bffdd066d367",
+            "order-event:OrderPlaced:22": "f6f0238600e0af39b0430b8e4f44f7a8ab581f794ae70b0ea145bffdd066d367",
+            "EVT-4BD481747143": "c7f1cf287173e960494a5361085e32cac09986baa80bcfd2ebafcd3c32b74518",
+            "order-event:OrderCancelled:22": "c7f1cf287173e960494a5361085e32cac09986baa80bcfd2ebafcd3c32b74518"
+          }
+        },
+        "order": {
+          "id": 22,
+          "status": "cancelled",
+          "customer": 2,
+          "placed_by": "store-api",
+          "method": "mammart_sepay",
+          "total": "67000.00",
+          "shipping": "20000",
+          "paid_at": null,
+          "payment": "Unpaid",
+          "stock_deducted": "",
+          "plan": "16",
+          "period": "21",
+          "role": "reorder",
+          "items": [
+            {
+              "product": 15,
+              "quantity": 1,
+              "total": "47000"
+            }
+          ],
+          "li_payment": "Chưa thanh toán",
+          "li_fulfillment": "Đã hủy"
+        },
+        "events": [
+          {
+            "event_id": "EVT-10DC7C2557BF",
+            "event_name": "OrderPlaced",
+            "occurred_at": "2026-12-08T10:49:47+07:00",
+            "idempotency_key": "OrderPlaced:ORD-22",
+            "woo_order_id": 22,
+            "customer_id": 2,
+            "plan_id": null,
+            "period_id": null,
+            "is_first_order": null,
+            "order_status": "pending",
+            "payment_status": "Unpaid",
+            "dedupe_ok": true,
+            "normalized": {
+              "event_id": "EVT-10DC7C2557BF",
+              "event_type": "OrderPlaced",
+              "order_id": "22",
+              "customer_id": "2",
+              "plan_id": "16",
+              "period_id": "21",
+              "is_first_order": false
+            }
+          },
+          {
+            "event_id": "EVT-4BD481747143",
+            "event_name": "OrderCancelled",
+            "occurred_at": "2026-12-08T10:49:50+07:00",
+            "idempotency_key": "OrderCancelled:ORD-22",
+            "woo_order_id": 22,
+            "customer_id": 2,
+            "plan_id": null,
+            "period_id": null,
+            "is_first_order": null,
+            "order_status": "cancelled",
+            "payment_status": "Unpaid",
+            "dedupe_ok": true,
+            "normalized": {
+              "event_id": "EVT-4BD481747143",
+              "event_type": "OrderCancelled",
+              "order_id": "22",
+              "customer_id": "2",
+              "plan_id": "16",
+              "period_id": "21",
+              "is_first_order": false
+            }
+          }
+        ]
+      },
+      "data_source": "T3-KH DEMO DATA"
+    },
+    {
+      "status": "PASS",
+      "name": "Customer tạo Plan trên website",
+      "evidence": {
+        "plan": {
+          "plan_id": "23",
+          "customer_id": "2",
+          "product_id": "15",
+          "quantity": 1,
+          "frequency_days": 21,
+          "status": "PendingActivation",
+          "next_expected_date": null,
+          "source_order_id": null,
+          "event_receipts": []
+        },
+        "period": {
+          "period_id": "24",
+          "plan_id": "23",
+          "order_role": "initial",
+          "expected_date": null,
+          "status": "open",
+          "order_id": null
+        },
+        "order_count": 3
+      },
+      "data_source": "T3-KH DEMO DATA"
+    },
+    {
+      "status": "TRACE",
+      "name": "Customer chủ động gửi checkout Store API",
+      "evidence": {
+        "http": 200,
+        "order_id": 25,
+        "code": null,
+        "message": null,
+        "payment_result": "success"
+      },
+      "data_source": "T3-KH DEMO DATA"
+    },
+    {
+      "status": "PASS",
+      "name": "Checkout hợp lệ WooCommerce",
+      "evidence": {
+        "status": 200,
+        "id": 25
+      },
+      "data_source": "T3-KH DEMO DATA"
+    },
+    {
+      "status": "PASS",
+      "name": "OrderPlaced thật, liên kết, chưa thu tiền hoặc trừ tồn",
+      "evidence": {
+        "order": {
+          "id": 25,
+          "status": "on-hold",
+          "customer": 2,
+          "placed_by": "store-api",
+          "method": "mammart_sepay",
+          "total": "67000.00",
+          "shipping": "20000",
+          "paid_at": null,
+          "payment": "Unpaid",
+          "stock_deducted": "",
+          "plan": "23",
+          "period": "24",
+          "role": "initial",
+          "items": [
+            {
+              "product": 15,
+              "quantity": 1,
+              "total": "47000"
+            }
+          ],
+          "li_payment": "Chưa thanh toán",
+          "li_fulfillment": "Chờ thanh toán"
+        },
+        "event": {
+          "event_id": "EVT-DABAEC32B0D9",
+          "event_name": "OrderPlaced",
+          "occurred_at": "2026-12-08T10:50:03+07:00",
+          "idempotency_key": "OrderPlaced:ORD-25",
+          "woo_order_id": 25,
+          "customer_id": 2,
+          "plan_id": null,
+          "period_id": null,
+          "is_first_order": null,
+          "order_status": "pending",
+          "payment_status": "Unpaid",
+          "dedupe_ok": true,
+          "normalized": {
+            "event_id": "EVT-DABAEC32B0D9",
+            "event_type": "OrderPlaced",
+            "order_id": "25",
+            "customer_id": "2",
+            "plan_id": "23",
+            "period_id": "24",
+            "is_first_order": true
+          }
+        },
+        "stock": 98,
+        "period": {
+          "period_id": "24",
+          "plan_id": "23",
+          "order_role": "initial",
+          "expected_date": null,
+          "status": "linked",
+          "order_id": "25"
+        }
+      },
+      "data_source": "T3-KH DEMO DATA"
+    },
+    {
+      "status": "PASS",
+      "name": "SePay mô phỏng: PaymentConfirmed đúng một lần, tồn chỉ trừ một lần",
+      "evidence": {
+        "order": {
+          "id": 25,
+          "status": "confirmed",
+          "customer": 2,
+          "placed_by": "store-api",
+          "method": "mammart_sepay",
+          "total": "67000.00",
+          "shipping": "20000",
+          "paid_at": "2026-12-08T10:50:06+00:00",
+          "payment": "Paid",
+          "stock_deducted": "yes",
+          "plan": "23",
+          "period": "24",
+          "role": "initial",
+          "items": [
+            {
+              "product": 15,
+              "quantity": 1,
+              "total": "47000"
+            }
+          ],
+          "li_payment": "Đã thanh toán",
+          "li_fulfillment": "Đã xác nhận / Chờ đóng gói"
+        },
+        "events": [
+          {
+            "event_id": "EVT-E932CD76B497",
+            "event_name": "PaymentConfirmed",
+            "occurred_at": "2026-12-08T10:50:06+07:00",
+            "idempotency_key": "PaymentConfirmed:ORD-25",
+            "woo_order_id": 25,
+            "customer_id": 2,
+            "plan_id": null,
+            "period_id": null,
+            "is_first_order": null,
+            "order_status": "confirmed",
+            "payment_status": "Paid",
+            "dedupe_ok": true,
+            "normalized": {
+              "event_id": "EVT-E932CD76B497",
+              "event_type": "PaymentConfirmed",
+              "order_id": "25",
+              "customer_id": "2",
+              "plan_id": "23",
+              "period_id": "24",
+              "is_first_order": true
+            }
+          }
+        ],
+        "stock_before": 98,
+        "stock_after": 97,
+        "plan": {
+          "plan_id": "23",
+          "customer_id": "2",
+          "product_id": "15",
+          "quantity": 1,
+          "frequency_days": 21,
+          "status": "PendingActivation",
+          "next_expected_date": null,
+          "source_order_id": "25",
+          "event_receipts": {
+            "EVT-DABAEC32B0D9": "696b8032350592af18f92d498b137f855cca19f7c2f6a552112e73eb8f1587de",
+            "order-event:OrderPlaced:25": "696b8032350592af18f92d498b137f855cca19f7c2f6a552112e73eb8f1587de"
+          }
+        }
+      },
+      "data_source": "T3-KH DEMO DATA"
+    },
+    {
+      "status": "PASS",
+      "name": "Đơn đầu hoàn tất, kích hoạt từ OrderCompleted thật",
+      "evidence": {
+        "workflow": [
+          "processing",
+          "shipping",
+          "completed"
+        ],
+        "clock": "SYSTEM TIME",
+        "controlledAt": "",
+        "event": {
+          "event_id": "EVT-53DEE1B41CF2",
+          "event_name": "OrderCompleted",
+          "occurred_at": "2026-12-08T10:50:08+07:00",
+          "idempotency_key": "OrderCompleted:ORD-25",
+          "woo_order_id": 25,
+          "customer_id": 2,
+          "plan_id": null,
+          "period_id": null,
+          "is_first_order": null,
+          "order_status": "completed",
+          "payment_status": "Paid",
+          "dedupe_ok": true,
+          "normalized": {
+            "event_id": "EVT-53DEE1B41CF2",
+            "event_type": "OrderCompleted",
+            "order_id": "25",
+            "customer_id": "2",
+            "plan_id": "23",
+            "period_id": "24",
+            "is_first_order": true
+          }
+        },
+        "plan": {
+          "plan_id": "23",
+          "customer_id": "2",
+          "product_id": "15",
+          "quantity": 1,
+          "frequency_days": 21,
+          "status": "Active",
+          "next_expected_date": "2026-12-29",
+          "source_order_id": "25",
+          "event_receipts": {
+            "EVT-DABAEC32B0D9": "696b8032350592af18f92d498b137f855cca19f7c2f6a552112e73eb8f1587de",
+            "order-event:OrderPlaced:25": "696b8032350592af18f92d498b137f855cca19f7c2f6a552112e73eb8f1587de",
+            "EVT-53DEE1B41CF2": "cf118486cd184207b1d790d4d946caaa70a5b38a6034d5b146a810a3c93d337a",
+            "order-event:OrderCompleted:25": "cf118486cd184207b1d790d4d946caaa70a5b38a6034d5b146a810a3c93d337a"
+          }
+        },
+        "open_period": {
+          "period_id": "26",
+          "plan_id": "23",
+          "order_role": "reorder",
+          "expected_date": "2026-12-29",
+          "status": "open",
+          "order_id": null
+        },
+        "stock": 97,
+        "expected": "2026-12-29",
+        "cycle": 21
+      },
+      "data_source": "T3-KH DEMO DATA"
+    },
+    {
+      "status": "PASS",
+      "name": "wp_mail thất bại: FAILED, không SENT, không gửi lại trong scan",
+      "evidence": {
+        "clock": "CONTROLLED TEST TIME",
+        "at": "2026-12-27T10:00:00Z",
+        "mail": [
+          {
+            "kind": "reminder",
+            "result": false,
+            "period_id": 26,
+            "url": "http://127.0.0.1:18149/myaccount/mm-plans/?mammart_lo_period=26#mammart-lo-period-26"
+          }
+        ],
+        "receipt": {
+          "status": "FAILED",
+          "reminder_date": "2026-12-27",
+          "attempted_at": "2026-12-27T10:00:00+00:00",
+          "sent_at": null,
+          "failure": "WP_MAIL_FAILED"
+        }
+      },
+      "data_source": "T3-KH DEMO DATA"
+    },
+    {
+      "status": "PASS",
+      "name": "Đúng ngày dự kiến vẫn mở",
+      "evidence": {
+        "clock": "CONTROLLED TEST TIME",
+        "at": "2026-12-29T10:00:00Z"
+      },
+      "data_source": "T3-KH DEMO DATA"
+    },
+    {
+      "status": "PASS",
+      "name": "Bỏ kỳ qua ngày dự kiến → missed/Pause, không tạo đơn hay thu tiền",
+      "evidence": {
+        "clock": "CONTROLLED TEST TIME",
+        "at": "2026-12-30T10:00:00Z",
+        "plan": {
+          "plan_id": "23",
+          "customer_id": "2",
+          "product_id": "15",
+          "quantity": 1,
+          "frequency_days": 21,
+          "status": "Paused",
+          "next_expected_date": "2026-12-29",
+          "source_order_id": "25",
+          "event_receipts": {
+            "EVT-DABAEC32B0D9": "696b8032350592af18f92d498b137f855cca19f7c2f6a552112e73eb8f1587de",
+            "order-event:OrderPlaced:25": "696b8032350592af18f92d498b137f855cca19f7c2f6a552112e73eb8f1587de",
+            "EVT-53DEE1B41CF2": "cf118486cd184207b1d790d4d946caaa70a5b38a6034d5b146a810a3c93d337a",
+            "order-event:OrderCompleted:25": "cf118486cd184207b1d790d4d946caaa70a5b38a6034d5b146a810a3c93d337a"
+          }
+        },
+        "period": {
+          "period_id": "26",
+          "plan_id": "23",
+          "order_role": "reorder",
+          "expected_date": "2026-12-29",
+          "status": "missed",
+          "order_id": null,
+          "reminder": {
+            "status": "FAILED",
+            "reminder_date": "2026-12-27",
+            "attempted_at": "2026-12-27T10:00:00+00:00",
+            "sent_at": null,
+            "failure": "WP_MAIL_FAILED"
+          }
+        }
+      },
+      "data_source": "T3-KH DEMO DATA"
+    },
+    {
+      "status": "SUMMARY",
+      "name": "Live QA completed",
+      "evidence": {
+        "checks_this_run": 21,
+        "orders": [
+          25,
+          22,
+          20,
+          18
+        ],
+        "events": 11,
+        "stock": 97
+      },
+      "data_source": "T3-KH DEMO DATA"
+    },
+    {
+      "status": "PASS",
+      "name": "Customer tạo Plan trên website",
+      "evidence": {
+        "plan": {
+          "plan_id": "27",
+          "customer_id": "2",
+          "product_id": "15",
+          "quantity": 1,
+          "frequency_days": 35,
+          "status": "PendingActivation",
+          "next_expected_date": null,
+          "source_order_id": null,
+          "event_receipts": []
+        },
+        "period": {
+          "period_id": "28",
+          "plan_id": "27",
+          "order_role": "initial",
+          "expected_date": null,
+          "status": "open",
+          "order_id": null
+        },
+        "order_count": 4
+      },
+      "data_source": "T3-KH DEMO DATA"
+    },
+    {
+      "status": "TRACE",
+      "name": "Customer gửi checkout sai dữ liệu",
+      "evidence": {
+        "http": 400,
+        "order_id": null,
+        "code": "woocommerce_rest_invalid_address",
+        "message": "There was a problem with the provided shipping address: Street address is required",
+        "payment_result": null
+      },
+      "data_source": "T3-KH DEMO DATA"
+    },
+    {
+      "status": "PASS",
+      "name": "Checkout bị chặn sau khi giữ draft: kỳ vẫn mở, không meta và không event",
+      "evidence": {
+        "response": 400,
+        "period": {
+          "period_id": "28",
+          "plan_id": "27",
+          "order_role": "initial",
+          "expected_date": null,
+          "status": "open",
+          "order_id": null
+        },
+        "drafts": [
+          {
+            "id": 29,
+            "status": "checkout-draft",
+            "customer": 2,
+            "placed_by": "store-api",
+            "method": "mammart_sepay",
+            "total": "67000.00",
+            "shipping": "20000",
+            "paid_at": null,
+            "payment": "",
+            "stock_deducted": "",
+            "plan": "",
+            "period": "",
+            "role": "",
+            "items": [
+              {
+                "product": 15,
+                "quantity": 1,
+                "total": "47000"
+              }
+            ],
+            "li_payment": "Chưa xác định",
+            "li_fulfillment": "Chưa xác định"
+          }
+        ],
+        "events": 11
+      },
+      "data_source": "T3-KH DEMO DATA"
+    },
+    {
+      "status": "TRACE",
+      "name": "Customer chủ động gửi checkout Store API",
+      "evidence": {
+        "http": 200,
+        "order_id": 29,
+        "code": null,
+        "message": null,
+        "payment_result": "success"
+      },
+      "data_source": "T3-KH DEMO DATA"
+    },
+    {
+      "status": "PASS",
+      "name": "Checkout hợp lệ WooCommerce",
+      "evidence": {
+        "status": 200,
+        "id": 29
+      },
+      "data_source": "T3-KH DEMO DATA"
+    },
+    {
+      "status": "PASS",
+      "name": "OrderPlaced thật, liên kết, chưa thu tiền hoặc trừ tồn",
+      "evidence": {
+        "order": {
+          "id": 29,
+          "status": "on-hold",
+          "customer": 2,
+          "placed_by": "store-api",
+          "method": "mammart_sepay",
+          "total": "67000.00",
+          "shipping": "20000",
+          "paid_at": null,
+          "payment": "Unpaid",
+          "stock_deducted": "",
+          "plan": "27",
+          "period": "28",
+          "role": "initial",
+          "items": [
+            {
+              "product": 15,
+              "quantity": 1,
+              "total": "47000"
+            }
+          ],
+          "li_payment": "Chưa thanh toán",
+          "li_fulfillment": "Chờ thanh toán"
+        },
+        "event": {
+          "event_id": "EVT-02BDBFC28C5A",
+          "event_name": "OrderPlaced",
+          "occurred_at": "2026-12-08T10:50:52+07:00",
+          "idempotency_key": "OrderPlaced:ORD-29",
+          "woo_order_id": 29,
+          "customer_id": 2,
+          "plan_id": null,
+          "period_id": null,
+          "is_first_order": null,
+          "order_status": "pending",
+          "payment_status": "Unpaid",
+          "dedupe_ok": true,
+          "normalized": {
+            "event_id": "EVT-02BDBFC28C5A",
+            "event_type": "OrderPlaced",
+            "order_id": "29",
+            "customer_id": "2",
+            "plan_id": "27",
+            "period_id": "28",
+            "is_first_order": true
+          }
+        },
+        "stock": 97,
+        "period": {
+          "period_id": "28",
+          "plan_id": "27",
+          "order_role": "initial",
+          "expected_date": null,
+          "status": "linked",
+          "order_id": "29"
+        }
+      },
+      "data_source": "T3-KH DEMO DATA"
+    },
+    {
+      "status": "PASS",
+      "name": "SePay mô phỏng: PaymentConfirmed đúng một lần, tồn chỉ trừ một lần",
+      "evidence": {
+        "order": {
+          "id": 29,
+          "status": "confirmed",
+          "customer": 2,
+          "placed_by": "store-api",
+          "method": "mammart_sepay",
+          "total": "67000.00",
+          "shipping": "20000",
+          "paid_at": "2026-12-08T10:50:55+00:00",
+          "payment": "Paid",
+          "stock_deducted": "yes",
+          "plan": "27",
+          "period": "28",
+          "role": "initial",
+          "items": [
+            {
+              "product": 15,
+              "quantity": 1,
+              "total": "47000"
+            }
+          ],
+          "li_payment": "Đã thanh toán",
+          "li_fulfillment": "Đã xác nhận / Chờ đóng gói"
+        },
+        "events": [
+          {
+            "event_id": "EVT-8E02D5C821BF",
+            "event_name": "PaymentConfirmed",
+            "occurred_at": "2026-12-08T10:50:55+07:00",
+            "idempotency_key": "PaymentConfirmed:ORD-29",
+            "woo_order_id": 29,
+            "customer_id": 2,
+            "plan_id": null,
+            "period_id": null,
+            "is_first_order": null,
+            "order_status": "confirmed",
+            "payment_status": "Paid",
+            "dedupe_ok": true,
+            "normalized": {
+              "event_id": "EVT-8E02D5C821BF",
+              "event_type": "PaymentConfirmed",
+              "order_id": "29",
+              "customer_id": "2",
+              "plan_id": "27",
+              "period_id": "28",
+              "is_first_order": true
+            }
+          }
+        ],
+        "stock_before": 97,
+        "stock_after": 96,
+        "plan": {
+          "plan_id": "27",
+          "customer_id": "2",
+          "product_id": "15",
+          "quantity": 1,
+          "frequency_days": 35,
+          "status": "PendingActivation",
+          "next_expected_date": null,
+          "source_order_id": "29",
+          "event_receipts": {
+            "EVT-02BDBFC28C5A": "372061f6651da554d0ca0dc8da4564e6ebc8ce58dd4d0a147470573a9ead83ec",
+            "order-event:OrderPlaced:29": "372061f6651da554d0ca0dc8da4564e6ebc8ce58dd4d0a147470573a9ead83ec"
+          }
+        }
+      },
+      "data_source": "T3-KH DEMO DATA"
+    },
+    {
+      "status": "PASS",
+      "name": "Đơn đầu hoàn tất, kích hoạt từ OrderCompleted thật",
+      "evidence": {
+        "workflow": [
+          "processing",
+          "shipping",
+          "completed"
+        ],
+        "clock": "SYSTEM TIME",
+        "controlledAt": "",
+        "event": {
+          "event_id": "EVT-779D7493C423",
+          "event_name": "OrderCompleted",
+          "occurred_at": "2026-12-08T10:50:58+07:00",
+          "idempotency_key": "OrderCompleted:ORD-29",
+          "woo_order_id": 29,
+          "customer_id": 2,
+          "plan_id": null,
+          "period_id": null,
+          "is_first_order": null,
+          "order_status": "completed",
+          "payment_status": "Paid",
+          "dedupe_ok": true,
+          "normalized": {
+            "event_id": "EVT-779D7493C423",
+            "event_type": "OrderCompleted",
+            "order_id": "29",
+            "customer_id": "2",
+            "plan_id": "27",
+            "period_id": "28",
+            "is_first_order": true
+          }
+        },
+        "plan": {
+          "plan_id": "27",
+          "customer_id": "2",
+          "product_id": "15",
+          "quantity": 1,
+          "frequency_days": 35,
+          "status": "Active",
+          "next_expected_date": "2027-01-12",
+          "source_order_id": "29",
+          "event_receipts": {
+            "EVT-02BDBFC28C5A": "372061f6651da554d0ca0dc8da4564e6ebc8ce58dd4d0a147470573a9ead83ec",
+            "order-event:OrderPlaced:29": "372061f6651da554d0ca0dc8da4564e6ebc8ce58dd4d0a147470573a9ead83ec",
+            "EVT-779D7493C423": "b89bfe9280ab71512e9a022ad22bbf58e1bf7290f6ce62bbb19fba59ae873b8d",
+            "order-event:OrderCompleted:29": "b89bfe9280ab71512e9a022ad22bbf58e1bf7290f6ce62bbb19fba59ae873b8d"
+          }
+        },
+        "open_period": {
+          "period_id": "30",
+          "plan_id": "27",
+          "order_role": "reorder",
+          "expected_date": "2027-01-12",
+          "status": "open",
+          "order_id": null
+        },
+        "stock": 96,
+        "expected": "2027-01-12",
+        "cycle": 35
+      },
+      "data_source": "T3-KH DEMO DATA"
+    },
+    {
+      "status": "TRACE",
+      "name": "Customer chủ động gửi checkout Store API",
+      "evidence": {
+        "http": 200,
+        "order_id": 31,
+        "code": null,
+        "message": null,
+        "payment_result": "success"
+      },
+      "data_source": "T3-KH DEMO DATA"
+    },
+    {
+      "status": "PASS",
+      "name": "Checkout hợp lệ WooCommerce",
+      "evidence": {
+        "status": 200,
+        "id": 31
+      },
+      "data_source": "T3-KH DEMO DATA"
+    },
+    {
+      "status": "PASS",
+      "name": "OrderPlaced thật, liên kết, chưa thu tiền hoặc trừ tồn",
+      "evidence": {
+        "order": {
+          "id": 31,
+          "status": "on-hold",
+          "customer": 2,
+          "placed_by": "store-api",
+          "method": "mammart_sepay",
+          "total": "67000.00",
+          "shipping": "20000",
+          "paid_at": null,
+          "payment": "Unpaid",
+          "stock_deducted": "",
+          "plan": "27",
+          "period": "30",
+          "role": "reorder",
+          "items": [
+            {
+              "product": 15,
+              "quantity": 1,
+              "total": "47000"
+            }
+          ],
+          "li_payment": "Chưa thanh toán",
+          "li_fulfillment": "Chờ thanh toán"
+        },
+        "event": {
+          "event_id": "EVT-EEDB58320B41",
+          "event_name": "OrderPlaced",
+          "occurred_at": "2026-12-08T10:51:06+07:00",
+          "idempotency_key": "OrderPlaced:ORD-31",
+          "woo_order_id": 31,
+          "customer_id": 2,
+          "plan_id": null,
+          "period_id": null,
+          "is_first_order": null,
+          "order_status": "pending",
+          "payment_status": "Unpaid",
+          "dedupe_ok": true,
+          "normalized": {
+            "event_id": "EVT-EEDB58320B41",
+            "event_type": "OrderPlaced",
+            "order_id": "31",
+            "customer_id": "2",
+            "plan_id": "27",
+            "period_id": "30",
+            "is_first_order": false
+          }
+        },
+        "stock": 96,
+        "period": {
+          "period_id": "30",
+          "plan_id": "27",
+          "order_role": "reorder",
+          "expected_date": "2027-01-12",
+          "status": "linked",
+          "order_id": "31"
+        }
+      },
+      "data_source": "T3-KH DEMO DATA"
+    },
+    {
+      "status": "FAIL",
+      "name": "Hoàn tất đơn đầu và đơn mua lại cùng ngày vẫn mở một kỳ mới",
+      "evidence": {
+        "order": {
+          "id": 31,
+          "status": "completed",
+          "customer": 2,
+          "placed_by": "store-api",
+          "method": "mammart_sepay",
+          "total": "67000.00",
+          "shipping": "20000",
+          "paid_at": "2026-12-08T10:51:08+00:00",
+          "payment": "Paid",
+          "stock_deducted": "yes",
+          "plan": "27",
+          "period": "30",
+          "role": "reorder",
+          "items": [
+            {
+              "product": 15,
+              "quantity": 1,
+              "total": "47000"
+            }
+          ],
+          "li_payment": "Đã thanh toán",
+          "li_fulfillment": "Hoàn tất"
+        },
+        "plan": {
+          "plan_id": "27",
+          "customer_id": "2",
+          "product_id": "15",
+          "quantity": 1,
+          "frequency_days": 35,
+          "status": "Active",
+          "next_expected_date": "2027-01-12",
+          "source_order_id": "29",
+          "event_receipts": {
+            "EVT-02BDBFC28C5A": "372061f6651da554d0ca0dc8da4564e6ebc8ce58dd4d0a147470573a9ead83ec",
+            "order-event:OrderPlaced:29": "372061f6651da554d0ca0dc8da4564e6ebc8ce58dd4d0a147470573a9ead83ec",
+            "EVT-779D7493C423": "b89bfe9280ab71512e9a022ad22bbf58e1bf7290f6ce62bbb19fba59ae873b8d",
+            "order-event:OrderCompleted:29": "b89bfe9280ab71512e9a022ad22bbf58e1bf7290f6ce62bbb19fba59ae873b8d",
+            "EVT-EEDB58320B41": "19b3ef3848fcda5c2ff24f23856e212f839850d2db252d8f86aabe3b65ac8471",
+            "order-event:OrderPlaced:31": "19b3ef3848fcda5c2ff24f23856e212f839850d2db252d8f86aabe3b65ac8471",
+            "EVT-BF39634A5C3B": "7960bd88d31da73406e4bd14b5fa55ff647db5f28896a3945df7909d8190e5d2",
+            "order-event:OrderCompleted:31": "7960bd88d31da73406e4bd14b5fa55ff647db5f28896a3945df7909d8190e5d2"
+          }
+        },
+        "periods": [
+          {
+            "period_id": "30",
+            "plan_id": "27",
+            "order_role": "reorder",
+            "expected_date": "2027-01-12",
+            "status": "linked",
+            "order_id": "31"
+          },
+          {
+            "period_id": "28",
+            "plan_id": "27",
+            "order_role": "initial",
+            "expected_date": null,
+            "status": "linked",
+            "order_id": "29"
+          }
+        ],
+        "event_initial": {
+          "event_id": "EVT-779D7493C423",
+          "event_name": "OrderCompleted",
+          "occurred_at": "2026-12-08T10:50:58+07:00",
+          "idempotency_key": "OrderCompleted:ORD-29",
+          "woo_order_id": 29,
+          "customer_id": 2,
+          "plan_id": null,
+          "period_id": null,
+          "is_first_order": null,
+          "order_status": "completed",
+          "payment_status": "Paid",
+          "dedupe_ok": true,
+          "normalized": {
+            "event_id": "EVT-779D7493C423",
+            "event_type": "OrderCompleted",
+            "order_id": "29",
+            "customer_id": "2",
+            "plan_id": "27",
+            "period_id": "28",
+            "is_first_order": true
+          }
+        },
+        "event_reorder": {
+          "event_id": "EVT-BF39634A5C3B",
+          "event_name": "OrderCompleted",
+          "occurred_at": "2026-12-08T10:51:09+07:00",
+          "idempotency_key": "OrderCompleted:ORD-31",
+          "woo_order_id": 31,
+          "customer_id": 2,
+          "plan_id": null,
+          "period_id": null,
+          "is_first_order": null,
+          "order_status": "completed",
+          "payment_status": "Paid",
+          "dedupe_ok": true,
+          "normalized": {
+            "event_id": "EVT-BF39634A5C3B",
+            "event_type": "OrderCompleted",
+            "order_id": "31",
+            "customer_id": "2",
+            "plan_id": "27",
+            "period_id": "30",
+            "is_first_order": false
+          }
+        },
+        "predicted": "2027-01-12"
+      },
+      "data_source": "T3-KH DEMO DATA"
+    }
+  ],
+  "replays": [
+    {
+      "order": 20,
+      "event": "EVT-1EE1F15AE92F",
+      "handler_result": [
+        "duplicate_event_skipped",
+        "duplicate_event_skipped"
+      ],
+      "periods_unchanged": true,
+      "plan_unchanged": true,
+      "stream_unchanged": true,
+      "next_date": "2027-02-02"
+    },
+    {
+      "order": 31,
+      "event": "EVT-BF39634A5C3B",
+      "handler_result": [
+        "duplicate_event_skipped",
+        "duplicate_event_skipped"
+      ],
+      "periods_unchanged": true,
+      "plan_unchanged": true,
+      "stream_unchanged": true,
+      "next_date": "2027-01-12"
+    }
+  ],
+  "captured_reminders": [
+    {
+      "kind": "reminder",
+      "result": true,
+      "period_id": 19,
+      "url": "http://127.0.0.1:18149/myaccount/mm-plans/?mammart_lo_period=19#mammart-lo-period-19",
+      "data_source": "T3-KH DEMO DATA"
+    },
+    {
+      "kind": "reminder",
+      "result": false,
+      "period_id": 26,
+      "url": "http://127.0.0.1:18149/myaccount/mm-plans/?mammart_lo_period=26#mammart-lo-period-26",
+      "data_source": "T3-KH DEMO DATA"
+    }
+  ],
+  "observed_impact": {
+    "plan_id": 27,
+    "expected_date": "2027-01-12",
+    "open_period_count": 0,
+    "attempted_new_reminders": 0,
+    "clock": {
+      "clock": "CONTROLLED TEST TIME",
+      "utc": "2027-01-10T10:00:00Z",
+      "mode": "ok"
+    }
+  },
+  "final_snapshot": {
+    "plans": [
+      {
+        "plan_id": "16",
+        "customer_id": "2",
+        "product_id": "15",
+        "quantity": 1,
+        "frequency_days": 28,
+        "status": "Paused",
+        "next_expected_date": "2027-02-02",
+        "source_order_id": "18",
+        "event_receipts": {
+          "EVT-4A54E54B9EA6": "894a8e6b2bbc351ca1705d3d621255e43348207f7e2005c691bc7e7be036ea68",
+          "order-event:OrderPlaced:18": "894a8e6b2bbc351ca1705d3d621255e43348207f7e2005c691bc7e7be036ea68",
+          "EVT-89CB14D3A531": "512b28d9cd899fbe2b3233e9a5d361a770914d49e662b0ca279b84a37b96256a",
+          "order-event:OrderCompleted:18": "512b28d9cd899fbe2b3233e9a5d361a770914d49e662b0ca279b84a37b96256a",
+          "EVT-795D653E8F27": "2c913dd081dd38d16e1d60938970eba8c63af937e17bd383cda6e0c2c2197240",
+          "order-event:OrderPlaced:20": "2c913dd081dd38d16e1d60938970eba8c63af937e17bd383cda6e0c2c2197240",
+          "EVT-1EE1F15AE92F": "3812b9f2d201d98ae8655c55729e5127fdf1f93712298c977a9c293814566f6a",
+          "order-event:OrderCompleted:20": "3812b9f2d201d98ae8655c55729e5127fdf1f93712298c977a9c293814566f6a",
+          "EVT-10DC7C2557BF": "f6f0238600e0af39b0430b8e4f44f7a8ab581f794ae70b0ea145bffdd066d367",
+          "order-event:OrderPlaced:22": "f6f0238600e0af39b0430b8e4f44f7a8ab581f794ae70b0ea145bffdd066d367",
+          "EVT-4BD481747143": "c7f1cf287173e960494a5361085e32cac09986baa80bcfd2ebafcd3c32b74518",
+          "order-event:OrderCancelled:22": "c7f1cf287173e960494a5361085e32cac09986baa80bcfd2ebafcd3c32b74518"
+        }
+      },
+      {
+        "plan_id": "23",
+        "customer_id": "2",
+        "product_id": "15",
+        "quantity": 1,
+        "frequency_days": 21,
+        "status": "Paused",
+        "next_expected_date": "2026-12-29",
+        "source_order_id": "25",
+        "event_receipts": {
+          "EVT-DABAEC32B0D9": "696b8032350592af18f92d498b137f855cca19f7c2f6a552112e73eb8f1587de",
+          "order-event:OrderPlaced:25": "696b8032350592af18f92d498b137f855cca19f7c2f6a552112e73eb8f1587de",
+          "EVT-53DEE1B41CF2": "cf118486cd184207b1d790d4d946caaa70a5b38a6034d5b146a810a3c93d337a",
+          "order-event:OrderCompleted:25": "cf118486cd184207b1d790d4d946caaa70a5b38a6034d5b146a810a3c93d337a"
+        }
+      },
+      {
+        "plan_id": "27",
+        "customer_id": "2",
+        "product_id": "15",
+        "quantity": 1,
+        "frequency_days": 35,
+        "status": "Active",
+        "next_expected_date": "2027-01-12",
+        "source_order_id": "29",
+        "event_receipts": {
+          "EVT-02BDBFC28C5A": "372061f6651da554d0ca0dc8da4564e6ebc8ce58dd4d0a147470573a9ead83ec",
+          "order-event:OrderPlaced:29": "372061f6651da554d0ca0dc8da4564e6ebc8ce58dd4d0a147470573a9ead83ec",
+          "EVT-779D7493C423": "b89bfe9280ab71512e9a022ad22bbf58e1bf7290f6ce62bbb19fba59ae873b8d",
+          "order-event:OrderCompleted:29": "b89bfe9280ab71512e9a022ad22bbf58e1bf7290f6ce62bbb19fba59ae873b8d",
+          "EVT-EEDB58320B41": "19b3ef3848fcda5c2ff24f23856e212f839850d2db252d8f86aabe3b65ac8471",
+          "order-event:OrderPlaced:31": "19b3ef3848fcda5c2ff24f23856e212f839850d2db252d8f86aabe3b65ac8471",
+          "EVT-BF39634A5C3B": "7960bd88d31da73406e4bd14b5fa55ff647db5f28896a3945df7909d8190e5d2",
+          "order-event:OrderCompleted:31": "7960bd88d31da73406e4bd14b5fa55ff647db5f28896a3945df7909d8190e5d2"
+        }
+      }
+    ],
+    "periods": [
+      {
+        "period_id": "30",
+        "plan_id": "27",
+        "order_role": "reorder",
+        "expected_date": "2027-01-12",
+        "status": "linked",
+        "order_id": "31"
+      },
+      {
+        "period_id": "28",
+        "plan_id": "27",
+        "order_role": "initial",
+        "expected_date": null,
+        "status": "linked",
+        "order_id": "29"
+      },
+      {
+        "period_id": "26",
+        "plan_id": "23",
+        "order_role": "reorder",
+        "expected_date": "2026-12-29",
+        "status": "missed",
+        "order_id": null,
+        "reminder": {
+          "status": "FAILED",
+          "reminder_date": "2026-12-27",
+          "attempted_at": "2026-12-27T10:00:00+00:00",
+          "sent_at": null,
+          "failure": "WP_MAIL_FAILED"
+        }
+      },
+      {
+        "period_id": "24",
+        "plan_id": "23",
+        "order_role": "initial",
+        "expected_date": null,
+        "status": "linked",
+        "order_id": "25"
+      },
+      {
+        "period_id": "21",
+        "plan_id": "16",
+        "order_role": "reorder",
+        "expected_date": "2027-02-02",
+        "status": "linked",
+        "order_id": "22"
+      },
+      {
+        "period_id": "19",
+        "plan_id": "16",
+        "order_role": "reorder",
+        "expected_date": "2027-01-05",
+        "status": "linked",
+        "order_id": "20",
+        "reminder": {
+          "status": "SENT",
+          "reminder_date": "2027-01-03",
+          "attempted_at": "2027-01-03T10:00:00+00:00",
+          "sent_at": "2027-01-03T10:00:00+00:00",
+          "failure": null
+        }
+      },
+      {
+        "period_id": "17",
+        "plan_id": "16",
+        "order_role": "initial",
+        "expected_date": null,
+        "status": "linked",
+        "order_id": "18"
+      }
+    ],
+    "orders": [
+      {
+        "id": 31,
+        "status": "completed",
+        "customer": 2,
+        "placed_by": "store-api",
+        "method": "mammart_sepay",
+        "total": "67000.00",
+        "shipping": "20000",
+        "paid_at": "2026-12-08T10:51:08+00:00",
+        "payment": "Paid",
+        "stock_deducted": "yes",
+        "plan": "27",
+        "period": "30",
+        "role": "reorder",
+        "items": [
+          {
+            "product": 15,
+            "quantity": 1,
+            "total": "47000"
+          }
+        ],
+        "li_payment": "Đã thanh toán",
+        "li_fulfillment": "Hoàn tất"
+      },
+      {
+        "id": 29,
+        "status": "completed",
+        "customer": 2,
+        "placed_by": "store-api",
+        "method": "mammart_sepay",
+        "total": "67000.00",
+        "shipping": "20000",
+        "paid_at": "2026-12-08T10:50:55+00:00",
+        "payment": "Paid",
+        "stock_deducted": "yes",
+        "plan": "27",
+        "period": "28",
+        "role": "initial",
+        "items": [
+          {
+            "product": 15,
+            "quantity": 1,
+            "total": "47000"
+          }
+        ],
+        "li_payment": "Đã thanh toán",
+        "li_fulfillment": "Hoàn tất"
+      },
+      {
+        "id": 25,
+        "status": "completed",
+        "customer": 2,
+        "placed_by": "store-api",
+        "method": "mammart_sepay",
+        "total": "67000.00",
+        "shipping": "20000",
+        "paid_at": "2026-12-08T10:50:06+00:00",
+        "payment": "Paid",
+        "stock_deducted": "yes",
+        "plan": "23",
+        "period": "24",
+        "role": "initial",
+        "items": [
+          {
+            "product": 15,
+            "quantity": 1,
+            "total": "47000"
+          }
+        ],
+        "li_payment": "Đã thanh toán",
+        "li_fulfillment": "Hoàn tất"
+      },
+      {
+        "id": 22,
+        "status": "cancelled",
+        "customer": 2,
+        "placed_by": "store-api",
+        "method": "mammart_sepay",
+        "total": "67000.00",
+        "shipping": "20000",
+        "paid_at": null,
+        "payment": "Unpaid",
+        "stock_deducted": "",
+        "plan": "16",
+        "period": "21",
+        "role": "reorder",
+        "items": [
+          {
+            "product": 15,
+            "quantity": 1,
+            "total": "47000"
+          }
+        ],
+        "li_payment": "Chưa thanh toán",
+        "li_fulfillment": "Đã hủy"
+      },
+      {
+        "id": 20,
+        "status": "completed",
+        "customer": 2,
+        "placed_by": "store-api",
+        "method": "mammart_sepay",
+        "total": "67000.00",
+        "shipping": "20000",
+        "paid_at": "2026-12-08T10:49:30+00:00",
+        "payment": "Paid",
+        "stock_deducted": "yes",
+        "plan": "16",
+        "period": "19",
+        "role": "reorder",
+        "items": [
+          {
+            "product": 15,
+            "quantity": 1,
+            "total": "47000"
+          }
+        ],
+        "li_payment": "Đã thanh toán",
+        "li_fulfillment": "Hoàn tất"
+      },
+      {
+        "id": 18,
+        "status": "completed",
+        "customer": 2,
+        "placed_by": "store-api",
+        "method": "mammart_sepay",
+        "total": "65000.00",
+        "shipping": "20000",
+        "paid_at": "2026-12-08T10:47:38+00:00",
+        "payment": "Paid",
+        "stock_deducted": "yes",
+        "plan": "16",
+        "period": "17",
+        "role": "initial",
+        "items": [
+          {
+            "product": 15,
+            "quantity": 1,
+            "total": "45000"
+          }
+        ],
+        "li_payment": "Đã thanh toán",
+        "li_fulfillment": "Hoàn tất"
+      }
+    ],
+    "events": [
+      {
+        "event_id": "EVT-4A54E54B9EA6",
+        "event_name": "OrderPlaced",
+        "occurred_at": "2026-12-08T10:47:32+07:00",
+        "idempotency_key": "OrderPlaced:ORD-18",
+        "woo_order_id": 18,
+        "customer_id": 2,
+        "plan_id": null,
+        "period_id": null,
+        "is_first_order": null,
+        "order_status": "pending",
+        "payment_status": "Unpaid",
+        "dedupe_ok": true,
+        "normalized": {
+          "event_id": "EVT-4A54E54B9EA6",
+          "event_type": "OrderPlaced",
+          "order_id": "18",
+          "customer_id": "2",
+          "plan_id": "16",
+          "period_id": "17",
+          "is_first_order": true
+        }
+      },
+      {
+        "event_id": "EVT-E18F349093EE",
+        "event_name": "PaymentConfirmed",
+        "occurred_at": "2026-12-08T10:47:38+07:00",
+        "idempotency_key": "PaymentConfirmed:ORD-18",
+        "woo_order_id": 18,
+        "customer_id": 2,
+        "plan_id": null,
+        "period_id": null,
+        "is_first_order": null,
+        "order_status": "confirmed",
+        "payment_status": "Paid",
+        "dedupe_ok": true,
+        "normalized": {
+          "event_id": "EVT-E18F349093EE",
+          "event_type": "PaymentConfirmed",
+          "order_id": "18",
+          "customer_id": "2",
+          "plan_id": "16",
+          "period_id": "17",
+          "is_first_order": true
+        }
+      },
+      {
+        "event_id": "EVT-89CB14D3A531",
+        "event_name": "OrderCompleted",
+        "occurred_at": "2026-12-08T10:47:41+07:00",
+        "idempotency_key": "OrderCompleted:ORD-18",
+        "woo_order_id": 18,
+        "customer_id": 2,
+        "plan_id": null,
+        "period_id": null,
+        "is_first_order": null,
+        "order_status": "completed",
+        "payment_status": "Paid",
+        "dedupe_ok": true,
+        "normalized": {
+          "event_id": "EVT-89CB14D3A531",
+          "event_type": "OrderCompleted",
+          "order_id": "18",
+          "customer_id": "2",
+          "plan_id": "16",
+          "period_id": "17",
+          "is_first_order": true
+        }
+      },
+      {
+        "event_id": "EVT-795D653E8F27",
+        "event_name": "OrderPlaced",
+        "occurred_at": "2026-12-08T10:49:17+07:00",
+        "idempotency_key": "OrderPlaced:ORD-20",
+        "woo_order_id": 20,
+        "customer_id": 2,
+        "plan_id": null,
+        "period_id": null,
+        "is_first_order": null,
+        "order_status": "pending",
+        "payment_status": "Unpaid",
+        "dedupe_ok": true,
+        "normalized": {
+          "event_id": "EVT-795D653E8F27",
+          "event_type": "OrderPlaced",
+          "order_id": "20",
+          "customer_id": "2",
+          "plan_id": "16",
+          "period_id": "19",
+          "is_first_order": false
+        }
+      },
+      {
+        "event_id": "EVT-C8181C96A704",
+        "event_name": "PaymentConfirmed",
+        "occurred_at": "2026-12-08T10:49:30+07:00",
+        "idempotency_key": "PaymentConfirmed:ORD-20",
+        "woo_order_id": 20,
+        "customer_id": 2,
+        "plan_id": null,
+        "period_id": null,
+        "is_first_order": null,
+        "order_status": "confirmed",
+        "payment_status": "Paid",
+        "dedupe_ok": true,
+        "normalized": {
+          "event_id": "EVT-C8181C96A704",
+          "event_type": "PaymentConfirmed",
+          "order_id": "20",
+          "customer_id": "2",
+          "plan_id": "16",
+          "period_id": "19",
+          "is_first_order": false
+        }
+      },
+      {
+        "event_id": "EVT-1EE1F15AE92F",
+        "event_name": "OrderCompleted",
+        "occurred_at": "2027-01-05T17:00:00+07:00",
+        "idempotency_key": "OrderCompleted:ORD-20",
+        "woo_order_id": 20,
+        "customer_id": 2,
+        "plan_id": null,
+        "period_id": null,
+        "is_first_order": null,
+        "order_status": "completed",
+        "payment_status": "Paid",
+        "dedupe_ok": true,
+        "normalized": {
+          "event_id": "EVT-1EE1F15AE92F",
+          "event_type": "OrderCompleted",
+          "order_id": "20",
+          "customer_id": "2",
+          "plan_id": "16",
+          "period_id": "19",
+          "is_first_order": false
+        }
+      },
+      {
+        "event_id": "EVT-10DC7C2557BF",
+        "event_name": "OrderPlaced",
+        "occurred_at": "2026-12-08T10:49:47+07:00",
+        "idempotency_key": "OrderPlaced:ORD-22",
+        "woo_order_id": 22,
+        "customer_id": 2,
+        "plan_id": null,
+        "period_id": null,
+        "is_first_order": null,
+        "order_status": "pending",
+        "payment_status": "Unpaid",
+        "dedupe_ok": true,
+        "normalized": {
+          "event_id": "EVT-10DC7C2557BF",
+          "event_type": "OrderPlaced",
+          "order_id": "22",
+          "customer_id": "2",
+          "plan_id": "16",
+          "period_id": "21",
+          "is_first_order": false
+        }
+      },
+      {
+        "event_id": "EVT-4BD481747143",
+        "event_name": "OrderCancelled",
+        "occurred_at": "2026-12-08T10:49:50+07:00",
+        "idempotency_key": "OrderCancelled:ORD-22",
+        "woo_order_id": 22,
+        "customer_id": 2,
+        "plan_id": null,
+        "period_id": null,
+        "is_first_order": null,
+        "order_status": "cancelled",
+        "payment_status": "Unpaid",
+        "dedupe_ok": true,
+        "normalized": {
+          "event_id": "EVT-4BD481747143",
+          "event_type": "OrderCancelled",
+          "order_id": "22",
+          "customer_id": "2",
+          "plan_id": "16",
+          "period_id": "21",
+          "is_first_order": false
+        }
+      },
+      {
+        "event_id": "EVT-DABAEC32B0D9",
+        "event_name": "OrderPlaced",
+        "occurred_at": "2026-12-08T10:50:03+07:00",
+        "idempotency_key": "OrderPlaced:ORD-25",
+        "woo_order_id": 25,
+        "customer_id": 2,
+        "plan_id": null,
+        "period_id": null,
+        "is_first_order": null,
+        "order_status": "pending",
+        "payment_status": "Unpaid",
+        "dedupe_ok": true,
+        "normalized": {
+          "event_id": "EVT-DABAEC32B0D9",
+          "event_type": "OrderPlaced",
+          "order_id": "25",
+          "customer_id": "2",
+          "plan_id": "23",
+          "period_id": "24",
+          "is_first_order": true
+        }
+      },
+      {
+        "event_id": "EVT-E932CD76B497",
+        "event_name": "PaymentConfirmed",
+        "occurred_at": "2026-12-08T10:50:06+07:00",
+        "idempotency_key": "PaymentConfirmed:ORD-25",
+        "woo_order_id": 25,
+        "customer_id": 2,
+        "plan_id": null,
+        "period_id": null,
+        "is_first_order": null,
+        "order_status": "confirmed",
+        "payment_status": "Paid",
+        "dedupe_ok": true,
+        "normalized": {
+          "event_id": "EVT-E932CD76B497",
+          "event_type": "PaymentConfirmed",
+          "order_id": "25",
+          "customer_id": "2",
+          "plan_id": "23",
+          "period_id": "24",
+          "is_first_order": true
+        }
+      },
+      {
+        "event_id": "EVT-53DEE1B41CF2",
+        "event_name": "OrderCompleted",
+        "occurred_at": "2026-12-08T10:50:08+07:00",
+        "idempotency_key": "OrderCompleted:ORD-25",
+        "woo_order_id": 25,
+        "customer_id": 2,
+        "plan_id": null,
+        "period_id": null,
+        "is_first_order": null,
+        "order_status": "completed",
+        "payment_status": "Paid",
+        "dedupe_ok": true,
+        "normalized": {
+          "event_id": "EVT-53DEE1B41CF2",
+          "event_type": "OrderCompleted",
+          "order_id": "25",
+          "customer_id": "2",
+          "plan_id": "23",
+          "period_id": "24",
+          "is_first_order": true
+        }
+      },
+      {
+        "event_id": "EVT-02BDBFC28C5A",
+        "event_name": "OrderPlaced",
+        "occurred_at": "2026-12-08T10:50:52+07:00",
+        "idempotency_key": "OrderPlaced:ORD-29",
+        "woo_order_id": 29,
+        "customer_id": 2,
+        "plan_id": null,
+        "period_id": null,
+        "is_first_order": null,
+        "order_status": "pending",
+        "payment_status": "Unpaid",
+        "dedupe_ok": true,
+        "normalized": {
+          "event_id": "EVT-02BDBFC28C5A",
+          "event_type": "OrderPlaced",
+          "order_id": "29",
+          "customer_id": "2",
+          "plan_id": "27",
+          "period_id": "28",
+          "is_first_order": true
+        }
+      },
+      {
+        "event_id": "EVT-8E02D5C821BF",
+        "event_name": "PaymentConfirmed",
+        "occurred_at": "2026-12-08T10:50:55+07:00",
+        "idempotency_key": "PaymentConfirmed:ORD-29",
+        "woo_order_id": 29,
+        "customer_id": 2,
+        "plan_id": null,
+        "period_id": null,
+        "is_first_order": null,
+        "order_status": "confirmed",
+        "payment_status": "Paid",
+        "dedupe_ok": true,
+        "normalized": {
+          "event_id": "EVT-8E02D5C821BF",
+          "event_type": "PaymentConfirmed",
+          "order_id": "29",
+          "customer_id": "2",
+          "plan_id": "27",
+          "period_id": "28",
+          "is_first_order": true
+        }
+      },
+      {
+        "event_id": "EVT-779D7493C423",
+        "event_name": "OrderCompleted",
+        "occurred_at": "2026-12-08T10:50:58+07:00",
+        "idempotency_key": "OrderCompleted:ORD-29",
+        "woo_order_id": 29,
+        "customer_id": 2,
+        "plan_id": null,
+        "period_id": null,
+        "is_first_order": null,
+        "order_status": "completed",
+        "payment_status": "Paid",
+        "dedupe_ok": true,
+        "normalized": {
+          "event_id": "EVT-779D7493C423",
+          "event_type": "OrderCompleted",
+          "order_id": "29",
+          "customer_id": "2",
+          "plan_id": "27",
+          "period_id": "28",
+          "is_first_order": true
+        }
+      },
+      {
+        "event_id": "EVT-EEDB58320B41",
+        "event_name": "OrderPlaced",
+        "occurred_at": "2026-12-08T10:51:06+07:00",
+        "idempotency_key": "OrderPlaced:ORD-31",
+        "woo_order_id": 31,
+        "customer_id": 2,
+        "plan_id": null,
+        "period_id": null,
+        "is_first_order": null,
+        "order_status": "pending",
+        "payment_status": "Unpaid",
+        "dedupe_ok": true,
+        "normalized": {
+          "event_id": "EVT-EEDB58320B41",
+          "event_type": "OrderPlaced",
+          "order_id": "31",
+          "customer_id": "2",
+          "plan_id": "27",
+          "period_id": "30",
+          "is_first_order": false
+        }
+      },
+      {
+        "event_id": "EVT-EA939EF75A6A",
+        "event_name": "PaymentConfirmed",
+        "occurred_at": "2026-12-08T10:51:08+07:00",
+        "idempotency_key": "PaymentConfirmed:ORD-31",
+        "woo_order_id": 31,
+        "customer_id": 2,
+        "plan_id": null,
+        "period_id": null,
+        "is_first_order": null,
+        "order_status": "confirmed",
+        "payment_status": "Paid",
+        "dedupe_ok": true,
+        "normalized": {
+          "event_id": "EVT-EA939EF75A6A",
+          "event_type": "PaymentConfirmed",
+          "order_id": "31",
+          "customer_id": "2",
+          "plan_id": "27",
+          "period_id": "30",
+          "is_first_order": false
+        }
+      },
+      {
+        "event_id": "EVT-BF39634A5C3B",
+        "event_name": "OrderCompleted",
+        "occurred_at": "2026-12-08T10:51:09+07:00",
+        "idempotency_key": "OrderCompleted:ORD-31",
+        "woo_order_id": 31,
+        "customer_id": 2,
+        "plan_id": null,
+        "period_id": null,
+        "is_first_order": null,
+        "order_status": "completed",
+        "payment_status": "Paid",
+        "dedupe_ok": true,
+        "normalized": {
+          "event_id": "EVT-BF39634A5C3B",
+          "event_type": "OrderCompleted",
+          "order_id": "31",
+          "customer_id": "2",
+          "plan_id": "27",
+          "period_id": "30",
+          "is_first_order": false
+        }
+      }
+    ],
+    "stock": 95,
+    "price": "47000",
+    "cron": "hourly"
+  },
+  "runner_diagnostics": {
+    "resolved": [
+      {
+        "case": "Giá Store API",
+        "detail": "Giá raw dùng đơn vị nhỏ nhất. Runner đã quy đổi 4700000 thành 47000 VND và ca chạy lại đạt."
+      },
+      {
+        "case": "Đăng nhập Chromium",
+        "detail": "Chờ DOMContentLoaded trong runner, ca chạy tiếp đạt."
+      }
+    ],
+    "notes": [
+      {
+        "status": "ERROR",
+        "name": "stock and price",
+        "evidence": {
+          "message": "Bấm mua hai lần giữ một dòng, lấy giá 47.000 hiện tại"
+        }
+      },
+      {
+        "status": "ERROR",
+        "name": "setup",
+        "evidence": {
+          "message": "page.waitForURL: Timeout 12000ms exceeded.\n=========================== logs ===========================\nwaiting for navigation until \"load\"\n  navigated to \"http://127.0.0.1:18149/myaccount/\"\n============================================================"
+        }
+      }
+    ]
+  },
+  "regressions": [
+    "=== test-plan.php ===",
+    "PLAN-01 PASS",
+    "PLAN-02 PASS",
+    "PLAN-03 PASS",
+    "PLAN-04 PASS",
+    "PLAN-05 PASS",
+    "PLAN-06 PASS",
+    "PLAN-07 PASS",
+    "PLAN-08 PASS",
+    "PLAN-09 PASS",
+    "PLAN-10 PASS",
+    "PLAN-11 PASS",
+    "PLAN-12 PASS",
+    "PLAN-13 PASS",
+    "PLAN-14 PASS",
+    "PLAN-15 PASS",
+    "PLAN-16 PASS",
+    "PLAN-17 PASS",
+    "PLAN-18 PASS",
+    "PLAN-19 PASS",
+    "19 PASS, 0 FAIL, 0 DEFERRED",
+    "EXIT=0",
+    "=== test-reminder.php ===",
+    "REM-01 PASS",
+    "REM-02 PASS",
+    "REM-03 PASS",
+    "REM-04 PASS",
+    "REM-05 PASS",
+    "REM-06 PASS",
+    "REM-07 PASS",
+    "REM-08 PASS",
+    "REM-09 PASS",
+    "REM-10 PASS",
+    "REM-11 PASS",
+    "REM-12 PASS",
+    "REM-13 PASS",
+    "REM-14 PASS",
+    "REM-15 PASS",
+    "15 PASS, 0 FAIL, 0 DEFERRED",
+    "EXIT=0",
+    "=== test-management.php ===",
+    "MGMT-01 PASS",
+    "MGMT-02 PASS",
+    "MGMT-03 PASS",
+    "MGMT-04 PASS",
+    "MGMT-05 PASS",
+    "MGMT-06 PASS",
+    "MGMT-07 PASS",
+    "MGMT-08 PASS",
+    "MGMT-09 PASS",
+    "MGMT-10 PASS",
+    "MGMT-11 PASS",
+    "MGMT-12 PASS",
+    "MGMT-13 PASS",
+    "MGMT-14 PASS",
+    "MGMT-15 PASS",
+    "MGMT-16 PASS",
+    "MGMT-17 PASS",
+    "MGMT-18 PASS",
+    "MGMT-19 PASS",
+    "MGMT-20 PASS",
+    "MGMT-21 PASS",
+    "MGMT-22 PASS",
+    "MGMT-23 PASS",
+    "MGMT-24 PASS",
+    "MGMT-25 PASS",
+    "EVT-01 PASS",
+    "EVT-02 PASS",
+    "EVT-03 PASS",
+    "EVT-04 PASS",
+    "EVT-05 PASS",
+    "EVT-06 PASS",
+    "EVT-07 PASS",
+    "EVT-08 PASS",
+    "EVT-09 PASS",
+    "EVT-10 PASS",
+    "EVT-11 PASS",
+    "EVT-12 PASS",
+    "EVT-13 PASS",
+    "EVT-14 PASS",
+    "EVT-15 PASS",
+    "MGMT 25 PASS, 0 FAIL, 0 DEFERRED",
+    "EVT 15 PASS, 0 FAIL, 0 DEFERRED",
+    "EXIT=0",
+    "=== test-t34.php ===",
+    "PASS private Plan and Period CPT registration",
+    "PASS Classic readback and validated Block checkout before NL",
+    "PASS pending Plan round-trip has no source order",
+    "PASS Period round-trip and ID mapping",
+    "PASS a Plan opens its initial period once",
+    "PASS server context and ordinary cart item",
+    "PASS second context rejected without overwriting",
+    "PASS multi-plan guard also runs at checkout",
+    "PASS ownership validation",
+    "PASS guest recurring checkout rejected",
+    "PASS cart product mismatch",
+    "PASS Woo line item mismatch",
+    "PASS variation mismatch",
+    "PASS unknown period",
+    "PASS period must belong to the selected plan",
+    "PASS invalid role",
+    "PASS role must match the stored period",
+    "PASS Classic stages meta before native save",
+    "PASS Classic verifies persisted metadata and links only Period before NL",
+    "PASS period cannot link a different Order",
+    "PASS retry keeps same Period and Order",
+    "PASS cannot bind source from completion",
+    "PASS stored OrderPlaced binds source without activating",
+    "PASS event receipt persists across repository instances",
+    "PASS completed initial order activates Plan",
+    "PASS Block ignores pay-existing and PATCH",
+    "PASS Block draft leaves the Period open before validation",
+    "PASS Block saves and rereads all three metadata fields",
+    "PASS hydration restores order-to-period linkage",
+    "PASS hydration restores finished orders",
+    "PASS persisted Order meta prevents another order after interrupted checkout",
+    "PASS hydration restores initial cancellation flag",
+    "PASS Classic stops on failed meta readback",
+    "PASS Block requires a saved Woo order",
+    "PASS Block stops on failed meta readback",
+    "35 PASS (T3.4 controlled fixtures; no WordPress database or real Woo order)",
+    "EXIT=0",
+    "=== test-t35.php ===",
+    "PASS My Account route and menu",
+    "PASS NL callbacks use priority 30 and skip PaymentConfirmed",
+    "PASS guest cannot create a Plan",
+    "PASS invalid cycle",
+    "PASS invalid quantity",
+    "PASS unknown product",
+    "PASS eligibility enforced for simple products and parents",
+    "PASS failed first Period leaves no partial Plan",
+    "PASS eligible catalog product Plan defaults and owner",
+    "PASS separate initial Period before a Woo order",
+    "PASS selected variation and its parent are stored separately",
+    "PASS only owned Plans are listed",
+    "PASS foreign Plan cannot be used",
+    "PASS guest cannot add a recurring item",
+    "PASS foreign Period cannot be used",
+    "PASS current price required",
+    "PASS out-of-stock rejected",
+    "PASS Plan quantity over stock rejected",
+    "PASS stock includes ordinary items already in cart",
+    "PASS server context uses current Woo pricing without creating an order",
+    "PASS repeated buy of the same Period reuses the line and does not add stock demand or create an order",
+    "PASS repeated buy still checks current stock without mutating the cart",
+    "PASS linked period rejects another cart action",
+    "PASS missing NL event logs failure and changes no state",
+    "PASS lookup matches persisted order and event type",
+    "PASS placed event cannot bind an Order with the wrong product",
+    "PASS OrderPlaced binds once and does not activate",
+    "PASS logical duplicate with another event ID is skipped",
+    "PASS PaymentConfirmed does not set a cycle",
+    "PASS failed rollover after Plan save is reported",
+    "PASS retry opens the next Period from completed time",
+    "PASS repeated completion cannot advance the cycle or duplicate a Period",
+    "PASS OrderCancelled uses the T2 pause rule and is idempotent",
+    "33 PASS (T3.5 controlled fixtures, no real Woo order)",
+    "EXIT=0",
+    "=== test-t37-reminder.php ===",
+    "CONTROLLED TEST TIME · T3-LO DEMO DATA fixture · wp_mail stub · no real mail or Woo order",
+    "PASS one hourly WP-Cron hook",
+    "PASS deactivation clears only the LO cron",
+    "PASS before T-2 does not attempt mail",
+    "PASS T-2 sends one email and persists SENT",
+    "PASS email names product, quantity, date and a read-only CTA to the right Period",
+    "PASS persistent dedupe survives another scan and service instance",
+    "PASS repeated CTA opens the owned Period without side effects",
+    "PASS repeated CTA opens the owned Period without side effects",
+    "PASS CTA does not expose someone else’s Period",
+    "PASS CTA purchase checks the current Woo price",
+    "PASS CTA purchase blocks out of stock",
+    "PASS CTA purchase blocks quantity above current stock",
+    "PASS current price remains Woo-owned and repeated buy keeps one cart line",
+    "PASS wp_mail false is persisted as FAILED and leaves the Plan and Period intact",
+    "PASS failure log includes Plan, Period and data source",
+    "PASS failed mail is never retried automatically",
+    "PASS expected date itself is not missed and T-2 mail is not sent late",
+    "PASS missed Period pauses its Plan without advancing the cycle",
+    "PASS stored Checkout Order metadata prevents a false missed Period after interrupted linkage",
+    "PASS repeated missed scan is idempotent and never creates an Order",
+    "PASS cancelled reorder keeps its linked Order and pauses the Plan",
+    "PASS paused or order-linked Period does not remind or initiate an Order or payment event",
+    "22 PASS (production scheduler with controlled WordPress/WooCommerce fixtures)",
+    "EXIT=0",
+    "=== PHP lint ===",
+    "No syntax errors detected in <QA_ROOT>\\wp-content\\plugins\\mammart-recurring\\mammart-recurring.php",
+    "No syntax errors detected in <QA_ROOT>\\wp-content\\plugins\\mammart-recurring\\bin\\test-management.php",
+    "No syntax errors detected in <QA_ROOT>\\wp-content\\plugins\\mammart-recurring\\bin\\test-plan.php",
+    "No syntax errors detected in <QA_ROOT>\\wp-content\\plugins\\mammart-recurring\\bin\\test-reminder.php",
+    "No syntax errors detected in <QA_ROOT>\\wp-content\\plugins\\mammart-recurring\\bin\\test-t34.php",
+    "No syntax errors detected in <QA_ROOT>\\wp-content\\plugins\\mammart-recurring\\bin\\test-t35.php",
+    "No syntax errors detected in <QA_ROOT>\\wp-content\\plugins\\mammart-recurring\\bin\\test-t37-reminder.php",
+    "No syntax errors detected in <QA_ROOT>\\wp-content\\plugins\\mammart-recurring\\config\\sandbox.php",
+    "No syntax errors detected in <QA_ROOT>\\wp-content\\plugins\\mammart-recurring\\src\\FakeMailer.php",
+    "No syntax errors detected in <QA_ROOT>\\wp-content\\plugins\\mammart-recurring\\src\\FakeOrderEventAdapter.php",
+    "No syntax errors detected in <QA_ROOT>\\wp-content\\plugins\\mammart-recurring\\src\\NlOrderEventAdapter.php",
+    "No syntax errors detected in <QA_ROOT>\\wp-content\\plugins\\mammart-recurring\\src\\RecurringAccount.php",
+    "No syntax errors detected in <QA_ROOT>\\wp-content\\plugins\\mammart-recurring\\src\\RecurringCheckout.php",
+    "No syntax errors detected in <QA_ROOT>\\wp-content\\plugins\\mammart-recurring\\src\\RecurringOrderEvents.php",
+    "No syntax errors detected in <QA_ROOT>\\wp-content\\plugins\\mammart-recurring\\src\\RecurringOrderHooks.php",
+    "No syntax errors detected in <QA_ROOT>\\wp-content\\plugins\\mammart-recurring\\src\\RecurringPlan.php",
+    "No syntax errors detected in <QA_ROOT>\\wp-content\\plugins\\mammart-recurring\\src\\RecurringPlanService.php",
+    "No syntax errors detected in <QA_ROOT>\\wp-content\\plugins\\mammart-recurring\\src\\RecurringRecords.php",
+    "No syntax errors detected in <QA_ROOT>\\wp-content\\plugins\\mammart-recurring\\src\\RecurringReminder.php",
+    "No syntax errors detected in <QA_ROOT>\\wp-content\\plugins\\mammart-recurring\\src\\RecurringReminderScan.php",
+    "No syntax errors detected in <QA_ROOT>\\wp-content\\plugins\\mammart-recurring\\src\\ReminderService.php",
+    "No syntax errors detected in <QA_ROOT>\\wp-content\\plugins\\mammart-recurring\\src\\SandboxDate.php",
+    "No syntax errors detected in <QA_ROOT>\\wp-content\\plugins\\mammart-recurring\\src\\SandboxScheduler.php",
+    "No syntax errors detected in <QA_ROOT>\\wp-content\\plugins\\mammart-recurring\\src\\WooProductEligibility.php",
+    "No syntax errors detected in <QA_ROOT>\\wp-content\\plugins\\mammart-recurring\\src\\WooReminderMailer.php",
+    "No syntax errors detected in <QA_ROOT>\\wp-content\\plugins\\mammart-recurring\\tests\\event-contract-cases.php",
+    "No syntax errors detected in <QA_ROOT>\\wp-content\\plugins\\mammart-recurring\\tests\\management-cases.php",
+    "No syntax errors detected in <QA_ROOT>\\wp-content\\plugins\\mammart-recurring\\tests\\plan-cases.php",
+    "No syntax errors detected in <QA_ROOT>\\wp-content\\plugins\\mammart-recurring\\tests\\reminder-cases.php",
+    "PHP_LINT_OK files=29"
+  ]
+}
