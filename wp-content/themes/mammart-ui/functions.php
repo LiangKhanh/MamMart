@@ -19,6 +19,8 @@ add_action( 'wp_enqueue_scripts', function () {
 add_filter( 'gettext', function ( $t, $orig, $domain ) {
 	static $map = null;
 	if ( null === $map ) { $map = mammart_vi_strings(); }
+	// D-02: chỉ đổi mã đơn ở tiêu đề endpoint xem đơn, không đụng nội dung đơn.
+	if ( 'Order #%s' === $orig && 'woocommerce' === $domain && function_exists( 'is_account_page' ) && is_account_page() && function_exists( 'is_wc_endpoint_url' ) && is_wc_endpoint_url( 'view-order' ) ) { return 'Đơn hàng #%s'; }
 	return ( 'woocommerce' === $domain || 'default' === $domain ) && isset( $map[ $orig ] ) ? $map[ $orig ] : $t;
 }, 20, 3 );
 add_filter( 'gettext_with_context', function ( $t, $orig, $ctx, $domain ) {
@@ -29,13 +31,31 @@ add_filter( 'gettext_with_context', function ( $t, $orig, $ctx, $domain ) {
 }, 20, 4 );
 add_filter( 'ngettext', function ( $t, $single, $plural, $n, $domain ) {
 	$pm = mammart_vi_plurals();
-	return 'woocommerce' === $domain && isset( $pm[ $single ] ) ? $pm[ $single ] : $t;
+	if ( 'woocommerce' !== $domain ) { return $t; }
+	if ( isset( $pm[ $single ] ) ) { return $pm[ $single ]; }
+	return isset( $pm[ $plural ] ) ? $pm[ $plural ] : $t;
 }, 20, 5 );
+add_filter( 'woocommerce_get_privacy_policy_text', function ( $text, $type ) {
+	// D-02: dịch phần mặc định lưu trong tùy chọn nhưng giữ nguyên placeholder/liên kết chính sách.
+	if ( 'registration' === $type && is_string( $text ) ) {
+		$text = str_replace(
+			'Your personal data will be used to support your experience throughout this website, to manage access to your account, and for other purposes described in our',
+			'Thông tin cá nhân được dùng để hỗ trợ trải nghiệm, quản lý quyền truy cập tài khoản và các mục đích khác được nêu trong',
+			$text
+		);
+	}
+	return $text;
+}, 20, 2 );
 add_action( 'wp_enqueue_scripts', function () {
 	$data = [ '' => [ 'domain' => 'woocommerce', 'lang' => 'vi', 'plural-forms' => 'nplurals=1; plural=0;' ] ];
 	foreach ( mammart_vi_strings() as $k => $v ) { $data[ $k ] = [ $v ]; }
 	if ( ! is_user_logged_in() ) { $data['Proceed to Checkout'] = [ 'Đăng nhập để mua hàng' ]; $data['Proceed to checkout'] = [ 'Đăng nhập để mua hàng' ]; }
 	foreach ( mammart_vi_plurals() as $k => $v ) { $data[ $k ] = [ $v ]; }
+	// D-02: wp.i18n dùng khóa ghép msgid\0msgid_plural cho _n().
+	$data[ 'Category:' . "\0" . 'Categories:' ] = [ 'Danh mục:' ];
+	$data[ 'Tag:' . "\0" . 'Tags:' ] = [ 'Thẻ:' ];
+	$data[ 'Showing all %1$d result' . "\0" . 'Showing all %1$d results' ] = [ 'Hiển thị tất cả %1$d kết quả' ];
+	$data[ '%d product' . "\0" . '%d products' ] = [ '%d sản phẩm' ];
 	wp_add_inline_script( 'wp-i18n', 'wp.i18n.setLocaleData(' . wp_json_encode( $data ) . ', "woocommerce");', 'after' );
 }, 100 );
 add_filter( 'woocommerce_blocks_mini_cart_footer_buttons_text', fn() => 1 ); // giữ hook cho T2-NL nếu cần
@@ -67,11 +87,15 @@ add_shortcode( 'mammart_categories', function () {
 	$h = '<div class="mm-cat-grid alignwide">';
 	foreach ( (array) $terms as $t ) {
 		$thumb = get_term_meta( $t->term_id, 'thumbnail_id', true );
-		if ( ! $thumb ) { // dùng ảnh sản phẩm đầu tiên của danh mục làm ảnh đại diện
-			$ids = wc_get_products( [ 'category' => [ $t->slug ], 'limit' => 1, 'return' => 'objects' ] );
-			$thumb = $ids ? $ids[0]->get_image_id() : 0;
+		// D-09: tìm ảnh trong tối đa 10 sản phẩm rồi dùng chữ cái đầu làm phương án cuối.
+		if ( ! $thumb ) {
+			$products = wc_get_products( [ 'category' => [ $t->slug ], 'limit' => 10, 'return' => 'objects' ] );
+			foreach ( $products as $product ) {
+				if ( $product->get_image_id() ) { $thumb = $product->get_image_id(); break; }
+			}
 		}
-		$img = $thumb ? wp_get_attachment_image( $thumb, 'woocommerce_thumbnail' ) : '<span class="mm-cat-ph"></span>';
+		$initial = function_exists( 'mb_substr' ) ? mb_substr( $t->name, 0, 1 ) : substr( $t->name, 0, 1 );
+		$img = $thumb ? wp_get_attachment_image( $thumb, 'woocommerce_thumbnail' ) : '<span class="mm-cat-ph" aria-hidden="true">' . esc_html( $initial ) . '</span>';
 		$h  .= '<a class="mm-card mm-cat-card" href="' . esc_url( get_term_link( $t ) ) . '">' . $img . '<span class="mm-cat-name">' . esc_html( $t->name ) . '</span></a>';
 	}
 	return $h . '</div>';
@@ -180,24 +204,78 @@ add_action( 'wp_enqueue_scripts', function () {
 } );
 add_filter( 'ngettext', function ( $t, $s, $p, $n, $d ) { return $t; }, 1, 5 );
 
+/* D-03 — taxonomy WooCommerce nếu có term, nếu không lập chỉ mục nhãn thương hiệu trong mô tả ngắn. */
+function mammart_ui_brand_map() {
+	$cached = get_transient( 'mammart_ui_brand_map' );
+	if ( is_array( $cached ) ) { return $cached; }
+	$map = [];
+	$ids = get_posts( [ 'post_type' => 'product', 'post_status' => 'publish', 'numberposts' => -1, 'fields' => 'ids', 'no_found_rows' => true ] );
+	foreach ( $ids as $product_id ) {
+		$description = wp_strip_all_tags( get_post_field( 'post_excerpt', $product_id ) );
+		if ( ! preg_match( '/(?:^|[\r\n|;])\s*Thương hiệu\s*:\s*([^|;<\r\n]+)/iu', $description, $match ) ) { continue; }
+		$name = trim( $match[1] );
+		$key = sanitize_title( $name );
+		if ( '' === $name || '' === $key ) { continue; }
+		if ( ! isset( $map[ $key ] ) ) { $map[ $key ] = [ 'name' => $name, 'ids' => [] ]; }
+		$map[ $key ]['ids'][] = (int) $product_id;
+	}
+	set_transient( 'mammart_ui_brand_map', $map, 6 * HOUR_IN_SECONDS );
+	return $map;
+}
+add_action( 'save_post_product', function ( $post_id ) {
+	if ( wp_is_post_revision( $post_id ) || wp_is_post_autosave( $post_id ) ) { return; }
+	delete_transient( 'mammart_ui_brand_map' );
+}, 20 );
+
 /* Bộ lọc giá + còn hàng (wireframe 6.2 mục 2). Dùng tham số URL chuẩn của WooCommerce: min_price, max_price, filter_stock_status. Lọc theo độ tuổi (Stage) thuộc T2-YL. */
 add_shortcode( 'mammart_filters', function () {
 	$min = isset( $_GET['min_price'] ) ? absint( $_GET['min_price'] ) : '';
 	$max = isset( $_GET['max_price'] ) ? absint( $_GET['max_price'] ) : '';
 	$in  = isset( $_GET['filter_stock_status'] ) && 'instock' === $_GET['filter_stock_status'];
-	$act = esc_url( remove_query_arg( [ 'paged', 'min_price', 'max_price', 'filter_stock_status' ] ) );
+	$brand = isset( $_GET['mm_brand'] ) && is_scalar( $_GET['mm_brand'] ) ? sanitize_text_field( wp_unslash( $_GET['mm_brand'] ) ) : '';
+	$act = esc_url( remove_query_arg( [ 'paged', 'min_price', 'max_price', 'filter_stock_status', 'mm_brand', 'mm_age', 'mm_child', 'orderby', 's', 'post_type' ] ) );
+	$reset_url = esc_url( remove_query_arg( [ 'paged', 'min_price', 'max_price', 'filter_stock_status', 'mm_brand', 'mm_age', 'mm_child' ] ) );
 	$keep = '';
 	foreach ( [ 'mm_age', 'mm_child', 'orderby', 's', 'post_type' ] as $k ) { if ( isset( $_GET[ $k ] ) && is_scalar( $_GET[ $k ] ) && '' !== $_GET[ $k ] ) { $keep .= '<input type="hidden" name="' . esc_attr( $k ) . '" value="' . esc_attr( wp_unslash( $_GET[ $k ] ) ) . '">'; } }
+	// D-03: WooCommerce đăng ký product_brand, nên lọc theo taxonomy thay vì phân tích mô tả.
+	$brand_terms = taxonomy_exists( 'product_brand' ) ? get_terms( [ 'taxonomy' => 'product_brand', 'hide_empty' => true, 'orderby' => 'count', 'order' => 'DESC', 'number' => 15 ] ) : [];
+	$brand_options = [];
+	if ( is_wp_error( $brand_terms ) || ! $brand_terms ) {
+		$brand_map = mammart_ui_brand_map();
+		uasort( $brand_map, function ( $a, $b ) { return count( $b['ids'] ) <=> count( $a['ids'] ); } );
+		foreach ( array_slice( $brand_map, 0, 15, true ) as $key => $data ) { $brand_options[] = (object) [ 'value' => $key, 'name' => $data['name'], 'count' => count( $data['ids'] ) ]; }
+	} else {
+		foreach ( $brand_terms as $term ) { $brand_options[] = (object) [ 'value' => (string) $term->term_id, 'name' => $term->name, 'count' => $term->count ]; }
+	}
 	ob_start(); ?>
 	<form class="mm-filter" method="get" action="<?php echo $act; ?>">
 		<?php echo $keep; // phpcs:ignore ?>
 		<strong>Khoảng giá (đ)</strong>
 		<div class="mm-filter-row"><input type="number" name="min_price" min="0" step="1000" placeholder="Từ" value="<?php echo esc_attr( $min ); ?>"><span>–</span><input type="number" name="max_price" min="0" step="1000" placeholder="Đến" value="<?php echo esc_attr( $max ); ?>"></div>
 		<label class="mm-check"><input type="checkbox" name="filter_stock_status" value="instock" <?php checked( $in ); ?>> Chỉ hiện sản phẩm còn hàng</label>
+		<?php if ( $brand_options ) : ?><label for="mm-brand-filter">Thương hiệu</label><select id="mm-brand-filter" name="mm_brand"><option value="">Tất cả thương hiệu</option><?php foreach ( $brand_options as $brand_option ) : ?><option value="<?php echo esc_attr( $brand_option->value ); ?>" <?php selected( $brand, $brand_option->value ); ?>><?php echo esc_html( $brand_option->name . ' (' . $brand_option->count . ')' ); ?></option><?php endforeach; ?></select><?php endif; ?>
 		<button class="wp-element-button" type="submit">Áp dụng</button>
-		<?php if ( $min || $max || $in ) : ?><a class="mm-filter-reset" href="<?php echo $act; ?>">Xóa bộ lọc</a><?php endif; ?>
+		<?php if ( $min || $max || $in || $brand || isset( $_GET['mm_age'] ) || isset( $_GET['mm_child'] ) ) : ?><a class="mm-filter-reset" href="<?php echo $reset_url; ?>">Xóa bộ lọc</a><?php endif; ?>
 	</form>
 	<?php return ob_get_clean();
+} );
+// D-03: nối thương hiệu theo taxonomy hoặc chỉ số mô tả, không thay các bộ lọc hiện có.
+add_action( 'woocommerce_product_query', function ( $query ) {
+	if ( empty( $_GET['mm_brand'] ) || ! is_scalar( $_GET['mm_brand'] ) ) { return; }
+	$selection = sanitize_text_field( wp_unslash( $_GET['mm_brand'] ) );
+	if ( taxonomy_exists( 'product_brand' ) && ctype_digit( $selection ) && term_exists( (int) $selection, 'product_brand' ) ) {
+		$tax_query = (array) $query->get( 'tax_query' );
+		$brand_clause = [ 'taxonomy' => 'product_brand', 'field' => 'term_id', 'terms' => [ (int) $selection ] ];
+		$query->set( 'tax_query', $tax_query ? [ 'relation' => 'AND', $tax_query, $brand_clause ] : [ $brand_clause ] );
+		return;
+	}
+	$brand_map = mammart_ui_brand_map();
+	$key = sanitize_title( $selection );
+	if ( ! isset( $brand_map[ $key ] ) ) { return; }
+	$product_ids = $brand_map[ $key ]['ids'];
+	$existing = (array) $query->get( 'post__in' );
+	if ( $existing ) { $product_ids = array_values( array_intersect( $product_ids, $existing ) ); }
+	$query->set( 'post__in', $product_ids ?: [ 0 ] );
 } );
 add_action( 'init', function () { // đổi tên danh mục mặc định cho khỏi hiện "Uncategorized"
 	$id = (int) get_option( 'default_product_cat' );
@@ -223,3 +301,108 @@ add_action( 'woocommerce_cart_loaded_from_session', function ( $cart ) {
 
 /* T3-AL: lưới 3 cột trong cột lọc -> 12 sản phẩm/trang (mặc định WooCommerce 16 làm hàng cuối lẻ). */
 add_filter( 'loop_shop_per_page', fn() => 12, 20 );
+
+/* D-03 — hiển thị nhãn tuổi YL trực tiếp dưới tên ở thẻ sản phẩm, nếu có metadata. */
+function mammart_ui_age_chip( $html, $block ) {
+	$post_id = 0;
+	if ( is_object( $block ) && isset( $block->context['postId'] ) ) { $post_id = absint( $block->context['postId'] ); }
+	if ( ! $post_id ) { $post_id = get_the_ID(); }
+	if ( ! $post_id || 'product' !== get_post_type( $post_id ) ) { return $html; }
+	$min = get_post_meta( $post_id, '_mm_age_min', true );
+	$max = get_post_meta( $post_id, '_mm_age_max_excl', true );
+	if ( '' === $min || ! is_numeric( $min ) ) { return $html; }
+	$label = '' !== $max && is_numeric( $max ) ? ( (int) $min . '–' . (int) $max . ' tháng' ) : ( 'Từ ' . (int) $min . ' tháng' );
+	return $html . '<span class="mm-age-chip">' . esc_html( $label ) . '</span>';
+}
+add_filter( 'render_block_core/post-title', 'mammart_ui_age_chip', 20, 2 );
+
+/* D-03 — thay nút ở thẻ danh mục khi sản phẩm hết hàng, không đổi luồng thêm giỏ. */
+add_filter( 'render_block_woocommerce/product-button', function ( $html, $block ) {
+	$post_id = is_object( $block ) && isset( $block->context['postId'] ) ? absint( $block->context['postId'] ) : get_the_ID();
+	$product = $post_id ? wc_get_product( $post_id ) : false;
+	if ( ! $product || $product->is_in_stock() ) { return $html; }
+	return preg_replace_callback( '/<a\b([^>]*)>.*?<\/a>/is', function ( $match ) {
+		$attrs = preg_replace( '/\s+href=(["\']).*?\1/i', '', $match[1] );
+		if ( preg_match( '/\bclass=(["\'])(.*?)\1/i', $attrs ) ) {
+			$attrs = preg_replace_callback( '/\bclass=(["\'])(.*?)\1/i', function ( $class ) {
+				return 'class=' . $class[1] . trim( $class[2] . ' mm-btn-disabled' ) . $class[1];
+			}, $attrs, 1 );
+		} else {
+			$attrs .= ' class="mm-btn-disabled"';
+		}
+		return '<span' . $attrs . ' aria-disabled="true">Hết hàng</span>';
+	}, $html, 1 );
+}, 20, 2 );
+
+/* D-03 — vô hiệu hóa từng lựa chọn biến thể không còn tổ hợp hàng phù hợp. */
+add_filter( 'woocommerce_dropdown_variation_attribute_options_html', function ( $html, $args ) {
+	$product = isset( $args['product'] ) ? $args['product'] : false;
+	if ( ! $product || ! $product->is_type( 'variable' ) || empty( $args['attribute'] ) ) { return $html; }
+	$attribute_key = 'attribute_' . sanitize_title( $args['attribute'] );
+	$available = $product->get_available_variations();
+	$selected = [];
+	foreach ( $product->get_variation_default_attributes() as $key => $value ) { $selected[ 'attribute_' . sanitize_title( $key ) ] = (string) $value; }
+	foreach ( $_REQUEST as $key => $value ) {
+		if ( 0 === strpos( (string) $key, 'attribute_' ) && is_scalar( $value ) && '' !== (string) $value ) {
+			$selected[ sanitize_key( $key ) ] = wc_clean( wp_unslash( $value ) );
+		}
+	}
+	return preg_replace_callback( '/<option\b([^>]*)>(.*?)<\/option>/is', function ( $option ) use ( $attribute_key, $available, $selected ) {
+		if ( ! preg_match( '/\bvalue=(["\'])(.*?)\1/i', $option[1], $value_match ) || '' === $value_match[2] ) { return $option[0]; }
+		$value = html_entity_decode( $value_match[2], ENT_QUOTES, get_bloginfo( 'charset' ) );
+		$has_stock = false;
+		foreach ( $available as $variation ) {
+			if ( empty( $variation['is_in_stock'] ) || ! isset( $variation['attributes'][ $attribute_key ] ) || '' === $variation['attributes'][ $attribute_key ] ) { continue; }
+			if ( $variation['attributes'][ $attribute_key ] !== $value && sanitize_title( $variation['attributes'][ $attribute_key ] ) !== sanitize_title( $value ) ) { continue; }
+			$matches = true;
+			foreach ( $selected as $key => $selection ) {
+				if ( $key === $attribute_key || empty( $selection ) ) { continue; }
+				if ( isset( $variation['attributes'][ $key ] ) && $variation['attributes'][ $key ] !== $selection && sanitize_title( $variation['attributes'][ $key ] ) !== sanitize_title( $selection ) ) { $matches = false; break; }
+			}
+			if ( $matches ) { $has_stock = true; break; }
+		}
+		if ( $has_stock ) { return $option[0]; }
+		$attrs = preg_replace( '/\s+disabled(?:=(["\']).*?\1)?/i', '', $option[1] ) . ' disabled="disabled"';
+		$label = preg_replace( '/\s*—\s*Hết hàng$/u', '', $option[2] ) . ' — Hết hàng';
+		return '<option' . $attrs . '>' . $label . '</option>';
+	}, $html );
+}, 20, 2 );
+
+/* D-03 — thông báo thêm giỏ có lối đến giỏ và nơi tiếp tục mua sắm. */
+add_filter( 'wc_add_to_cart_message_html', function ( $message, $products ) {
+	$product_id = $products ? absint( key( $products ) ) : 0;
+	$product = $product_id ? wc_get_product( $product_id ) : false;
+	$continue_url = wc_get_page_permalink( 'shop' );
+	if ( $product ) {
+		$categories = get_the_terms( $product_id, 'product_cat' );
+		if ( $categories && ! is_wp_error( $categories ) ) {
+			$category_url = get_term_link( reset( $categories ) );
+			if ( ! is_wp_error( $category_url ) ) { $continue_url = $category_url; }
+		}
+	}
+	return '<div class="woocommerce-message" role="alert">Đã thêm sản phẩm vào giỏ. <a href="' . esc_url( wc_get_page_permalink( 'cart' ) ) . '">Xem giỏ hàng</a> · <a href="' . esc_url( $continue_url ) . '">Tiếp tục mua sắm</a></div>';
+}, 20, 2 );
+
+/* D-03 — nhắc chọn thuộc tính biến thể ngay khi khách bấm nút chưa mở khóa. */
+add_action( 'wp_enqueue_scripts', function () {
+	if ( ! is_product() ) { return; }
+	wp_enqueue_script( 'mammart-product-page', get_stylesheet_directory_uri() . '/assets/product-page.js', [], filemtime( get_stylesheet_directory() . '/assets/product-page.js' ), true );
+} );
+
+/* D-02 — không có đánh giá trong thiết kế AL: bỏ tab và các block review còn sót. */
+add_filter( 'woocommerce_product_tabs', function ( $tabs ) {
+	unset( $tabs['reviews'] );
+	return $tabs;
+}, 99 );
+add_filter( 'render_block', function ( $html, $block ) {
+	$name = isset( $block['blockName'] ) ? $block['blockName'] : '';
+	return in_array( $name, [ 'woocommerce/product-reviews', 'woocommerce/product-review-form', 'woocommerce/product-rating' ], true ) ? '' : $html;
+}, 20, 2 );
+
+/* D-09 — bỏ riêng nhãn Quy cách rỗng cả ở mô tả block và dữ liệu Store API. */
+function mammart_ui_clean_empty_packaging( $description ) {
+	return preg_replace( '/\s*\|\s*Quy cách\s*:\s*(?=(?:<\/[^>]+>\s*)*$)/iu', '', $description );
+}
+add_filter( 'woocommerce_short_description', 'mammart_ui_clean_empty_packaging', 20 );
+add_filter( 'woocommerce_product_get_short_description', 'mammart_ui_clean_empty_packaging', 20 );
+add_filter( 'render_block_core/post-excerpt', 'mammart_ui_clean_empty_packaging', 20 );

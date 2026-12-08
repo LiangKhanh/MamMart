@@ -170,3 +170,30 @@ form.mm-age-filter + p small{color:var(--mm-muted)}
 .mm-cat-grid>*,.mm-stage-grid>*,.mm-policy>*{min-width:0}
 .mm-cat-card img{max-width:100%;height:auto;display:block}
 .mm-cat-card .mm-cat-name{overflow-wrap:anywhere}
+
+/* D-03: nhãn tuổi gọn, nằm ngay dưới tên trong vòng lặp sản phẩm. */
+.mm-age-chip{display:table;margin:.3rem auto 0;padding:.12rem .55rem;border-radius:999px;background:var(--mm-mint-soft);color:var(--mm-mint-dark);font-size:.76rem;font-weight:700;line-height:1.5}
+.mm-btn-disabled{cursor:not-allowed!important}
+.mm-variation-alert{margin:.5rem 0;color:#8a2f25;font-weight:700}
+
+/* D-03: bảng mô tả CSV đồng bộ font, khoảng cách và cuộn ngang trên màn hình nhỏ. */
+.single-product .product-description,
+.single-product .woocommerce-Tabs-panel--description{font-family:inherit!important;font-size:.95rem}
+.single-product .product-description [style*="font-family"],
+.single-product .woocommerce-Tabs-panel--description [style*="font-family"]{font-family:inherit!important}
+.single-product .product-description table,
+.single-product .woocommerce-Tabs-panel--description table{width:100%;border-collapse:collapse;font:inherit;margin:1.25rem 0}
+.single-product .product-description th,
+.single-product .product-description td,
+.single-product .woocommerce-Tabs-panel--description th,
+.single-product .woocommerce-Tabs-panel--description td{padding:.55rem .7rem;border:1px solid var(--mm-line);text-align:left;vertical-align:top}
+.single-product .product-description tr>:first-child,
+.single-product .woocommerce-Tabs-panel--description tr>:first-child{width:30%;font-weight:700}
+.single-product .product-description .table-responsive,
+.single-product .woocommerce-Tabs-panel--description .table-responsive{max-width:100%;overflow-x:auto}
+
+/* D-09: màu nhãn giảm giá dùng nền đào nhạt với chữ nâu đậm có tương phản cao. */
+.onsale,.wc-block-components-product-sale-badge,.wp-block-woocommerce-product-sale-badge{border-radius:999px!important;background:#FFE3DA!important;color:#8A3B2B!important;font-weight:700!important}
+
+/* D-09: ô chữ cái đầu thay ảnh cho danh mục chưa có ảnh phù hợp. */
+.mm-cat-ph{display:flex;align-items:center;justify-content:center;color:var(--mm-mint-dark);font-size:2rem;font-weight:800}
