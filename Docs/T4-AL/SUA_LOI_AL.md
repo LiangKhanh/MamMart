@@ -34,6 +34,13 @@
 - **Kiểm tra:** Trên Cart Block, Store API trả SKU `MM-DEMO-KU-100` và nhãn xuất hiện dưới tên hàng; đặt số lượng thành 0 rồi phát sinh `change` đã xóa dòng. Đã kiểm tra trạng thái giỏ rỗng (không còn nhắc đăng nhập), giỏ có hàng (có nhắc đăng nhập), liên kết “Tiếp tục mua sắm”, và giao diện chỉ còn tổng tiền sau khi block tải xong.
 - **Giới hạn:** Checkout có đăng nhập và giỏ shortcode cổ điển chưa được xác nhận trực quan; ảnh kiểm thử được liệt kê ở mục minh chứng.
 
+## D-05 — Bố cục lọc và tài khoản trên mobile
+
+- **Tệp:** `functions.php`, `style.css`, `assets/filter-drawer.js`.
+- **Thay đổi:** Bộ lọc cửa hàng được đặt trong ngăn kéo mở/đóng chỉ hiện ở màn hình rộng tối đa 768px; các tham số thương hiệu, tuổi, hồ sơ bé, khoảng giá, tồn kho và sắp xếp vẫn được giữ khi gửi biểu mẫu. Menu tài khoản đổi thành hàng pill cuộn ngang trên mobile.
+- **Kiểm tra:** Ở viewport 390px, drawer ban đầu đóng, nút cập nhật `aria-expanded` và mở drawer. Gửi thử đủ `mm_brand`, `mm_age`, `mm_child`, giá tối thiểu/tối đa, tồn kho và `orderby` đều giữ lại. Kiểu danh sách tài khoản là flex không xuống dòng, cuộn ngang; trang không tràn ngang (375px nội dung trong viewport 375px).
+- **Giới hạn:** Menu tài khoản gồm các mục đăng nhập yêu cầu phiên tài khoản; chưa thể xác nhận trực quan ở trạng thái đã đăng nhập.
+
 ## Ảnh minh chứng kiểm thử sau sửa lỗi
 
 Chụp ảnh trên Laragon, lưu vào `Docs/T4-AL/evidence/` đúng tên dưới đây để các ảnh tự hiển thị:
@@ -52,7 +59,7 @@ Chụp ảnh trên Laragon, lưu vào `Docs/T4-AL/evidence/` đúng tên dưới
 ## Kiểm tra kỹ thuật
 
 - PHP lint: `functions.php` và `inc/vi-strings.php` không có lỗi cú pháp bằng PHP 8.3.37 của Laragon.
-- JavaScript: `node --check assets/product-page.js` thành công.
+- JavaScript: `node --check assets/product-page.js`, `assets/cart-page.js` và `assets/filter-drawer.js` thành công.
 - `git diff --check` thành công.
 - `php Docs\T3-AL\kiem_tra_may.php`: 0 lỗi, 0 cảnh báo.
 - Không sửa plugin, core, cấu hình hay dữ liệu cơ sở dữ liệu.

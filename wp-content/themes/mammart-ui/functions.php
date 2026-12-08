@@ -280,14 +280,23 @@ add_shortcode( 'mammart_filters', function () {
 	ob_start(); ?>
 	<form class="mm-filter" method="get" action="<?php echo $act; ?>">
 		<?php echo $keep; // phpcs:ignore ?>
+		<button class="mm-filter-toggle wp-element-button" type="button" aria-expanded="false" aria-controls="mm-filter-drawer">Lọc sản phẩm</button>
+		<div class="mm-filter-drawer" id="mm-filter-drawer">
 		<strong>Khoảng giá (đ)</strong>
 		<div class="mm-filter-row"><input type="number" name="min_price" min="0" step="1000" placeholder="Từ" value="<?php echo esc_attr( $min ); ?>"><span>–</span><input type="number" name="max_price" min="0" step="1000" placeholder="Đến" value="<?php echo esc_attr( $max ); ?>"></div>
 		<label class="mm-check"><input type="checkbox" name="filter_stock_status" value="instock" <?php checked( $in ); ?>> Chỉ hiện sản phẩm còn hàng</label>
 		<?php if ( $brand_options ) : ?><label for="mm-brand-filter">Thương hiệu</label><select id="mm-brand-filter" name="mm_brand"><option value="">Tất cả thương hiệu</option><?php foreach ( $brand_options as $brand_option ) : ?><option value="<?php echo esc_attr( $brand_option->value ); ?>" <?php selected( $brand, $brand_option->value ); ?>><?php echo esc_html( $brand_option->name . ' (' . $brand_option->count . ')' ); ?></option><?php endforeach; ?></select><?php endif; ?>
 		<button class="wp-element-button" type="submit">Áp dụng</button>
 		<?php if ( $min || $max || $in || $brand || isset( $_GET['mm_age'] ) || isset( $_GET['mm_child'] ) ) : ?><a class="mm-filter-reset" href="<?php echo $reset_url; ?>">Xóa bộ lọc</a><?php endif; ?>
+		</div>
 	</form>
 	<?php return ob_get_clean();
+} );
+add_action( 'wp_enqueue_scripts', function () {
+	if ( ! function_exists( 'is_shop' ) || ( ! is_shop() && ! is_product_taxonomy() ) ) { return; }
+	// D-05: chỉ nạp thao tác mở/đóng ngăn kéo ở trang cửa hàng và danh mục.
+	$path = get_stylesheet_directory() . '/assets/filter-drawer.js';
+	wp_enqueue_script( 'mammart-filter-drawer', get_stylesheet_directory_uri() . '/assets/filter-drawer.js', [], filemtime( $path ), true );
 } );
 // D-03: nối thương hiệu theo taxonomy hoặc chỉ số mô tả, không thay các bộ lọc hiện có.
 add_action( 'woocommerce_product_query', function ( $query ) {

@@ -145,6 +145,24 @@ body.woocommerce-cart .cart-empty .mm-cart-notice{display:none!important}
     gap: 4px 16px;
   }
 
+  /* D-05: ngăn kéo lọc trên điện thoại; desktop giữ nguyên bố cục bộ lọc. */
+  .mm-filter-toggle{display:none}
+  .mm-filter-drawer{display:contents}
+  @media (max-width:768px){
+    .mm-filter-toggle{display:block;width:100%;margin-bottom:.5rem}
+    .mm-filter-drawer{display:none}
+    .mm-filter-drawer.is-open{display:grid;gap:.6rem}
+    .woocommerce-MyAccount-navigation{max-width:100%;min-width:0;overflow:hidden}
+    .woocommerce-MyAccount-navigation ul{
+      display:flex;flex-wrap:nowrap;gap:8px;max-width:100%;overflow-x:auto;
+      -webkit-overflow-scrolling:touch;white-space:nowrap;padding:0 0 .4rem;
+    }
+    .woocommerce-MyAccount-navigation li{flex:0 0 auto;margin:0}
+    .woocommerce-MyAccount-navigation li a{
+      white-space:nowrap;padding:8px 14px;border-radius:999px;
+    }
+  }
+
   .wc-block-cart table.wc-block-cart-items tbody .wc-block-cart-items__row > .wc-block-cart-item__image {
     grid-row: 1 / span 2;
     padding-right: 0;
