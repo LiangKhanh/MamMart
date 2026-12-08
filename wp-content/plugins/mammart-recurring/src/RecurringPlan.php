@@ -114,8 +114,9 @@ final class RecurringPlan
             if ($type !== 'OrderPlaced' && $periodId !== $this->planId . '@' . $this->nextExpectedDate) {
                 throw new DomainException('ORDER_PERIOD_NOT_LINKED');
             }
-            foreach ($this->orderPeriods as $linked) {
-                if ($linked['period_id'] === $periodId || $linked['expected_date'] === $this->nextExpectedDate) {
+            foreach ($this->orderPeriods as $linkedOrderId => $linked) {
+                if ($linked['period_id'] === $periodId
+                    || ($linked['expected_date'] === $this->nextExpectedDate && !isset($this->finishedOrders[$linkedOrderId]))) {
                     throw new DomainException('PERIOD_ALREADY_LINKED');
                 }
             }
