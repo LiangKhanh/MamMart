@@ -1,0 +1,15 @@
+<!-- D-02, D-03: trang 404 tiếng Việt, có danh mục phổ biến và lối về trang chủ. -->
+<!-- wp:template-part {"slug":"header"} /-->
+<!-- wp:group {"tagName":"main","layout":{"type":"constrained"},"style":{"spacing":{"padding":{"top":"2rem","bottom":"2rem"}}}} -->
+<main class="wp-block-group" style="padding-top:2rem;padding-bottom:2rem">
+	<!-- wp:heading {"level":1,"align":"wide"} --><h1 class="wp-block-heading alignwide">Không tìm thấy trang</h1><!-- /wp:heading -->
+	<!-- wp:paragraph {"align":"wide"} --><p class="alignwide">Địa chỉ này không tồn tại hoặc trang đã được chuyển đi. Hãy tìm sản phẩm hoặc chọn một danh mục bên dưới.</p><!-- /wp:paragraph -->
+	<!-- wp:search {"label":"Tìm kiếm sản phẩm","showLabel":false,"placeholder":"Tìm theo tên sản phẩm…","buttonText":"Tìm","query":{"post_type":"product"},"align":"wide"} /-->
+	<!-- wp:heading {"level":2,"align":"wide"} --><h2 class="wp-block-heading alignwide">Danh mục được yêu thích</h2><!-- /wp:heading -->
+	<!-- wp:shortcode -->[mammart_categories]<!-- /wp:shortcode -->
+	<!-- wp:buttons {"align":"wide"} -->
+	<div class="wp-block-buttons alignwide"><!-- wp:button --><div class="wp-block-button"><a class="wp-block-button__link wp-element-button" href="mm://home">Về trang chủ</a></div><!-- /wp:button --></div>
+	<!-- /wp:buttons -->
+</main>
+<!-- /wp:group -->
+<!-- wp:template-part {"slug":"footer"} /-->

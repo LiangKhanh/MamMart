@@ -1,0 +1,43 @@
+# Báo cáo sửa lỗi AL — T4
+
+## D-08 — Nhãn tổng tiền trong giỏ
+
+- **Tệp:** `wp-content/themes/mammart-ui/inc/vi-strings.php`, `functions.php`.
+- **Thay đổi:** `Subtotal` giữ là “Tạm tính”; `Estimated total` là “Tổng cộng (tạm tính)”; `Total` giữ “Thành tiền”. PHP gettext và locale data của WooCommerce Blocks dùng cùng bản dịch.
+- **Kiểm tra:** Thêm một sản phẩm vào giỏ trên trình duyệt: “Tạm tính” là 209.000 ₫, “Tổng cộng (tạm tính)” là 239.000 ₫. Mini-cart hiển thị “Giỏ hàng của bạn (1 sản phẩm)”, chú thích “Sản phẩm trong giỏ” và câu phí giao hàng/giảm giá tiếng Việt. Đã xóa sản phẩm thử khỏi giỏ.
+- **Kết quả:** Nhãn giỏ và mini-cart khác nhau. Chưa xác nhận trực quan nhãn checkout “Thành tiền” vì checkout chuyển khách chưa đăng nhập về trang tài khoản; bản dịch `Total` vẫn được giữ trong code.
+
+## D-02 — Việt hóa giao diện WooCommerce
+
+- **Tệp:** `functions.php`, `inc/vi-strings.php`, `assets/product-page.js`, `templates/404.html`, `templates/product-search-results.html`, `templates/single-product.html`.
+- **Thay đổi:** Bổ sung bản dịch PHP và locale data JS; hỗ trợ số ít/số nhiều cho danh mục và thẻ; dịch tìm kiếm, mini-cart, tài khoản, quên mật khẩu, thông tin sản phẩm và nhãn truy cập. Mẫu 404/tìm kiếm được ghi đè bằng block template; mẫu sản phẩm bỏ đánh giá và thay tiền tố SKU/danh mục/thẻ. Bộ lọc privacy giữ nguyên liên kết chính sách. Tiêu đề `Order #%s` chỉ đổi tại endpoint xem đơn. JavaScript đặt thông báo giới hạn số lượng bằng tiếng Việt.
+- **Kiểm tra:** Đã xem trang tìm kiếm không kết quả, 404, tài khoản/đăng ký, quên mật khẩu, giỏ và trang sản phẩm. Liên kết chính sách bảo mật còn hoạt động; nhãn “Hiện mật khẩu” và nhãn số lượng giỏ được bản địa hóa. Tab/khối đánh giá không còn trong chi tiết sản phẩm.
+- **Chưa xác nhận:** Không gửi yêu cầu đặt lại mật khẩu nên chưa kiểm tra email thực nhận và thông báo sau khi gửi. Không có phiên đăng nhập để mở `view-order`; chuỗi email được bổ sung qua gettext nhưng không sửa template/plugin hay dữ liệu email editor.
+
+## D-03 — Khớp wireframe 6.1–6.3
+
+- **Tệp:** `functions.php`, `style.css`, `assets/product-page.js`, `templates/404.html`.
+- **Thay đổi:** Thẻ tuổi đọc metadata sản phẩm mà không phụ thuộc trực tiếp vào hàm plugin YL; lọc thương hiệu ưu tiên taxonomy và dùng chỉ mục mô tả ngắn khi taxonomy chưa có dữ liệu; thẻ hết hàng, trạng thái lựa chọn biến thể, thông báo thêm giỏ, gợi ý danh mục ở 404 và giao diện bảng mô tả được bổ sung.
+- **Kiểm tra:** Trang sản phẩm hiển thị nhãn “Từ 24 tháng”; lọc thương hiệu được kiểm tra cùng giá/tồn kho/thứ tự sắp xếp; thông báo thêm giỏ có “Xem giỏ hàng” và liên kết tiếp tục mua sắm; 404 có sáu gợi ý danh mục và nút về trang chủ.
+- **Chưa xác nhận:** Cửa hàng hiện không có sản phẩm biến thể phù hợp để thử lựa chọn hết hàng và cảnh báo chưa chọn thuộc tính. Trạng thái sản phẩm hết hàng và bố cục bảng trên điện thoại cần kiểm tra trực quan.
+
+## D-09 — Cải thiện phụ
+
+- **Tệp:** `functions.php`, `style.css`.
+- **Thay đổi:** Ảnh danh mục dự phòng lần lượt dùng ảnh sản phẩm (tối đa 10 sản phẩm) rồi chữ cái đầu; nhãn “Quy cách” rỗng được bỏ qua ở mô tả ngắn và getter Store API; nhãn giảm giá dùng màu đào và chữ nâu đậm.
+- **Kiểm tra:** Đã xác nhận mô tả ngắn sản phẩm không còn nhãn `Quy cách` rỗng. Ảnh danh mục dự phòng và màu sắc cần xem lại trên giao diện desktop/mobile.
+
+## Kiểm tra kỹ thuật
+
+- PHP lint: `functions.php` và `inc/vi-strings.php` không có lỗi cú pháp bằng PHP 8.3.37 của Laragon.
+- JavaScript: `node --check assets/product-page.js` thành công.
+- `git diff --check` thành công.
+- `php Docs\T3-AL\kiem_tra_may.php`: 0 lỗi, 0 cảnh báo.
+- Không sửa plugin, core, cấu hình hay dữ liệu cơ sở dữ liệu.
+
+## Chuỗi tiếng Anh còn lại / giới hạn xác nhận
+
+- Không thấy chuỗi tiếng Anh trong phần giao diện đã chờ tải xong ở các trang đã kiểm tra. `Vietnam` là tên quốc gia từ dữ liệu WooCommerce và được giữ nguyên theo yêu cầu.
+- Nội dung email đặt lại mật khẩu chưa được xác nhận thực tế; nếu email editor dùng nội dung tùy chỉnh lưu riêng, gettext của theme có thể không thay được nội dung đó. Không chỉnh plugin/email editor.
+- Trang checkout và endpoint xem đơn cần phiên đăng nhập để xác nhận trực quan; chưa thể kết luận về chuỗi hiển thị tại hai màn hình này.
+- Dòng `Loading products in cart…` chỉ xuất hiện trong lúc block đang tải; sau khi tải xong, nội dung giỏ và tổng tiền hiển thị đúng.
