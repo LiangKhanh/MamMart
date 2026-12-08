@@ -69,6 +69,18 @@ a{text-underline-offset:3px}
 .wc-block-cart__totals-title{font-weight:800}
 .mm-cart-notice{background:var(--mm-mint-soft);border-radius:12px;padding:.8rem 1rem;margin:0 0 1rem;font-size:.95rem}
 .mm-cart-notice a{font-weight:700}
+/* D-04: SKU dễ đọc dưới tên hàng; liên kết quay lại cửa hàng nằm sau giỏ. */
+.mm-cart-item-sku{display:block;margin-top:.2rem;color:var(--mm-muted);font-size:.85rem}
+.mm-continue-shopping{margin-top:1rem}
+.mm-continue-shopping a{font-weight:700;color:var(--mm-mint-dark)}
+/* D-04: ẩn coupon và phí giao ở giỏ, không ảnh hưởng nội dung checkout. */
+body.woocommerce-cart:not(.woocommerce-checkout) .wc-block-components-totals-coupon,
+body.woocommerce-cart:not(.woocommerce-checkout) .coupon,
+body.woocommerce-cart:not(.woocommerce-checkout) .wc-block-components-totals-shipping,
+body.woocommerce-cart:not(.woocommerce-checkout) .wc-block-components-totals-footer-item-shipping,
+body.woocommerce-cart:not(.woocommerce-checkout) tr.woocommerce-shipping-totals{display:none!important}
+body.woocommerce-cart .wc-block-cart--is-empty .mm-cart-notice,
+body.woocommerce-cart .cart-empty .mm-cart-notice{display:none!important}
 
 /* Account frame */
 .mm-account-note{background:var(--mm-mint-soft);border:1px dashed var(--mm-mint);border-radius:12px;padding:1rem 1.25rem}

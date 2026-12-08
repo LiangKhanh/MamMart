@@ -27,6 +27,28 @@
 - **Thay đổi:** Ảnh danh mục dự phòng lần lượt dùng ảnh sản phẩm (tối đa 10 sản phẩm) rồi chữ cái đầu; nhãn “Quy cách” rỗng được bỏ qua ở mô tả ngắn và getter Store API; nhãn giảm giá dùng màu đào và chữ nâu đậm.
 - **Kiểm tra:** Đã xác nhận mô tả ngắn sản phẩm không còn nhãn `Quy cách` rỗng. Ảnh danh mục dự phòng và màu sắc cần xem lại trên giao diện desktop/mobile.
 
+## D-04 — Cải thiện giỏ hàng
+
+- **Tệp:** `functions.php`, `style.css`, `assets/cart-page.js`.
+- **Thay đổi:** SKU hiển thị dưới từng sản phẩm trong giỏ shortcode và được đọc từ trường `sku` của Store API trong Cart Block. Phí giao hàng và coupon bị ẩn/chặn tính tại giỏ nhưng không đổi checkout. Có liên kết “Tiếp tục mua sắm”; nhập số lượng 0 rồi rời ô hoặc nhấn Enter sẽ kích hoạt xóa sản phẩm. Khung nhắc đăng nhập chỉ xuất hiện với khách có giỏ hàng.
+- **Kiểm tra:** Trên Cart Block, Store API trả SKU `MM-DEMO-KU-100` và nhãn xuất hiện dưới tên hàng; đặt số lượng thành 0 rồi phát sinh `change` đã xóa dòng. Đã kiểm tra trạng thái giỏ rỗng (không còn nhắc đăng nhập), giỏ có hàng (có nhắc đăng nhập), liên kết “Tiếp tục mua sắm”, và giao diện chỉ còn tổng tiền sau khi block tải xong.
+- **Giới hạn:** Checkout có đăng nhập và giỏ shortcode cổ điển chưa được xác nhận trực quan; ảnh kiểm thử được liệt kê ở mục minh chứng.
+
+## Ảnh minh chứng kiểm thử sau sửa lỗi
+
+Chụp ảnh trên Laragon, lưu vào `Docs/T4-AL/evidence/` đúng tên dưới đây để các ảnh tự hiển thị:
+
+- D-08 — nhãn tổng tiền hai dòng trong giỏ: `d08-cart-labels.png`
+  ![D-08: nhãn tiền hàng và tổng cộng trong giỏ](evidence/d08-cart-labels.png)
+- D-02 — tìm kiếm, 404, tài khoản và chi tiết sản phẩm: `d02-search-account-product.png`
+  ![D-02: các trang đã Việt hóa](evidence/d02-search-account-product.png)
+- D-03 — thẻ tuổi, lọc thương hiệu và nút/khối sản phẩm: `d03-product-card-filters.png`
+  ![D-03: thẻ sản phẩm và bộ lọc](evidence/d03-product-card-filters.png)
+- D-04 — SKU, tổng giỏ và tiếp tục mua sắm: `d04-cart-desktop.png`
+  ![D-04: SKU và thao tác trong giỏ](evidence/d04-cart-desktop.png)
+- D-05 — drawer bộ lọc và menu tài khoản trên điện thoại: `d05-mobile-filters-account.png`
+  ![D-05: bố cục mobile](evidence/d05-mobile-filters-account.png)
+
 ## Kiểm tra kỹ thuật
 
 - PHP lint: `functions.php` và `inc/vi-strings.php` không có lỗi cú pháp bằng PHP 8.3.37 của Laragon.

@@ -119,9 +119,39 @@ add_filter( 'woocommerce_get_checkout_url', function ( $url ) {
 }, 20 );
 add_filter( 'mammart_guest_label', fn() => 'Đăng nhập để mua hàng' );
 add_filter( 'render_block_woocommerce/cart', function ( $html ) {
-	if ( is_user_logged_in() ) { return $html; }
-	$n = '<div class="mm-cart-notice" role="note">Bạn có thể xem và chỉnh giỏ hàng tự do. Bạn cần <a href="' . esc_url( mammart_login_url_for_checkout() ) . '">đăng nhập</a> khi thanh toán — giỏ hàng sẽ được giữ lại.</div>';
-	return $n . $html;
+	$has_items = function_exists( 'WC' ) && WC()->cart && ! WC()->cart->is_empty();
+	$notice = '';
+	if ( ! is_user_logged_in() && $has_items ) {
+		$notice = '<div class="mm-cart-notice" role="note">Bạn có thể xem và chỉnh giỏ hàng tự do. Bạn cần <a href="' . esc_url( mammart_login_url_for_checkout() ) . '">đăng nhập</a> khi thanh toán — giỏ hàng sẽ được giữ lại.</div>';
+	}
+	$continue = is_cart() && $has_items
+		? '<p class="mm-continue-shopping"><a href="' . esc_url( wc_get_page_permalink( 'shop' ) ) . '">← Tiếp tục mua sắm</a></p>'
+		: '';
+	return $notice . $html . $continue;
+} );
+// D-04: thêm lối mua tiếp cho giỏ shortcode cổ điển.
+add_action( 'woocommerce_after_cart_table', function () {
+	if ( WC()->cart && ! WC()->cart->is_empty() ) {
+		echo '<p class="mm-continue-shopping"><a href="' . esc_url( wc_get_page_permalink( 'shop' ) ) . '">← Tiếp tục mua sắm</a></p>';
+	}
+} );
+// D-04: SKU của từng dòng shortcode, bao gồm cả SKU riêng của biến thể đã chọn.
+add_action( 'woocommerce_after_cart_item_name', function ( $cart_item ) {
+	$product = isset( $cart_item['data'] ) ? $cart_item['data'] : false;
+	$sku = $product && is_callable( [ $product, 'get_sku' ] ) ? $product->get_sku() : '';
+	if ( '' !== $sku ) {
+		echo '<span class="mm-cart-item-sku">Mã SKU: ' . esc_html( $sku ) . '</span>';
+	}
+}, 10, 1 );
+add_filter( 'woocommerce_cart_ready_to_calc_shipping', function ( $ready ) {
+	// D-04: không tính phí giao tại giỏ; checkout vẫn dùng logic giao hàng hiện tại.
+	return function_exists( 'is_cart' ) && is_cart() && ! is_checkout() ? false : $ready;
+} );
+add_action( 'wp_enqueue_scripts', function () {
+	if ( ! function_exists( 'is_cart' ) || ! is_cart() ) { return; }
+	// D-04: chỉ nạp xử lý SKU Store API và xóa số lượng 0 trên trang giỏ.
+	$path = get_stylesheet_directory() . '/assets/cart-page.js';
+	wp_enqueue_script( 'mammart-cart-page', get_stylesheet_directory_uri() . '/assets/cart-page.js', [], filemtime( $path ), true );
 } );
 // Sau đăng nhập từ giỏ, quay lại trang thanh toán; giỏ khách được WooCommerce gộp vào giỏ tài khoản (xem TC-AL-09).
 add_filter( 'woocommerce_login_redirect', function ( $redirect ) {
