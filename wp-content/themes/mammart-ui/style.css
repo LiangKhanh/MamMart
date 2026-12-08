@@ -69,6 +69,18 @@ a{text-underline-offset:3px}
 .wc-block-cart__totals-title{font-weight:800}
 .mm-cart-notice{background:var(--mm-mint-soft);border-radius:12px;padding:.8rem 1rem;margin:0 0 1rem;font-size:.95rem}
 .mm-cart-notice a{font-weight:700}
+/* D-04: SKU dễ đọc dưới tên hàng; liên kết quay lại cửa hàng nằm sau giỏ. */
+.mm-cart-item-sku{display:block;margin-top:.2rem;color:var(--mm-muted);font-size:.85rem}
+.mm-continue-shopping{margin-top:1rem}
+.mm-continue-shopping a{font-weight:700;color:var(--mm-mint-dark)}
+/* D-04: ẩn coupon và phí giao ở giỏ, không ảnh hưởng nội dung checkout. */
+body.woocommerce-cart:not(.woocommerce-checkout) .wc-block-components-totals-coupon,
+body.woocommerce-cart:not(.woocommerce-checkout) .coupon,
+body.woocommerce-cart:not(.woocommerce-checkout) .wc-block-components-totals-shipping,
+body.woocommerce-cart:not(.woocommerce-checkout) .wc-block-components-totals-footer-item-shipping,
+body.woocommerce-cart:not(.woocommerce-checkout) tr.woocommerce-shipping-totals{display:none!important}
+body.woocommerce-cart .wc-block-cart--is-empty .mm-cart-notice,
+body.woocommerce-cart .cart-empty .mm-cart-notice{display:none!important}
 
 /* Account frame */
 .mm-account-note{background:var(--mm-mint-soft);border:1px dashed var(--mm-mint);border-radius:12px;padding:1rem 1.25rem}
@@ -133,6 +145,24 @@ a{text-underline-offset:3px}
     gap: 4px 16px;
   }
 
+  /* D-05: ngăn kéo lọc trên điện thoại; desktop giữ nguyên bố cục bộ lọc. */
+  .mm-filter-toggle{display:none}
+  .mm-filter-drawer{display:contents}
+  @media (max-width:768px){
+    .mm-filter-toggle{display:block;width:100%;margin-bottom:.5rem}
+    .mm-filter-drawer{display:none}
+    .mm-filter-drawer.is-open{display:grid;gap:.6rem}
+    .woocommerce-MyAccount-navigation{max-width:100%;min-width:0;overflow:hidden}
+    .woocommerce-MyAccount-navigation ul{
+      display:flex;flex-wrap:nowrap;gap:8px;max-width:100%;overflow-x:auto;
+      -webkit-overflow-scrolling:touch;white-space:nowrap;padding:0 0 .4rem;
+    }
+    .woocommerce-MyAccount-navigation li{flex:0 0 auto;margin:0}
+    .woocommerce-MyAccount-navigation li a{
+      white-space:nowrap;padding:8px 14px;border-radius:999px;
+    }
+  }
+
   .wc-block-cart table.wc-block-cart-items tbody .wc-block-cart-items__row > .wc-block-cart-item__image {
     grid-row: 1 / span 2;
     padding-right: 0;
@@ -170,3 +200,30 @@ form.mm-age-filter + p small{color:var(--mm-muted)}
 .mm-cat-grid>*,.mm-stage-grid>*,.mm-policy>*{min-width:0}
 .mm-cat-card img{max-width:100%;height:auto;display:block}
 .mm-cat-card .mm-cat-name{overflow-wrap:anywhere}
+
+/* D-03: nhãn tuổi gọn, nằm ngay dưới tên trong vòng lặp sản phẩm. */
+.mm-age-chip{display:table;margin:.3rem auto 0;padding:.12rem .55rem;border-radius:999px;background:var(--mm-mint-soft);color:var(--mm-mint-dark);font-size:.76rem;font-weight:700;line-height:1.5}
+.mm-btn-disabled{cursor:not-allowed!important}
+.mm-variation-alert{margin:.5rem 0;color:#8a2f25;font-weight:700}
+
+/* D-03: bảng mô tả CSV đồng bộ font, khoảng cách và cuộn ngang trên màn hình nhỏ. */
+.single-product .product-description,
+.single-product .woocommerce-Tabs-panel--description{font-family:inherit!important;font-size:.95rem}
+.single-product .product-description [style*="font-family"],
+.single-product .woocommerce-Tabs-panel--description [style*="font-family"]{font-family:inherit!important}
+.single-product .product-description table,
+.single-product .woocommerce-Tabs-panel--description table{width:100%;border-collapse:collapse;font:inherit;margin:1.25rem 0}
+.single-product .product-description th,
+.single-product .product-description td,
+.single-product .woocommerce-Tabs-panel--description th,
+.single-product .woocommerce-Tabs-panel--description td{padding:.55rem .7rem;border:1px solid var(--mm-line);text-align:left;vertical-align:top}
+.single-product .product-description tr>:first-child,
+.single-product .woocommerce-Tabs-panel--description tr>:first-child{width:30%;font-weight:700}
+.single-product .product-description .table-responsive,
+.single-product .woocommerce-Tabs-panel--description .table-responsive{max-width:100%;overflow-x:auto}
+
+/* D-09: màu nhãn giảm giá dùng nền đào nhạt với chữ nâu đậm có tương phản cao. */
+.onsale,.wc-block-components-product-sale-badge,.wp-block-woocommerce-product-sale-badge{border-radius:999px!important;background:#FFE3DA!important;color:#8A3B2B!important;font-weight:700!important}
+
+/* D-09: ô chữ cái đầu thay ảnh cho danh mục chưa có ảnh phù hợp. */
+.mm-cat-ph{display:flex;align-items:center;justify-content:center;color:var(--mm-mint-dark);font-size:2rem;font-weight:800}
