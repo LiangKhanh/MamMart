@@ -4,6 +4,8 @@
 
 Đã kiểm chốt phạm vi T4-LO trên bản tích hợp Tuần 3 từ PR #11. Luồng chính, đối chiếu NL/LI và các ca ngoại lệ đã chạy có bằng chứng. **Chưa nghiệm thu toàn bộ LO** do một lỗi tái hiện được khi đơn đầu và đơn mua lại hoàn tất cùng ngày. Kết quả này được bàn giao để leader quyết định xử lý.
 
+**Cập nhật sau kiểm chốt.** Bản vá `T4-LO-01` đã được kiểm lại trên WooCommerce QA. Hai đơn hoàn tất cùng ngày tạo đúng một kỳ mới và hai lượt quét T-2 chỉ ghi một reminder mô phỏng. Nhánh bàn giao đã có bản vá LO. Bảng kết quả bên dưới lưu trạng thái của bản PR #11 tại thời điểm kiểm chốt. [PR #13](https://github.com/LiangKhanh/MamMart/pull/13) · [Log kiểm lại](T4-LO-01_RETEST.md)
+
 ## Phiên bản và môi trường
 
 - Mã nguồn và cấu hình tham chiếu: PR #11 tại `4ef81deff9fd880db6b968da44b518856d4ba317`. Dựng bản sao riêng với WordPress 7.1.4, WooCommerce 11.2.1, HPOS, PHP 8.1.0, MariaDB 10.6.5 và theme `mammart-ui`. Homepage trả HTTP `200`. [Đầu vào đã chốt](https://github.com/LiangKhanh/MamMart/blob/4ef81deff9fd880db6b968da44b518856d4ba317/Docs/T3-INTEGRATION/TONG-KET-TUAN-1-DEN-3.md)
@@ -59,6 +61,6 @@ Log kèm dataset và timestamp nằm trong [T4-LO_TEST_LOG.json](T4-LO_TEST_LOG.
 
 - Pause khi bỏ kỳ hoặc hủy đơn mua lại đã được kiểm trên WooCommerce. Các thao tác Pause, Resume và hủy Plan thủ công có bằng chứng ở sandbox T2. Đợt T4 này chưa xác nhận những thao tác đó trên giao diện WooCommerce.
 - Recurring COD, email retry, đổi chu kỳ sau reminder và Resume khi quá ngày dự kiến vẫn **OPEN**.
-- T4-LO-01 còn **chưa đạt**. Lỗi và bằng chứng kèm theo được bàn giao để leader quyết định có duyệt vá LO và kiểm lại hay không.
+- T4-LO-01 **chưa đạt trên bản PR #11** và **đạt khi kiểm lại bản vá PR #13**. Xem kết quả theo từng phiên bản trong các log tương ứng.
 
 [Phân công T4-LO, dòng 25](https://docs.google.com/spreadsheets/d/1SpMd-ozSm8hoZ0Hl9jdOxiSj00tMou3wVNXfDWsXdWg/edit#gid=101&range=A25:N25) · [Hướng dẫn dựng dữ liệu thử KH](https://github.com/LiangKhanh/MamMart/blob/4ef81deff9fd880db6b968da44b518856d4ba317/Docs/T3-KH/RESTORE-LOCAL.md)
