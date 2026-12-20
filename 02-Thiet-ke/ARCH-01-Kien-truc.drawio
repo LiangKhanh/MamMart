@@ -1,0 +1,60 @@
+<mxfile host="app.diagrams.net" modified="2026-12-20T06:32:00.000Z" agent="Antigravity" version="24.7.17">
+  <diagram id="arch-01-mammart" name="ARCH-01 Kien truc Mam Mart">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="title" value="ARCH-01: KIẾN TRÚC TỔNG THỂ HỆ THỐNG MẦM MART (Modular Monolith trên WordPress + WooCommerce)" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=15;fontStyle=1;fontColor=#1F4E78;" vertex="1" parent="1">
+          <mxGeometry x="80" y="20" width="1000" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="layer-ui" value="Tầng Trình diễn (Presentation / Theme Layer)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;verticalAlign=top;fontStyle=1;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="60" y="70" width="1040" height="110" as="geometry"/>
+        </mxCell>
+        <mxCell id="ui-theme" value="Theme Con: mammart-ui (T3-AL)&#xa;Trang chủ, Cửa hàng, Chi tiết SP, Giỏ hàng, Khung Tài khoản (tiếng Việt)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#6c8ebf;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="90" y="105" width="600" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="ui-li" value="MU-Plugin: mammart-account-orders.php (T3-LI)&#xa;Danh sách &amp; Chi tiết đơn My Account (kiểm quyền view_order)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#6c8ebf;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="720" y="105" width="350" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="layer-app" value="Tầng Nghiệp vụ &amp; Module (Modular Domain Plugins trên WordPress / WooCommerce Core)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;verticalAlign=top;fontStyle=1;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="60" y="210" width="1040" height="210" as="geometry"/>
+        </mxCell>
+        <mxCell id="mod-nl" value="mammart-provinces (T3-NL)&#xa;• 34 tỉnh/thành, phí 20k/30k&#xa;• COD / SePay mock&#xa;• Tồn kho, Hủy đơn, Sự kiện" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#9673a6;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="90" y="248" width="230" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="mod-yl" value="mammart-child-profile (T3-YL)&#xa;• Hồ sơ bé &amp; Stage (0-12/12-24/24+)&#xa;• Duyệt đổi DOB (dob_version)&#xa;• Bộ lọc tuổi (_mm_age_min/max)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#9673a6;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="340" y="248" width="230" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="mod-lo" value="mammart-recurring (T3-LO)&#xa;• Đọc _recurring_eligible&#xa;• Plan/Period (21/28/35 ngày)&#xa;• Nhắc T-2 &amp; link CTA giỏ hàng" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#9673a6;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="590" y="248" width="230" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="mod-ph" value="mammart-marketing (T3-PH)&#xa;• Integration Read-Only + Sandbox&#xa;• Đọc hồ sơ YL &amp; Coupon Woo&#xa;• Chính sách cấp/lượt: PENDING_POLICY" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="840" y="248" width="230" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="woo-core" value="WordPress 6.x + WooCommerce Core (Hooks, Store API, WC_Order / WC_Product CRUD, WP-Cron, Roles)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontStyle=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="90" y="355" width="980" height="45" as="geometry"/>
+        </mxCell>
+        <mxCell id="layer-data" value="Tầng Dữ liệu (MySQL 8.4 — Database mammart_db, tiền tố bảng wp_)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;verticalAlign=top;fontStyle=1;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="60" y="450" width="730" height="150" as="geometry"/>
+        </mxCell>
+        <mxCell id="db-woo" value="Bảng lõi WP/Woo &amp; HPOS&#xa;• wp_posts, wp_postmeta (Catalog, _recurring_eligible, LO Plan/Period)&#xa;• wp_wc_orders, wp_wc_orders_meta (HPOS Orders)&#xa;• wp_terms, wp_term_taxonomy, wp_users, wp_options" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#82b366;fontSize=11;align=left;spacingLeft=8;" vertex="1" parent="1">
+          <mxGeometry x="80" y="485" width="380" height="95" as="geometry"/>
+        </mxCell>
+        <mxCell id="db-mm" value="Bảng tùy chỉnh Mầm Mart (YL)&#xa;• wp_mm_stage&#xa;• wp_mm_child_profile&#xa;• wp_mm_dob_change_request&#xa;• wp_mm_marketing_consent" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#82b366;fontSize=11;align=left;spacingLeft=8;" vertex="1" parent="1">
+          <mxGeometry x="480" y="485" width="290" height="95" as="geometry"/>
+        </mxCell>
+        <mxCell id="layer-ext" value="Dịch vụ Mô phỏng &amp; Nền" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;verticalAlign=top;fontStyle=1;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="810" y="450" width="290" height="150" as="geometry"/>
+        </mxCell>
+        <mxCell id="ext-box" value="• SePay Mock (sepay-simulator.php)&#xa;• WP-Cron (Hủy SePay 24h, Nhắc T-2)&#xa;• wp_mail / FakeMailer (Sandbox)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#d79b00;fontSize=11;align=left;spacingLeft=8;" vertex="1" parent="1">
+          <mxGeometry x="830" y="485" width="250" height="95" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;" edge="1" parent="1" source="ui-theme" target="woo-core"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;" edge="1" parent="1" source="ui-li" target="woo-core"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;" edge="1" parent="1" source="woo-core" target="db-woo"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;" edge="1" parent="1" source="mod-yl" target="db-mm"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;" edge="1" parent="1" source="woo-core" target="ext-box"><mxGeometry relative="1" as="geometry"/></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
