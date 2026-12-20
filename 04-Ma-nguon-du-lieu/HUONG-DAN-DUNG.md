@@ -6,16 +6,16 @@ Tài liệu này giúp các thành viên (như Ái Linh `AL` hoặc người ki�
 
 ## 1. Yêu cầu môi trường
 - **Laragon Full** (Apache `2.4` bật `mod_rewrite`, PHP `8.1+` — đã kiểm thử trên PHP `8.3.30`, MySQL `8.4.x` hoặc MariaDB tương đương).
-- **Database:** tên `mammart_db`, collation `utf8mb4_unicode_520_ci` (hoặc `utf8mb4_unicode_ci`), **tiền tố bảng `wp_`**.
+- **Database:** tạo database thử riêng có tên **khác `mammart_db`** (ví dụ **`mammart_kh_review_test`**), collation `utf8mb4_unicode_520_ci` (hoặc `utf8mb4_unicode_ci`), **tiền tố bảng `wp_`**. *(Lưu ý: script `SQL/T3-KH_recurring_eligible_patch.sql` cố ý **chặn `DATABASE() = 'mammart_db'`** để bảo vệ DB gốc, nên phải dùng tên DB thử khác khi chạy patch SQL.)*
 
 ---
 
 ## 2. Giải nén mã nguồn & cấu hình `wp-config.php`
 1. Giải nén `04-Ma-nguon-du-lieu/MamMart-source.zip` vào thư mục `www` của Laragon (ví dụ: `C:\laragon\www\MamMart` hoặc `D:\ProgramFiles\laragon\www\MamMart`).
    *(Hoặc clone từ GitHub và checkout nhánh `feat/T4-KH-rc`.)*
-2. Tạo file `wp-config.php` tại thư mục gốc (sao chép từ `wp-config-sample.php`), kiểm tra đúng thông số kết nối và tiền tố bảng:
+2. Tạo file `wp-config.php` tại thư mục gốc (sao chép từ `wp-config-sample.php`), kiểm tra đúng thông số kết nối tới DB thử (ví dụ `mammart_kh_review_test`) và tiền tố bảng:
    ```php
-   define( 'DB_NAME', 'mammart_db' );
+   define( 'DB_NAME', 'mammart_kh_review_test' );
    define( 'DB_USER', 'root' );
    define( 'DB_PASSWORD', '' );
    define( 'DB_HOST', 'localhost' );
@@ -36,12 +36,17 @@ Tài liệu này giúp các thành viên (như Ái Linh `AL` hoặc người ki�
 
 ---
 
-## 3. Khởi tạo cơ sở dữ liệu `mammart_db`
-1. Mở **HeidiSQL** (nút **Database** trên Laragon) → tạo database mới tên **`mammart_db`**.
-2. Nạp file backup SQL đầy đủ (nếu có sẵn `SQL/mammart_T4_rc_backup.sql` từ nhánh `feat/T4-KH-rc`) bằng **File → Run SQL file...** để có ngay toàn bộ 547 sản phẩm, bảng `wp_mm_*`, cấu hình giao hàng và 2 tài khoản thử nghiệm (`khach_a`, `khach_b`).
+## 3. Khởi tạo cơ sở dữ liệu thử
+1. Mở **HeidiSQL** (nút **Database** trên Laragon) → tạo database mới tên **`mammart_kh_review_test`** (tránh đặt `mammart_db` nếu bạn muốn chạy patch SQL ở bước dưới).
+2. Nạp file backup SQL sạch `SQL/mammart_T4_rc_backup.sql` (đã rà sạch email thật, session và đơn rác) bằng **File → Run SQL file...** để có ngay 547 sản phẩm, bảng `wp_mm_*` và cấu hình vùng giao hàng.
 3. *(Trường hợp dựng từ bản DB cũ/trống đã cài WooCommerce):*
    - Import danh mục 511 sản phẩm từ `04-Ma-nguon-du-lieu/catalog-demo.csv` qua **WP Admin → Products → All Products → Import**.
-   - Chạy thêm `SQL/T3-KH_recurring_eligible_patch.sql` trong HeidiSQL để đảm bảo SKU `7321000000002` có `_recurring_eligible = 0` và `MM-DEMO-KU-100` có `_recurring_eligible = 1`.
+   - Trong client MySQL/HeidiSQL đã chọn DB **`mammart_kh_review_test`** (`DATABASE() <> 'mammart_db'`), chạy đúng 2 lệnh sau trong **cùng 1 phiên** để đồng bộ cờ nhắc mua (`_recurring_eligible`):
+     ```sql
+     SET @mammart_kh_test_db = 'mammart_kh_review_test';
+     SOURCE SQL/T3-KH_recurring_eligible_patch.sql;
+     ```
+     Kiểm tra cột `t3_kh_patch_status` trả về **`APPLIED`** (`7321000000002 = 0`, `MM-DEMO-KU-100 = 1`). *(Nếu chạy trên `mammart_db` hoặc thiếu `@mammart_kh_test_db`, patch sẽ tự chặn và trả **`SKIPPED`**.)*
 
 ---
 

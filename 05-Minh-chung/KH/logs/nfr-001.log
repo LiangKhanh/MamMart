@@ -1,0 +1,6 @@
+=== NFR-001 HTTP Benchmark Log (http://localhost/mammart/, 5 runs/route) ===
+Cửa hàng (500+ SP) | status=200 | size=230170B | TTFB avg=1573.6ms p95=1712.1ms | Total min=1498.5ms avg=1805.4ms p95=2767.0ms max=2767.0ms | runs=[2767.0, 1549.0, 1498.5, 1617.0, 1595.6]
+Lọc tuổi (mm_age=8) | status=200 | size=125191B | TTFB avg=1497.5ms p95=1629.0ms | Total min=1406.5ms avg=1522.7ms p95=1657.4ms max=1657.4ms | runs=[1615.7, 1657.4, 1482.6, 1451.1, 1406.5]
+Tìm kiếm (?s=sua) | status=200 | size=173511B | TTFB avg=1545.9ms p95=1633.2ms | Total min=1469.0ms avg=1570.3ms p95=1657.9ms max=1657.9ms | runs=[1490.6, 1657.9, 1583.6, 1650.6, 1469.0]
+Giỏ hàng | status=200 | size=241096B | TTFB avg=1490.1ms p95=1567.1ms | Total min=1369.5ms avg=1727.2ms p95=2604.7ms max=2604.7ms | runs=[1541.5, 1369.5, 1598.7, 2604.7, 1521.8]
+Thanh toán (redirect chưa đăng nhập) | status=200 | size=87016B | TTFB avg=2739.5ms p95=3070.5ms | Total min=2594.4ms avg=2765.3ms p95=3097.4ms max=3097.4ms | runs=[2594.4, 2736.3, 2663.6, 2734.7, 3097.4]

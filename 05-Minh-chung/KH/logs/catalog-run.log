@@ -1,0 +1,9 @@
+=== Catalog & WooCommerce Smoke Run Log ===
+Published products: 547
+Published variations: 7
+MM-DEMO-KU-100: id=1596, price=45000, stock=100, purchasable=1, _recurring_eligible=1
+7321000000002: id=741, _recurring_eligible=0
+Shipping HCM: 20000
+Shipping HANOI: 30000
+HTTP 200 http://localhost/mammart/cua-hang/
+HTTP 200 http://localhost/mammart/san-pham/khan-uot-em-be-mam-mart-khong-mui-100-to-demo-t3-lo/

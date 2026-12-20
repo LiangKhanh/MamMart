@@ -1,0 +1,15 @@
+Sanitized dump: SQL/mammart_T4_rc_backup.sql (4874971 bytes)
+Restore exit=0 
+restored_products
+547
+restored_tables
+62
+restored_orders
+0
+restored_users
+1
+user_login	user_email
+admin	admin@example.invalid
+ID	sku	_recurring_eligible
+741	7321000000002	0
+1596	MM-DEMO-KU-100	1

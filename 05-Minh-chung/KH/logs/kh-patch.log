@@ -1,0 +1,31 @@
+=== CA 1: Chạy patch trực tiếp trên mammart_db (bị chặn -> SKIPPED) ===
+exit=0
+t3_kh_patch_status
+SKIPPED
+ID	post_title	post_status	sku	price	stock	stock_status	_recurring_eligible
+741	Kem làm dịu hăm tã Cetaphil Baby Diaper Cream Calendula 70g	publish	7321000000002	180000.0	70	instock	0
+1596	Khăn ướt em bé Mầm Mart Không Mùi 100 tờ (Demo T3-LO)	publish	MM-DEMO-KU-100	45000	100	instock	1
+
+=== CA 2: Chạy patch trên mammart_kh_review_test khi thiếu @mammart_kh_test_db (-> SKIPPED) ===
+exit=0
+t3_kh_patch_status
+SKIPPED
+ID	post_title	post_status	sku	price	stock	stock_status	_recurring_eligible
+741	Kem làm dịu hăm tã Cetaphil Baby Diaper Cream Calendula 70g	publish	7321000000002	180000.0	70	instock	0
+1596	Khăn ướt em bé Mầm Mart Không Mùi 100 tờ (Demo T3-LO)	publish	MM-DEMO-KU-100	45000	100	instock	1
+
+=== CA 3: Chạy patch lần đầu trên mammart_kh_review_test với @mammart_kh_test_db (-> APPLIED) ===
+exit=0
+t3_kh_patch_status
+APPLIED
+ID	post_title	post_status	sku	price	stock	stock_status	_recurring_eligible
+741	Kem làm dịu hăm tã Cetaphil Baby Diaper Cream Calendula 70g	publish	7321000000002	180000.0	70	instock	0
+1622	Khăn ướt em bé Mầm Mart Không Mùi 100 tờ (Demo T3-LO)	publish	MM-DEMO-KU-100	45000	100	instock	1
+
+=== CA 4: Chạy lặp patch lần 2 trên mammart_kh_review_test (Idempotent -> giữ 1 SKU) ===
+exit=0
+t3_kh_patch_status
+APPLIED
+ID	post_title	post_status	sku	price	stock	stock_status	_recurring_eligible
+741	Kem làm dịu hăm tã Cetaphil Baby Diaper Cream Calendula 70g	publish	7321000000002	180000.0	70	instock	0
+1622	Khăn ướt em bé Mầm Mart Không Mùi 100 tờ (Demo T3-LO)	publish	MM-DEMO-KU-100	45000	100	instock	1
