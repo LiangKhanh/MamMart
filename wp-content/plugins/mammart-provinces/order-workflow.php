@@ -658,7 +658,11 @@ add_action( 'woocommerce_order_details_after_order_table', function ( $order ) {
     echo '<div style="margin-top:20px; padding:16px; border:1px solid #dcdcde; border-radius:8px; background:#ffffff;">';
     echo '<h3 style="margin-top:0; margin-bottom:10px;">Thông tin xử lý & Thanh toán đơn hàng</h3>';
     echo '<ul style="margin:0; padding-left:18px; line-height:1.7;">';
-    echo '<li><strong>Trạng thái đơn hàng:</strong> ' . esc_html( wc_get_order_status_name( $order->get_status() ) ) . '</li>';
+    // B08: đơn đã ghi nhận hoàn thủ công vẫn giữ status refund-pending, nên hiển thị theo mốc hoàn tiền.
+    $status_label = ( $refunded_at && $order->has_status( 'refund-pending' ) )
+        ? 'Đã hoàn tiền'
+        : wc_get_order_status_name( $order->get_status() );
+    echo '<li><strong>Trạng thái đơn hàng:</strong> ' . esc_html( $status_label ) . '</li>';
     echo '<li><strong>Phương thức thanh toán:</strong> <code>' . esc_html( $pm_norm ) . '</code> — Trạng thái thanh toán: <strong>' . esc_html( $pay_status ) . '</strong></li>';
     echo '<li><strong>Thời điểm bắt đầu đóng gói:</strong> ' . ( $packing_started_at ? '<code>' . esc_html( $packing_started_at ) . '</code>' : '<em>Chưa bắt đầu đóng gói</em>' ) . '</li>';
     if ( $completed_at ) {
@@ -684,7 +688,14 @@ add_action( 'woocommerce_order_details_after_order_table', function ( $order ) {
         echo '<div style="padding:14px; background:#fff8e5; border-left:4px solid #ffb900; margin-top:16px;">';
         echo '<strong>Lý do hủy đơn:</strong> ' . esc_html( $saved_reason );
         if ( $order->has_status( 'refund-pending' ) ) {
-            echo '<br><em>Trạng thái hoàn tiền: Mầm Mart đang xử lý hoàn 100% tổng thanh toán (' . wp_kses_post( wc_price( $order->get_total() ) ) . ', bao gồm cả phí vận chuyển).</em>';
+            $refunded_at = $order->get_meta( '_mammart_refunded_at' );
+            if ( $refunded_at ) {
+                // B08: đã hoàn đủ thì không còn báo "đang xử lý".
+                $refund_amount = $order->get_meta( '_mammart_refund_amount' );
+                echo '<br><em>Trạng thái hoàn tiền: Đã hoàn 100% tổng thanh toán (' . wp_kses_post( wc_price( $refund_amount ? $refund_amount : $order->get_total() ) ) . ') lúc ' . esc_html( $refunded_at ) . '.</em>';
+            } else {
+                echo '<br><em>Trạng thái hoàn tiền: Mầm Mart đang xử lý hoàn 100% tổng thanh toán (' . wp_kses_post( wc_price( $order->get_total() ) ) . ', bao gồm cả phí vận chuyển).</em>';
+            }
         }
         echo '</div>';
         return;
