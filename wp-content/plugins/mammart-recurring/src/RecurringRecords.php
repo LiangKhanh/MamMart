@@ -143,11 +143,15 @@ final class RecurringRecords
         }
 
         foreach ($this->periods($planId) as $period) {
-            if ($period['order_role'] === $role && $period['expected_date'] === $expectedDate) {
-                if ($role === 'reorder') {
-                    return (int) $period['period_id'];
-                }
+            if ($period['order_role'] !== $role || $period['expected_date'] !== $expectedDate) {
+                continue;
+            }
+            if ($role === 'initial') {
                 throw new DomainException('This plan already has a period for that cycle.');
+            }
+            // A completed reorder can calculate the same date as the Period it just consumed.
+            if ($period['order_id'] === null || !isset($plan['finished_orders'][$period['order_id']])) {
+                return (int) $period['period_id'];
             }
         }
 
