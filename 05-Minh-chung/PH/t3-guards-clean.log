@@ -1,0 +1,17 @@
+# Mam Mart (EC312) — T4-PH Read-Only Admin Guard Verification (UC-PH08)
+# Commit: 4ef81de | Branch: feat/T4-PH-marketing-validation
+# Config: mode=integration-readonly | allow_coupon_writes=false | baseline_approved=false
+# Script: wp-content/plugins/mammart-marketing/tests/t3/read-guard.php (PHP 8.0.30 CLI)
+# --------------------------------------------------------------------------------------
+[1/5] scenario=denied  (non-admin manage_options denied -> HTTP 403)
+T3 GUARD STUB PASS: denied; NOT live browser evidence
+[2/5] scenario=missing (POST without _wpnonce -> HTTP 403)
+T3 GUARD STUB PASS: missing; NOT live browser evidence
+[3/5] scenario=invalid (POST with invalid _wpnonce -> HTTP 403)
+T3 GUARD STUB PASS: invalid; NOT live browser evidence
+[4/5] scenario=valid   (POST with valid _wpnonce + XSS escape check -> 200 OK)
+T3 GUARD STUB PASS: valid; NOT live browser evidence
+[5/5] scenario=get     (GET admin page render with nonce field -> 200 OK)
+T3 GUARD STUB PASS: get; NOT live browser evidence
+# --------------------------------------------------------------------------------------
+# Result: 5 PASS / 0 FAIL (stub guard checks; T30 live browser session remains BLOCKED)
