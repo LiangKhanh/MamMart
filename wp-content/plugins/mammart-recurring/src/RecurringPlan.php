@@ -7,7 +7,6 @@ namespace Mammart\Recurring;
 use DateTimeImmutable;
 use InvalidArgumentException;
 use DomainException;
-use DateTimeZone;
 
 require_once __DIR__ . '/SandboxDate.php';
 
@@ -56,7 +55,7 @@ final class RecurringPlan
             return 'activation_not_allowed';
         }
 
-        $this->nextExpectedDate = $completedAt->modify("+{$this->frequencyDays} days")->format('Y-m-d');
+        $this->nextExpectedDate = SandboxDate::businessTime($completedAt)->modify("+{$this->frequencyDays} days")->format('Y-m-d');
         $this->status = self::ACTIVE;
 
         return 'initial_order_completed';
@@ -134,7 +133,7 @@ final class RecurringPlan
             return $this->recordOrderCancellation($orderId);
         }
 
-        $this->nextExpectedDate = $at->modify("+{$this->frequencyDays} days")->format('Y-m-d');
+        $this->nextExpectedDate = SandboxDate::businessTime($at)->modify("+{$this->frequencyDays} days")->format('Y-m-d');
         return 'recurring_cycle_recalculated';
     }
 
@@ -150,7 +149,7 @@ final class RecurringPlan
 
     public function manage(string $action, mixed $value, DateTimeImmutable $now, array $validVariations): void
     {
-        $today = $now->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d');
+        $today = SandboxDate::businessTime($now)->format('Y-m-d');
         if ($action === 'cancel') {
             $this->status = self::CANCELLED;
             return;
