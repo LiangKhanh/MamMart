@@ -37,7 +37,7 @@ final class RecurringReminderScan
             return;
         }
         $now = ($now ?? new DateTimeImmutable())->setTimezone(new DateTimeZone('UTC'));
-        $today = $now->format('Y-m-d');
+        $today = SandboxDate::businessTime($now)->format('Y-m-d');
         foreach ($this->records->periodIds() as $periodId) {
             $context = ['source' => 'mammart-lo-reminder', 'period_id' => $periodId];
             try {

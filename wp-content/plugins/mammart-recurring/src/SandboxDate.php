@@ -10,6 +10,12 @@ use InvalidArgumentException;
 
 final class SandboxDate
 {
+    // LO schedules against Vietnam calendar dates. Event and receipt timestamps remain UTC.
+    public static function businessTime(DateTimeImmutable $instant): DateTimeImmutable
+    {
+        return $instant->setTimezone(new DateTimeZone('Asia/Ho_Chi_Minh'));
+    }
+
     public static function parse(mixed $value, string $field): DateTimeImmutable
     {
         if (is_string($value) && preg_match('/^\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}:\d{2}(?:Z|[+-]\d{2}:\d{2}))?$/D', $value)) {
