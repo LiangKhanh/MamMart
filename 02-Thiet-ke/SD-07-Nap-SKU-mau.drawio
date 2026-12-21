@@ -1,74 +1,150 @@
-<mxfile host="app.diagrams.net" modified="2026-12-21T09:15:00.000Z" agent="Antigravity" version="24.7.17">
-  <diagram id="sd-07-nap-sku" name="SD-07 Nap SKU mau">
-    <mxGraphModel dx="1250" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1200" pageHeight="900" math="0" shadow="0">
+<mxfile host="app.diagrams.net">
+  <diagram name="Page-1" id="c4GfXRAxHHNo-ihWWOPV">
+    <mxGraphModel dx="2736" dy="982" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1100" pageHeight="850" math="0" shadow="0">
       <root>
-        <mxCell id="0"/>
-        <mxCell id="1" parent="0"/>
-        <mxCell id="sd-title" value="SD-07: SƠ ĐỒ TUẦN TỰ NẠP SKU MẪU CHO NHẮC MUA ĐỊNH KỲ" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=14;fontStyle=1;fontColor=#1F4E78;" vertex="1" parent="1">
-          <mxGeometry x="120" y="15" width="960" height="30" as="geometry"/>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="J_nK7-rvEMi_1btUKNgg-2" parent="1" style="html=1;whiteSpace=wrap;" value="Client SQL / Patch" vertex="1">
+          <mxGeometry height="50" width="110" x="250" y="20" as="geometry" />
         </mxCell>
-        <mxCell id="ll-actor" value="Người vận hành&#xa;(QA)" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;" vertex="1" parent="1">
-          <mxGeometry x="70" y="60" width="140" height="760" as="geometry"/>
+        <mxCell id="J_nK7-rvEMi_1btUKNgg-3" parent="1" style="html=1;whiteSpace=wrap;" value="&lt;code&gt;MySQL DB thử&lt;/code&gt;" vertex="1">
+          <mxGeometry height="50" width="110" x="635" y="20" as="geometry" />
         </mxCell>
-        <mxCell id="ll-script" value="Trình chạy&#xa;Patch SQL" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#e1d5e7;strokeColor=#9673a6;fontStyle=1;" vertex="1" parent="1">
-          <mxGeometry x="320" y="60" width="180" height="760" as="geometry"/>
+        <mxCell id="J_nK7-rvEMi_1btUKNgg-4" parent="1" style="html=1;whiteSpace=wrap;" value="&#xa;WooCommerce&#xa;&#xa;" vertex="1">
+          <mxGeometry height="50" width="110" x="1080" y="20" as="geometry" />
         </mxCell>
-        <mxCell id="ll-db" value="CSDL MySQL thử&#xa;(khác mammart_db)" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;" vertex="1" parent="1">
-          <mxGeometry x="620" y="60" width="180" height="760" as="geometry"/>
+        <mxCell id="J_nK7-rvEMi_1btUKNgg-6" edge="1" parent="1" source="J_nK7-rvEMi_1btUKNgg-9" style="endArrow=none;dashed=1;html=1;rounded=0;defaultLabelBackgroundColor=page;labelPadding=0 4;entryX=0.5;entryY=1;entryDx=0;entryDy=0;exitX=0.3;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;" target="J_nK7-rvEMi_1btUKNgg-2" value="">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="310" y="720" as="sourcePoint" />
+            <mxPoint x="550" y="360" as="targetPoint" />
+          </mxGeometry>
         </mxCell>
-        <mxCell id="ll-woo" value="WooCommerce" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#fff2cc;strokeColor=#d6b656;fontStyle=1;" vertex="1" parent="1">
-          <mxGeometry x="910" y="60" width="160" height="760" as="geometry"/>
+        <mxCell id="J_nK7-rvEMi_1btUKNgg-7" edge="1" parent="1" source="J_nK7-rvEMi_1btUKNgg-9" style="endArrow=none;dashed=1;html=1;rounded=0;defaultLabelBackgroundColor=page;labelPadding=0 4;entryX=0.5;entryY=1;entryDx=0;entryDy=0;exitX=0.592;exitY=0.996;exitDx=0;exitDy=0;exitPerimeter=0;" target="J_nK7-rvEMi_1btUKNgg-3" value="">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="695" y="720" as="sourcePoint" />
+            <mxPoint x="690" y="150" as="targetPoint" />
+          </mxGeometry>
         </mxCell>
-        <mxCell id="m1" value="1. Chọn DB thử, xác nhận tên DB, chạy patch" style="html=1;verticalAlign=bottom;endArrow=block;rounded=0;" edge="1" parent="1">
-          <mxGeometry relative="1" as="geometry"><mxPoint x="140" y="135" as="sourcePoint"/><mxPoint x="410" y="135" as="targetPoint"/></mxGeometry>
+        <mxCell id="J_nK7-rvEMi_1btUKNgg-8" edge="1" parent="1" source="J_nK7-rvEMi_1btUKNgg-9" style="endArrow=none;dashed=1;html=1;rounded=0;defaultLabelBackgroundColor=page;labelPadding=0 4;entryX=0.5;entryY=1;entryDx=0;entryDy=0;exitX=0.927;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;" target="J_nK7-rvEMi_1btUKNgg-4" value="">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="1143.59" y="833.49" as="sourcePoint" />
+            <mxPoint x="1072.5" y="150" as="targetPoint" />
+          </mxGeometry>
         </mxCell>
-        <mxCell id="m2" value="2. Kiểm tra điều kiện DB, khóa phiên &amp; đếm SKU mẫu" style="html=1;verticalAlign=bottom;endArrow=block;rounded=0;" edge="1" parent="1">
-          <mxGeometry relative="1" as="geometry"><mxPoint x="410" y="175" as="sourcePoint"/><mxPoint x="710" y="175" as="targetPoint"/></mxGeometry>
+        <mxCell id="J_nK7-rvEMi_1btUKNgg-9" parent="1" style="shape=umlFrame;whiteSpace=wrap;html=1;pointerEvents=0;width=290;height=30;movable=0;resizable=0;rotatable=0;deletable=0;editable=0;locked=1;connectable=0;" value="&lt;span style=&quot;text-align: left;&quot;&gt;alt [Điều kiện @kh_apply &amp;amp; @existing_count]&lt;/span&gt;" vertex="1">
+          <mxGeometry height="610" width="1330" x="-90" y="160" as="geometry" />
         </mxCell>
-        <mxCell id="alt-frame" value="alt [Điều kiện thực thi]" style="shape=umlFrame;whiteSpace=wrap;html=1;width=220;height=25;fillColor=none;strokeColor=#555555;fontStyle=1;" vertex="1" parent="1">
-          <mxGeometry x="45" y="205" width="1060" height="585" as="geometry"/>
+        <mxCell id="J_nK7-rvEMi_1btUKNgg-10" edge="1" parent="1" style="endArrow=none;dashed=1;html=1;rounded=0;defaultLabelBackgroundColor=page;labelPadding=0 4;exitX=-0.001;exitY=0.292;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.999;entryY=0.382;entryDx=0;entryDy=0;entryPerimeter=0;" value="">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="-88.66999999999992" y="369.9999999999997" as="sourcePoint" />
+            <mxPoint x="1240" y="371.07" as="targetPoint" />
+          </mxGeometry>
         </mxCell>
-        <mxCell id="lbl-1" value="[APPLIED — Lần đầu: DB hợp lệ &amp; chưa có SKU mẫu]" style="text;html=1;strokeColor=none;fillColor=none;align=left;fontStyle=1;fontColor=#1F4E78;" vertex="1" parent="1">
-          <mxGeometry x="60" y="235" width="460" height="22" as="geometry"/>
+        <mxCell id="J_nK7-rvEMi_1btUKNgg-11" edge="1" parent="1" style="endArrow=none;dashed=1;html=1;rounded=0;defaultLabelBackgroundColor=page;labelPadding=0 4;exitX=-0.001;exitY=0.292;exitDx=0;exitDy=0;exitPerimeter=0;" value="">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="-95" y="542" as="sourcePoint" />
+            <mxPoint x="1245" y="540" as="targetPoint" />
+          </mxGeometry>
         </mxCell>
-        <mxCell id="m3a" value="3a. Tắt cờ kem hăm (7321000000002=0); thêm khăn ướt (MM-DEMO-KU-100=1)" style="html=1;verticalAlign=bottom;endArrow=block;rounded=0;" edge="1" parent="1">
-          <mxGeometry relative="1" as="geometry"><mxPoint x="410" y="280" as="sourcePoint"/><mxPoint x="710" y="280" as="targetPoint"/></mxGeometry>
+        <mxCell id="J_nK7-rvEMi_1btUKNgg-13" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="Người vận hành (QA)" vertex="1">
+          <mxGeometry height="30" width="60" x="-37" y="50" as="geometry" />
         </mxCell>
-        <mxCell id="m4a" value="4a. Trả kết quả APPLIED &amp; bảng 2 SKU" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;rounded=0;" edge="1" parent="1">
-          <mxGeometry relative="1" as="geometry"><mxPoint x="710" y="315" as="sourcePoint"/><mxPoint x="140" y="315" as="targetPoint"/></mxGeometry>
+        <mxCell id="J_nK7-rvEMi_1btUKNgg-14" edge="1" parent="1" style="endArrow=block;endFill=1;html=1;align=left;verticalAlign=top;rounded=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="1. Chọn DB, đặt @mammart_kh_test_db, chạy patch">
+          <mxGeometry relative="1" x="-0.9368" y="20" as="geometry">
+            <mxPoint as="offset" />
+            <mxPoint x="-10" y="109.99999999999999" as="sourcePoint" />
+            <mxPoint x="304.92" y="110.67" as="targetPoint" />
+          </mxGeometry>
         </mxCell>
-        <mxCell id="m5a" value="5a. Mở trang quản trị tra 2 SKU" style="html=1;verticalAlign=bottom;endArrow=block;rounded=0;" edge="1" parent="1">
-          <mxGeometry relative="1" as="geometry"><mxPoint x="140" y="355" as="sourcePoint"/><mxPoint x="990" y="355" as="targetPoint"/></mxGeometry>
+        <mxCell id="J_nK7-rvEMi_1btUKNgg-16" edge="1" parent="1" style="endArrow=block;endFill=1;html=1;align=left;verticalAlign=top;rounded=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="2. Kiểm tra DB &amp;lt;&amp;gt; &#39;mammart_db&#39;, GET_LOCK &amp;amp; @existing_count">
+          <mxGeometry relative="1" x="-0.9804" y="30" as="geometry">
+            <mxPoint as="offset" />
+            <mxPoint x="306.33" y="138.7" as="sourcePoint" />
+            <mxPoint x="691.72" y="137.31" as="targetPoint" />
+          </mxGeometry>
         </mxCell>
-        <mxCell id="m6a" value="6a. Đọc dữ liệu sản phẩm &amp; cờ" style="html=1;verticalAlign=bottom;endArrow=block;rounded=0;" edge="1" parent="1">
-          <mxGeometry relative="1" as="geometry"><mxPoint x="990" y="390" as="sourcePoint"/><mxPoint x="710" y="390" as="targetPoint"/></mxGeometry>
+        <mxCell id="J_nK7-rvEMi_1btUKNgg-21" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;endSize=8;edgeStyle=sequenceEdgeStyle;libavoidRouting=0;curved=0;rounded=0;defaultLabelBackgroundColor=page;labelPadding=0 4;startArrow=oval;startFill=1;" target="J_nK7-rvEMi_1btUKNgg-5" value="4a. Trả t3_kh_patch_status = &#39;APPLIED&#39; &amp;amp; bảng 2 SKU">
+          <mxGeometry relative="1" x="0.0014" as="geometry">
+            <Array as="points">
+              <mxPoint x="348.75" y="250" />
+            </Array>
+            <mxPoint x="697.5" y="250" as="sourcePoint" />
+            <mxPoint x="13.870000000000001" y="247.70999999999998" as="targetPoint" />
+          </mxGeometry>
         </mxCell>
-        <mxCell id="m7a" value="7a. Hiển thị MM-DEMO-KU-100 (45k, tồn 100, =1) &amp; 7321000000002 (=0)" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;rounded=0;" edge="1" parent="1">
-          <mxGeometry relative="1" as="geometry"><mxPoint x="990" y="425" as="sourcePoint"/><mxPoint x="140" y="425" as="targetPoint"/></mxGeometry>
+        <mxCell id="J_nK7-rvEMi_1btUKNgg-22" edge="1" parent="1" style="endArrow=block;endFill=1;html=1;align=left;verticalAlign=top;rounded=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="6a. Đọc dữ liệu catalog &amp;amp; _recurring_eligible">
+          <mxGeometry relative="1" x="0.5032" y="-26" as="geometry">
+            <mxPoint as="offset" />
+            <mxPoint x="1135.47" y="320.81" as="sourcePoint" />
+            <mxPoint x="690" y="321.67" as="targetPoint" />
+          </mxGeometry>
         </mxCell>
-        <mxCell id="div1" value="" style="line;strokeWidth=1;dashed=1;html=1;" vertex="1" parent="1">
-          <mxGeometry x="45" y="455" width="1060" height="10" as="geometry"/>
+        <mxCell id="J_nK7-rvEMi_1btUKNgg-25" parent="1" style="text;whiteSpace=wrap;html=1;fontColor=light-dark(#000000,#FF0000);" value="[SKIPPED — Ngoại lệ: @kh_apply = 0 (sai DB / thiếu xác nhận / trùng SKU)]" vertex="1">
+          <mxGeometry height="30" width="420" x="-80" y="370" as="geometry" />
         </mxCell>
-        <mxCell id="lbl-2" value="[SKIPPED — Ngoại lệ: Chạy trên mammart_db, thiếu xác nhận hoặc trùng SKU]" style="text;html=1;strokeColor=none;fillColor=none;align=left;fontStyle=1;fontColor=#993333;" vertex="1" parent="1">
-          <mxGeometry x="60" y="470" width="760" height="22" as="geometry"/>
+        <mxCell id="J_nK7-rvEMi_1btUKNgg-26" edge="1" parent="1" style="endArrow=block;endFill=1;html=1;align=left;verticalAlign=top;rounded=0;defaultLabelBackgroundColor=page;labelPadding=0 4;fontColor=light-dark(#000000,#FF0000);fillColor=light-dark(#000000,#FF0000);strokeColor=light-dark(#000000,#FF0000);" value="3b. Bỏ qua mọi UPDATE/INSERT/DELETE, RELEASE_LOCK">
+          <mxGeometry relative="1" x="-0.9332" y="25" as="geometry">
+            <mxPoint as="offset" />
+            <mxPoint x="307.17" y="420.69000000000005" as="sourcePoint" />
+            <mxPoint x="692.42" y="420" as="targetPoint" />
+          </mxGeometry>
         </mxCell>
-        <mxCell id="m3b" value="3b. Bỏ qua mọi thao tác ghi, giải phóng khóa" style="html=1;verticalAlign=bottom;endArrow=block;rounded=0;strokeColor=#993333;" edge="1" parent="1">
-          <mxGeometry relative="1" as="geometry"><mxPoint x="410" y="515" as="sourcePoint"/><mxPoint x="710" y="515" as="targetPoint"/></mxGeometry>
+        <mxCell id="J_nK7-rvEMi_1btUKNgg-29" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;endSize=8;edgeStyle=sequenceEdgeStyle;libavoidRouting=0;curved=0;rounded=0;defaultLabelBackgroundColor=page;labelPadding=0 4;strokeColor=light-dark(#000000,#FF0000);fontColor=light-dark(#000000,#FF0000);" target="J_nK7-rvEMi_1btUKNgg-5" value="4b. Trả t3_kh_patch_status = &#39;SKIPPED&#39; (dữ liệu giữ nguyên)">
+          <mxGeometry relative="1" x="-0.0191" y="-3" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="343.3050000000003" y="465" />
+            </Array>
+            <mxPoint x="694.11" y="465" as="sourcePoint" />
+            <mxPoint y="466.82" as="targetPoint" />
+          </mxGeometry>
         </mxCell>
-        <mxCell id="m4b" value="4b. Trả kết quả SKIPPED (giữ nguyên dữ liệu cũ)" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;rounded=0;strokeColor=#993333;" edge="1" parent="1">
-          <mxGeometry relative="1" as="geometry"><mxPoint x="710" y="555" as="sourcePoint"/><mxPoint x="140" y="555" as="targetPoint"/></mxGeometry>
+        <mxCell id="J_nK7-rvEMi_1btUKNgg-30" parent="1" style="text;whiteSpace=wrap;html=1;fontColor=light-dark(transparent,#00FF00);" value="[APPLIED — Chạy lặp (Idempotent): @kh_apply = 1 &amp;amp; @existing_count = 1]" vertex="1">
+          <mxGeometry height="30" width="440" x="-80" y="550" as="geometry" />
         </mxCell>
-        <mxCell id="div2" value="" style="line;strokeWidth=1;dashed=1;html=1;" vertex="1" parent="1">
-          <mxGeometry x="45" y="585" width="1060" height="10" as="geometry"/>
+        <mxCell id="J_nK7-rvEMi_1btUKNgg-34" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;endSize=8;edgeStyle=sequenceEdgeStyle;libavoidRouting=0;curved=0;rounded=0;defaultLabelBackgroundColor=page;labelPadding=0 4;fontColor=light-dark(#000000,#00FF00);strokeColor=light-dark(#000000,#00FF00);" target="J_nK7-rvEMi_1btUKNgg-5" value="4c. Trả t3_kh_patch_status = &#39;APPLIED&#39; (đúng 1 bản ghi, không nhân bản)">
+          <mxGeometry relative="1" x="-0.0184" y="-10" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="343.5500000000002" y="660" />
+            </Array>
+            <mxPoint x="694.6" y="660" as="sourcePoint" />
+            <mxPoint x="10" y="661.6" as="targetPoint" />
+          </mxGeometry>
         </mxCell>
-        <mxCell id="lbl-3" value="[APPLIED — Chạy lặp (Idempotent): Đã có 1 SKU mẫu]" style="text;html=1;strokeColor=none;fillColor=none;align=left;fontStyle=1;fontColor=#2e6b29;" vertex="1" parent="1">
-          <mxGeometry x="60" y="600" width="580" height="22" as="geometry"/>
+        <mxCell id="J_nK7-rvEMi_1btUKNgg-5" parent="1" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;dropTarget=0;collapsible=0;recursiveResize=0;outlineConnect=0;portConstraint=eastwest;newEdgeStyle={&quot;edgeStyle&quot;:&quot;sequenceEdgeStyle&quot;,&quot;libavoidRouting&quot;:0,&quot;curved&quot;:0,&quot;rounded&quot;:0};participant=umlActor;" value="" vertex="1">
+          <mxGeometry height="760" width="30" x="-22" y="10" as="geometry" />
         </mxCell>
-        <mxCell id="m3c" value="3c. Bỏ qua thêm mới; giữ ID/giá/tồn hiện tại &amp; giữ đúng 2 cờ" style="html=1;verticalAlign=bottom;endArrow=block;rounded=0;strokeColor=#2e6b29;" edge="1" parent="1">
-          <mxGeometry relative="1" as="geometry"><mxPoint x="410" y="645" as="sourcePoint"/><mxPoint x="710" y="645" as="targetPoint"/></mxGeometry>
+        <mxCell id="3pWAmdI2cLHfj-U-JxhG-3" parent="1" style="text;whiteSpace=wrap;html=1;" value="[APPLIED — Lần đầu: @kh_apply = 1 &amp;amp; @existing_count = 0]" vertex="1">
+          <mxGeometry height="40" width="360" x="210" y="160" as="geometry" />
         </mxCell>
-        <mxCell id="m4c" value="4c. Trả kết quả APPLIED (đúng 1 bản ghi, không nhân bản)" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;rounded=0;strokeColor=#2e6b29;" edge="1" parent="1">
-          <mxGeometry relative="1" as="geometry"><mxPoint x="710" y="685" as="sourcePoint"/><mxPoint x="140" y="685" as="targetPoint"/></mxGeometry>
+        <mxCell id="3pWAmdI2cLHfj-U-JxhG-4" edge="1" parent="1" style="endArrow=block;endFill=1;html=1;align=left;verticalAlign=top;rounded=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="3a. Tắt 7321000000002 (=0); INSERT MM-DEMO-KU-100 (=1, 45k, 100); COMMIT">
+          <mxGeometry relative="1" x="-1" y="30" as="geometry">
+            <mxPoint x="-19" y="7" as="offset" />
+            <mxPoint x="306.33" y="210.39" as="sourcePoint" />
+            <mxPoint x="691" y="210" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="3pWAmdI2cLHfj-U-JxhG-6" edge="1" parent="1" style="endArrow=block;endFill=1;html=1;edgeStyle=orthogonalEdgeStyle;align=left;verticalAlign=top;rounded=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="5a. Mở trang quản trị / sản phẩm tra 2 SKU">
+          <mxGeometry relative="1" x="-0.2223" y="26" as="geometry">
+            <mxPoint as="offset" />
+            <mxPoint x="-6.53" y="289.53" as="sourcePoint" />
+            <mxPoint x="1136.06" y="290.11" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="3pWAmdI2cLHfj-U-JxhG-9" edge="1" parent="1" style="endArrow=block;endFill=1;html=1;align=left;verticalAlign=top;rounded=0;defaultLabelBackgroundColor=page;labelPadding=0 4;dashed=1;" target="J_nK7-rvEMi_1btUKNgg-5" value="7a. Hiển thị MM-DEMO-KU-100 (45k, tồn 100, =1) &amp;amp; 7321000000002 (=0)">
+          <mxGeometry relative="1" x="0.2898" y="-30" as="geometry">
+            <mxPoint as="offset" />
+            <mxPoint x="1140" y="350" as="sourcePoint" />
+            <mxPoint x="-2.27" y="331.25" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="3pWAmdI2cLHfj-U-JxhG-11" edge="1" parent="1" style="endArrow=block;endFill=1;html=1;align=left;verticalAlign=top;rounded=0;defaultLabelBackgroundColor=page;labelPadding=0 4;fontColor=light-dark(#000000,#00FF00);fillColor=light-dark(#000000,#FF0000);strokeColor=light-dark(#000000,#00FF00);" value="3c. Bỏ qua INSERT wp_posts; giữ ID/giá/tồn; giữ cờ 741=0 &amp;amp; demo=1">
+          <mxGeometry relative="1" x="-0.9332" y="25" as="geometry">
+            <mxPoint as="offset" />
+            <mxPoint x="310" y="600.69" as="sourcePoint" />
+            <mxPoint x="695.25" y="600" as="targetPoint" />
+          </mxGeometry>
         </mxCell>
       </root>
     </mxGraphModel>
