@@ -9,7 +9,7 @@ final class FakeMailer
 {
     private int $attempts = 0;
 
-    public function __construct(private readonly ?string $failureReason = null)
+    public function __construct(private ?string $failureReason = null)
     {
     }
 

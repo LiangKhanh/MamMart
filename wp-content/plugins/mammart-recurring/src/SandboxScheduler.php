@@ -13,8 +13,8 @@ require_once __DIR__ . '/ReminderService.php';
 final class SandboxScheduler
 {
     public function __construct(
-        private readonly RecurringPlanService $plans,
-        private readonly ReminderService $reminders,
+        private RecurringPlanService $plans,
+        private ReminderService $reminders,
     ) {
     }
 

@@ -75,11 +75,19 @@ add_action( 'woocommerce_thankyou_mammart_sepay', function ( $order_id ) {
     if ( ! $order ) {
         return;
     }
-    echo '<div style="padding:16px; border:2px solid #2271b1; border-radius:8px; margin:16px 0; background:#f0f6fc;">';
-    echo '<h3>Thông tin chuyển khoản SePay</h3>';
-    echo '<p><strong>Số tiền cần chuyển:</strong> ' . wc_price( $order->get_total() ) . '</p>';
-    echo '<p><strong>Nội dung chuyển khoản bắt buộc:</strong> <code style="font-size:16px; color:#d63638;">MM' . esc_html( $order_id ) . '</code></p>';
-    echo '<p><em>(Trên localhost: vào wp-admin → WooCommerce → Mô phỏng SePay để bắn webhook test cho mã đơn <strong>' . esc_html( $order_id ) . '</strong>)</em></p>';
+
+    $transfer_code = 'MM' . $order_id;
+    $amount        = wc_price( $order->get_total() );
+
+    echo '<div style="padding:20px; border:1px solid #d0d7de; border-left:4px solid #2271b1; border-radius:8px; margin:20px 0; background:#f8fbff; max-width:560px;">';
+    echo '<h3 style="margin:0 0 12px; color:#1d2327;">Thông tin chuyển khoản SePay</h3>';
+    echo '<p style="margin:6px 0;"><strong>Ngân hàng:</strong> MB Bank (Quân đội)</p>';
+    echo '<p style="margin:6px 0;"><strong>Số tài khoản:</strong> <code>0123456789</code></p>';
+    echo '<p style="margin:6px 0;"><strong>Chủ tài khoản:</strong> Cửa hàng Mầm Mart</p>';
+    echo '<p style="margin:6px 0;"><strong>Số tiền cần chuyển:</strong> ' . $amount . '</p>';
+    echo '<p style="margin:6px 0;"><strong>Nội dung chuyển khoản bắt buộc:</strong> <code style="font-size:16px; color:#d63638; background:#fff; padding:2px 8px; border-radius:4px; border:1px solid #f0c0c0;">' . esc_html( $transfer_code ) . '</code></p>';
+    echo '<p style="margin:12px 0 0; font-size:13px; color:#50575e;">Đơn hàng đang ở trạng thái <strong>Chờ thanh toán</strong>. Sau khi chuyển khoản đúng nội dung trên, hệ thống sẽ tự động xác nhận và chuyển sang xử lý.</p>';
+    echo '<p style="margin:6px 0 0; font-size:12px; color:#646970;"><em>Lưu ý: Cổng thanh toán SePay hiện hoạt động ở chế độ mô phỏng phục vụ trình diễn đồ án, vui lòng không chuyển tiền thật.</em></p>';
     echo '</div>';
 } );
 

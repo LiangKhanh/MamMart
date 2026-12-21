@@ -12,7 +12,7 @@ require_once __DIR__ . '/RecurringOrderEvents.php';
 
 final class RecurringOrderHooks
 {
-    public function __construct(private readonly RecurringOrderEvents $events)
+    public function __construct(private RecurringOrderEvents $events)
     {
     }
 

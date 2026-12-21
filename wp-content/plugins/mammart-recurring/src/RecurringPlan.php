@@ -24,10 +24,10 @@ final class RecurringPlan
     private array $finishedOrders = [];
 
     public function __construct(
-        private readonly string $planId,
-        private readonly string $customerId,
-        private readonly string $productId,
-        private readonly string $initialOrderId,
+        private string $planId,
+        private string $customerId,
+        private string $productId,
+        private string $initialOrderId,
         private int $quantity,
         private int $frequencyDays = 28,
         private ?string $variationId = null,

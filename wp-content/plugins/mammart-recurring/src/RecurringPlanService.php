@@ -19,7 +19,7 @@ final class RecurringPlanService
     private array $plans = [];
     private array $audit = [];
 
-    public function __construct(private readonly array $products)
+    public function __construct(private array $products)
     {
     }
 
