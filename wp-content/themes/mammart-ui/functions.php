@@ -207,25 +207,19 @@ function mammart_ui_account_has_module( string $endpoint ): bool {
 	return $hook && array_sum( array_map( 'count', $hook->callbacks ) ) > 1;
 }
 
-foreach ( [ 'mm-plans' => 'T2-LO', 'mm-offers' => 'T2-PH' ] as $ep => $owner ) {
+foreach ( [ 'mm-plans', 'mm-offers' ] as $ep ) {
 	add_action( 'init', fn() => add_rewrite_endpoint( $ep, EP_ROOT | EP_PAGES ) );
-	add_action( "woocommerce_account_{$ep}_endpoint", function () use ( $ep, $owner ) {
+	add_action( "woocommerce_account_{$ep}_endpoint", function () use ( $ep ) {
 		if ( mammart_ui_account_has_module( $ep ) ) {
 			return;
 		}
-		echo '<div class="mm-account-note"><strong>Mục này do ' . esc_html( $owner ) . ' phụ trách.</strong><br>Chưa có bản thật nối vào khung tài khoản (mới là bản thử độc lập). Khi có, module đăng ký nội dung cho endpoint này.</div>';
+		$message = 'mm-offers' === $ep
+			? 'Hiện chưa có ưu đãi khả dụng cho tài khoản của bạn.'
+			: 'Tính năng kế hoạch nhắc mua hiện chưa khả dụng.';
+		echo '<div class="mm-account-note">' . esc_html( $message ) . '</div>';
 	} );
 }
 add_filter( 'woocommerce_get_query_vars', function ( $v ) { foreach ( [ 'mm-plans', 'mm-offers' ] as $e ) { $v[ $e ] = $e; } return $v; } );
-add_filter( 'woocommerce_account_menu_item_classes', function ( $classes, $endpoint ) {
-	if ( in_array( $endpoint, [ 'mm-plans', 'mm-offers' ], true ) && ! mammart_ui_account_has_module( $endpoint ) ) {
-		$classes[] = 'is-pending';
-	}
-	return $classes;
-}, 10, 2 );
-add_action( 'woocommerce_account_dashboard', function () {
-	echo '<div class="mm-account-note" style="margin-top:1rem"><strong>Khung tài khoản (T2-AL).</strong> Danh sách và chi tiết đơn hàng thuộc T2-LI. Nhắc mua và ưu đãi sẽ nối vào các mục “Sắp có”.</div>';
-} );
 
 /* Gợi ý "Tối đa N" trên dòng giỏ (BR-AL-03) — khối giỏ tự đưa số lượng về mức tồn, thêm chữ để khách hiểu vì sao. */
 add_action( 'wp_enqueue_scripts', function () {

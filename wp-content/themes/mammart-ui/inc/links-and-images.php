@@ -4,7 +4,7 @@ defined( 'ABSPATH' ) || exit;
 /**
  * T3-AL (sửa lỗi chạy trên Laragon, site ở http://localhost/mammart/ — thư mục con).
  *
- * 1) Liên kết: mẫu HTML của theme dùng ký hiệu mm://home|shop|cart|account, đổi sang địa chỉ thật lúc hiển thị
+ * 1) Liên kết: mẫu HTML của theme dùng ký hiệu mm://..., đổi sang địa chỉ thật lúc hiển thị
  *    (trước đây ghi cứng "/cua-hang/" nên sai khi site nằm trong thư mục con).
  */
 add_filter( 'render_block', function ( $html ) {
@@ -14,6 +14,10 @@ add_filter( 'render_block', function ( $html ) {
 		'mm://shop'    => function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permalink( 'shop' ) : home_url( '/' ),
 		'mm://cart'    => function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permalink( 'cart' ) : home_url( '/' ),
 		'mm://account' => function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permalink( 'myaccount' ) : home_url( '/' ),
+		'mm://about'          => home_url( '/gioi-thieu/' ),
+		'mm://contact'        => home_url( '/lien-he/' ),
+		'mm://shipping-returns' => home_url( '/chinh-sach-giao-hang-doi-tra/' ),
+		'mm://privacy'        => home_url( '/chinh-sach-bao-mat/' ),
 	];
 	return strtr( $html, array_map( 'esc_url', $map ) );
 }, 20 );
