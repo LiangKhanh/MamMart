@@ -7,11 +7,14 @@ Hệ thống **Mầm Mart** áp dụng mô hình **Modular Monolith kết hợp 
 ## 2. Phân tách tầng và ranh giới trách nhiệm
 
 1. **Tầng Trình diễn (Presentation / Theme Layer):**
-   - **Theme con `mammart-ui` (`T3-AL`):** kế thừa `twentytwentyfive`, phụ trách trang chủ, cửa hàng, chi tiết sản phẩm, giỏ hàng, Việt hóa chuỗi giao diện và khung My Account.
+   - **Theme con `mammart-ui` (`T3-AL` + `PR #14`):** kế thừa `twentytwentyfive`, phụ trách trang chủ, cửa hàng, chi tiết sản phẩm, giỏ hàng, Việt hóa chuỗi giao diện và khung My Account.
    - **MU-Plugin `mammart-account-orders.php` (`T3-LI`):** tùy biến màn hình `Đơn hàng của tôi` và `Chi tiết đơn hàng`, tách biệt cột *Trạng thái thanh toán* và *Trạng thái xử lý*, kiểm quyền `view_order` phía máy chủ.
 
-2. **Tầng Nghiệp vụ & Domain Plugins (Application / Domain Layer):**
-   - **`mammart-provinces` (`T3-NL`):** 34 tỉnh/thành Việt Nam, tính phí giao 20.000đ (TP.HCM) / 30.000đ (tỉnh khác), cổng COD & SePay mô phỏng, quản lý trạng thái đơn, trừ/hoàn tồn kho chống lặp, hủy đơn và phát sự kiện hợp đồng (`OrderPlaced`, `PaymentConfirmed`, `OrderCompleted`, `OrderCancelled`).
+2. **Nền tảng Lõi (Core Layer):**
+   - **WordPress 6.x + WooCommerce Core:** cung cấp Hooks/Filters, Store API, `WC_Order` / `WC_Product` CRUD, WP-Cron và phân quyền Roles, làm cầu nối trung gian giữa Tầng Trình diễn và Tầng Nghiệp vụ.
+
+3. **Tầng Nghiệp vụ & Domain Plugins (Application / Domain Layer):**
+   - **`mammart-provinces` (`T3-NL` + `PR #15`):** 34 tỉnh/thành Việt Nam, tính phí giao 20.000đ (TP.HCM) / 30.000đ (tỉnh khác), cổng COD & SePay mô phỏng, quản lý trạng thái đơn, trừ/hoàn tồn kho chống lặp, hủy đơn, hiển thị `Đã hoàn tiền` (`B08`) và phát sự kiện hợp đồng (`OrderPlaced`, `PaymentConfirmed`, `OrderCompleted`, `OrderCancelled`).
    - **`mammart-child-profile` (`T3-YL`):** quản lý hồ sơ bé, giai đoạn phát triển (`Stage`), quy trình duyệt đổi ngày sinh (`dob_version`), consent marketing độc lập và bộ lọc tuổi sản phẩm theo `_mm_age_min` / `_mm_age_max_excl`.
    - **`mammart-recurring` (`T3-LO`):** kiểm tra cờ `_recurring_eligible`, tạo/quản lý kế hoạch nhắc mua (`mammart_lo_plan`) và kỳ (`mammart_lo_period`), quét WP-Cron nhắc T−2 ngày, tạo link quay lại giỏ hàng.
    - **`mammart-marketing` (`T3-PH`):** đọc hồ sơ/consent từ `T3-YL` và coupon/đơn từ WooCommerce ở chế độ **chỉ đọc (`integration-readonly`)**; phần tự cấp coupon và quản lý lượt dùng vẫn giữ nguyên trạng thái `PENDING_POLICY` chờ chốt chính sách.
