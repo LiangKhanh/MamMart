@@ -1,0 +1,6 @@
+200 http://127.0.0.1:18835/mammart/
+200 http://127.0.0.1:18835/mammart/cua-hang/
+200 http://127.0.0.1:18835/mammart/product/ta-dan-mam-mart-natural/
+200 http://127.0.0.1:18835/mammart/gio-hang/
+302 http://127.0.0.1:18835/mammart/thanh-toan/ http://127.0.0.1:18835/mammart/tai-khoan/?redirect_to=http%3A%2F%2F127.0.0.1%3A18835%2Fmammart%2Fthanh-toan%2F
+302 http://127.0.0.1:18835/mammart/wp-admin/index.php http://127.0.0.1:18835/mammart/wp-login.php?redirect_to=http%3A%2F%2F127.0.0.1%3A18835%2Fmammart%2Fwp-admin%2Findex.php&reauth=1
