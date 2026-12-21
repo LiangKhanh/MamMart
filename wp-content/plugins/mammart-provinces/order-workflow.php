@@ -648,7 +648,23 @@ add_action( 'woocommerce_order_details_after_order_table', function ( $order ) {
     }
 
     $pm_norm            = function_exists( 'mammart_normalize_payment_method' ) ? mammart_normalize_payment_method( $order->get_payment_method() ) : $order->get_payment_method();
-    $pay_status         = mammart_order_payment_status( $order );
+    $pm_labels          = array(
+        'cod'           => 'Thanh toán khi nhận hàng (COD)',
+        'sepay'         => 'Chuyển khoản ngân hàng (SePay)',
+        'mammart_sepay' => 'Chuyển khoản ngân hàng (SePay)',
+    );
+    $pm_display         = $pm_labels[ $pm_norm ] ?? ( $order->get_payment_method_title() ?: $pm_norm );
+    $pay_status_raw     = mammart_order_payment_status( $order );
+    $pay_status_labels  = array(
+        'Paid'           => 'Đã thanh toán',
+        'Unpaid'         => 'Chưa thanh toán',
+        'Unpaid_Partial' => 'Thanh toán thiếu',
+        'Refund_Pending' => 'Chờ hoàn tiền',
+        'Refunded'       => 'Đã hoàn tiền',
+    );
+    $pay_status         = function_exists( 'mammart_account_order_payment_status' )
+        ? mammart_account_order_payment_status( $order )
+        : ( $pay_status_labels[ $pay_status_raw ] ?? $pay_status_raw );
     $packing_started_at = $order->get_meta( '_mammart_packing_started_at' );
     $completed_at       = $order->get_meta( '_mammart_completed_at' );
     $cancelled_at       = $order->get_meta( '_mammart_cancelled_at' );
@@ -659,11 +675,15 @@ add_action( 'woocommerce_order_details_after_order_table', function ( $order ) {
     echo '<h3 style="margin-top:0; margin-bottom:10px;">Thông tin xử lý & Thanh toán đơn hàng</h3>';
     echo '<ul style="margin:0; padding-left:18px; line-height:1.7;">';
     // B08: đơn đã ghi nhận hoàn thủ công vẫn giữ status refund-pending, nên hiển thị theo mốc hoàn tiền.
-    $status_label = ( $refunded_at && $order->has_status( 'refund-pending' ) )
-        ? 'Đã hoàn tiền'
-        : wc_get_order_status_name( $order->get_status() );
+    if ( $refunded_at && $order->has_status( 'refund-pending' ) ) {
+        $status_label = 'Đã hoàn tiền';
+    } elseif ( function_exists( 'mammart_account_order_fulfillment_status' ) ) {
+        $status_label = mammart_account_order_fulfillment_status( $order );
+    } else {
+        $status_label = wc_get_order_status_name( $order->get_status() );
+    }
     echo '<li><strong>Trạng thái đơn hàng:</strong> ' . esc_html( $status_label ) . '</li>';
-    echo '<li><strong>Phương thức thanh toán:</strong> <code>' . esc_html( $pm_norm ) . '</code> — Trạng thái thanh toán: <strong>' . esc_html( $pay_status ) . '</strong></li>';
+    echo '<li><strong>Phương thức thanh toán:</strong> ' . esc_html( $pm_display ) . ' — Trạng thái thanh toán: <strong>' . esc_html( $pay_status ) . '</strong></li>';
     echo '<li><strong>Thời điểm bắt đầu đóng gói:</strong> ' . ( $packing_started_at ? '<code>' . esc_html( $packing_started_at ) . '</code>' : '<em>Chưa bắt đầu đóng gói</em>' ) . '</li>';
     if ( $completed_at ) {
         echo '<li><strong>Thời điểm hoàn thành:</strong> <code>' . esc_html( $completed_at ) . '</code></li>';
