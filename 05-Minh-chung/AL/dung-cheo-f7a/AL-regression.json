@@ -1,0 +1,120 @@
+[
+  {
+    "case": "AL-C01",
+    "width": 1366,
+    "height": 900,
+    "sha": "90daf33aa8a37898647c6313041870d4986d14f8",
+    "qty": 2,
+    "result": "PASS",
+    "shots": [
+      "AL-C01-1366-1-gio.png",
+      "AL-C01-1366-2-dang-nhap.png",
+      "AL-C01-1366-3-checkout.png"
+    ],
+    "before": [
+      {
+        "id": 1625,
+        "sku": "MM-TA-DAN-1",
+        "quantity": 2
+      }
+    ],
+    "login_path": "/mammart/tai-khoan/",
+    "after": [
+      {
+        "id": 1625,
+        "sku": "MM-TA-DAN-1",
+        "quantity": 2
+      }
+    ],
+    "checkout_path": "/mammart/thanh-toan/",
+    "checkout_item": "22 sản phẩmTã dán Mầm Mart Natural189.000 ₫Size: NB (dưới 5kg)Total price for 2 Tã dán Mầm Mart Natural item: 378.000 ₫378.000 ₫"
+  },
+  {
+    "case": "AL-C02",
+    "width": 1366,
+    "height": 900,
+    "sha": "90daf33aa8a37898647c6313041870d4986d14f8",
+    "qty": 1,
+    "result": "PASS",
+    "shots": [
+      "AL-C02-1366-1-bi-chuyen.png",
+      "AL-C02-1366-2-ve-checkout.png"
+    ],
+    "before": [
+      {
+        "id": 1625,
+        "sku": "MM-TA-DAN-1",
+        "quantity": 1
+      }
+    ],
+    "login_path": "/mammart/tai-khoan/",
+    "after": [
+      {
+        "id": 1625,
+        "sku": "MM-TA-DAN-1",
+        "quantity": 1
+      }
+    ],
+    "checkout_path": "/mammart/thanh-toan/",
+    "checkout_item": "11 sản phẩmTã dán Mầm Mart Natural189.000 ₫Size: NB (dưới 5kg)Total price for 1 Tã dán Mầm Mart Natural item: 189.000 ₫189.000 ₫"
+  },
+  {
+    "case": "AL-C01",
+    "width": 390,
+    "height": 844,
+    "sha": "90daf33aa8a37898647c6313041870d4986d14f8",
+    "qty": 2,
+    "result": "PASS",
+    "shots": [
+      "AL-C01-390-1-gio.png",
+      "AL-C01-390-2-dang-nhap.png",
+      "AL-C01-390-3-checkout.png"
+    ],
+    "before": [
+      {
+        "id": 1625,
+        "sku": "MM-TA-DAN-1",
+        "quantity": 2
+      }
+    ],
+    "login_path": "/mammart/tai-khoan/",
+    "after": [
+      {
+        "id": 1625,
+        "sku": "MM-TA-DAN-1",
+        "quantity": 2
+      }
+    ],
+    "checkout_path": "/mammart/thanh-toan/",
+    "checkout_item": "22 sản phẩmTã dán Mầm Mart Natural189.000 ₫Size: NB (dưới 5kg)Total price for 2 Tã dán Mầm Mart Natural item: 378.000 ₫378.000 ₫"
+  },
+  {
+    "case": "AL-C02",
+    "width": 390,
+    "height": 844,
+    "sha": "90daf33aa8a37898647c6313041870d4986d14f8",
+    "qty": 1,
+    "result": "PASS",
+    "shots": [
+      "AL-C02-390-1-bi-chuyen.png",
+      "AL-C02-390-2-ve-checkout.png"
+    ],
+    "before": [
+      {
+        "id": 1625,
+        "sku": "MM-TA-DAN-1",
+        "quantity": 1
+      }
+    ],
+    "login_path": "/mammart/tai-khoan/",
+    "after": [
+      {
+        "id": 1625,
+        "sku": "MM-TA-DAN-1",
+        "quantity": 1
+      }
+    ],
+    "checkout_path": "/mammart/thanh-toan/",
+    "checkout_item": "11 sản phẩmTã dán Mầm Mart Natural189.000 ₫Size: NB (dưới 5kg)Total price for 1 Tã dán Mầm Mart Natural item: 189.000 ₫189.000 ₫"
+  }
+]

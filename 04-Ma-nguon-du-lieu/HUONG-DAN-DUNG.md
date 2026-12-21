@@ -1,76 +1,79 @@
-# Hướng dẫn Dựng chéo Hệ thống Mầm Mart trên Laragon (`T4-KH` / `KH-02`)
+# Dựng chéo Mầm Mart trên Windows
 
-Tài liệu này giúp các thành viên (như Ái Linh `AL` hoặc người kiểm thử chéo) dựng lại từ đầu website **Mầm Mart** đúng phiên bản ứng viên **`feat/T4-KH-rc`** (nền Tuần 3 `4ef81def`) trên máy Windows cài Laragon.
+Dùng cho Laragon hoặc WampServer với Apache 2.4 và PHP 8.3. Chọn một thư mục mới có URL dạng `http://localhost/mammart/` và một database thử trống. Thư mục và DB của lượt dựng chéo tách riêng khỏi mọi site đang dùng.
 
----
+## 1. Chọn ZIP và SQL
 
-## 1. Yêu cầu môi trường
-- **Laragon Full** (Apache `2.4` bật `mod_rewrite`, PHP `8.1+` — đã kiểm thử trên PHP `8.3.30`, MySQL `8.4.x` hoặc MariaDB tương đương).
-- **Database:** tạo database thử riêng có tên **khác `mammart_db`** (ví dụ **`mammart_kh_review_test`**), collation `utf8mb4_unicode_520_ci` (hoặc `utf8mb4_unicode_ci`), **tiền tố bảng `wp_`**. *(Lưu ý: script `SQL/T3-KH_recurring_eligible_patch.sql` cố ý **chặn `DATABASE() = 'mammart_db'`** để bảo vệ DB gốc, nên phải dùng tên DB thử khác khi chạy patch SQL.)*
+Mở [manifest gói](GOI-DUNG-CHEO-AL.md) để đối chiếu SHA và checksum. Giải nén `MamMart-source.zip` sao cho `wp-load.php` nằm ngay trong `<DocumentRoot>\mammart`. Lấy riêng `SQL/mammart_T4_rc_backup.sql` từ repo tại mốc ghi trong manifest. Đặt tệp SQL bên ngoài thư mục được Apache phục vụ.
 
----
+## 2. Tạo và chọn database trước khi nhập
 
-## 2. Giải nén mã nguồn & cấu hình `wp-config.php`
-1. Giải nén `04-Ma-nguon-du-lieu/MamMart-source.zip` vào thư mục `www` của Laragon (ví dụ: `C:\laragon\www\MamMart` hoặc `D:\ProgramFiles\laragon\www\MamMart`).
-   *(Hoặc clone từ GitHub và checkout nhánh `feat/T4-KH-rc`.)*
-2. Tạo file `wp-config.php` tại thư mục gốc (sao chép từ `wp-config-sample.php`), kiểm tra đúng thông số kết nối tới DB thử (ví dụ `mammart_kh_review_test`) và tiền tố bảng:
-   ```php
-   define( 'DB_NAME', 'mammart_kh_review_test' );
-   define( 'DB_USER', 'root' );
-   define( 'DB_PASSWORD', '' );
-   define( 'DB_HOST', 'localhost' );
-   $table_prefix = 'wp_';
-   ```
-3. Kiểm tra `.htaccess` tại thư mục gốc có khối `mod_rewrite` cho `/mammart/`:
-   ```apache
-   <IfModule mod_rewrite.c>
-   RewriteEngine On
-   RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
-   RewriteBase /mammart/
-   RewriteRule ^index\.php$ - [L]
-   RewriteCond %{REQUEST_FILENAME} !-f
-   RewriteCond %{REQUEST_FILENAME} !-d
-   RewriteRule . /mammart/index.php [L]
-   </IfModule>
-   ```
+Trong HeidiSQL, tạo database mới, mở database đó và chạy `SELECT DATABASE();` để thấy tên đúng. Sau đó vào **File → Run SQL file**. Dump bàn giao không tự chọn DB.
 
----
+Hoặc chạy hai lệnh sau trong **Command Prompt (CMD)**. Thay tên DB, cổng và đường dẫn cho máy của bạn. `-p` giữ mật khẩu kết nối ngoài lệnh và lịch sử.
 
-## 3. Khởi tạo cơ sở dữ liệu thử
-1. Mở **HeidiSQL** (nút **Database** trên Laragon) → tạo database mới tên **`mammart_kh_review_test`** (tránh đặt `mammart_db` nếu bạn muốn chạy patch SQL ở bước dưới).
-2. Nạp file backup SQL sạch `SQL/mammart_T4_rc_backup.sql` (đã rà sạch email thật, session và đơn rác) bằng **File → Run SQL file...** để có ngay 547 sản phẩm, bảng `wp_mm_*` và cấu hình vùng giao hàng.
-3. *(Trường hợp dựng từ bản DB cũ/trống đã cài WooCommerce):*
-   - Import danh mục 511 sản phẩm từ `04-Ma-nguon-du-lieu/catalog-demo.csv` qua **WP Admin → Products → All Products → Import**.
-   - Trong client MySQL/HeidiSQL đã chọn DB **`mammart_kh_review_test`** (`DATABASE() <> 'mammart_db'`), chạy đúng 2 lệnh sau trong **cùng 1 phiên** để đồng bộ cờ nhắc mua (`_recurring_eligible`):
-     ```sql
-     SET @mammart_kh_test_db = 'mammart_kh_review_test';
-     SOURCE SQL/T3-KH_recurring_eligible_patch.sql;
-     ```
-     Kiểm tra cột `t3_kh_patch_status` trả về **`APPLIED`** (`7321000000002 = 0`, `MM-DEMO-KU-100 = 1`). *(Nếu chạy trên `mammart_db` hoặc thiếu `@mammart_kh_test_db`, patch sẽ tự chặn và trả **`SKIPPED`**.)*
+```cmd
+mariadb --host=127.0.0.1 --port=3306 --user=root -p --execute="CREATE DATABASE mammart_kh_review_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+mariadb --host=127.0.0.1 --port=3306 --user=root -p --default-character-set=utf8mb4 --database=mammart_kh_review_test < "C:\du-lieu-thu\mammart_T4_rc_backup.sql"
+```
 
----
+Có thể thay `mariadb` bằng `mysql` đi kèm Laragon. Nếu CMD trả lỗi 1046, kiểm tra lại tham số `--database` hoặc ô database đang chọn trong HeidiSQL. Dùng tiền tố bảng `wp_` của dump. Ví dụ DB thử trong tài liệu là `mammart_kh_review_test`. [MariaDB CLI](https://mariadb.com/docs/server/clients-and-utilities/mariadb-client/mariadb-command-line-client)
 
-## 4. Kích hoạt cấu hình giao diện, plugin & dữ liệu thử
-1. Chạy script cấu hình nền của `T2-AL` bằng PHP CLI:
-   ```powershell
-   php Docs\T2-AL\setup_t2al.php
-   ```
-   *(Tự động bật theme `mammart-ui`, tiền tệ VND, slug `/cua-hang/`, `/gio-hang/`, `/thanh-toan/`, `/tai-khoan/`, bắt buộc đăng nhập khi thanh toán.)*
-2. Đăng nhập **WP Admin** (`http://localhost/mammart/wp-admin`):
-   - **Plugins → Installed Plugins:** đảm bảo 5 plugin đang bật: `WooCommerce`, `Mầm Mart - Tỉnh/Thành Việt Nam` (`mammart-provinces`), `MamMart Child Profile` (`mammart-child-profile`), `Mầm Mart Recurring Reminder Sandbox` (`mammart-recurring`), `Mầm Mart Marketing Sandbox` (`mammart-marketing`). *(Mu-plugin `wp-content/mu-plugins/mammart-account-orders.php` tự nạp.)*
-   - **Cài đặt → Đường dẫn tĩnh:** chọn `/%postname%/` và bấm **Lưu thay đổi**.
-   - **Công cụ → MM nhập nhãn tuổi:** bấm **Nhập nhãn** để nạp `Data/sample_age_labels.csv`.
-   - **WooCommerce → Cài đặt → Giao hàng:** đảm bảo chỉ có 2 vùng theo thứ tự: `TP. Hồ Chí Minh` (`20.000đ`) nằm trên `Các tỉnh thành khác (Việt Nam)` (`30.000đ`).
-   - **WooCommerce → Cài đặt → Thanh toán:** bật `COD` và `SePay (mammart_sepay)`.
+## 3. Cấu hình WordPress và Apache
 
----
+Tạo `wp-config.php` từ `wp-config-sample.php` trong thư mục WordPress. Điền DB thử, thông tin kết nối của máy và salt mới. Đặt các dòng sau trước dòng nạp `wp-settings.php`. Dùng URL local thực tế, gồm cả cổng nếu có.
 
-## 5. Kiểm tra nhanh sau khi dựng
-1. Mở `http://localhost/mammart/` → kiểm tra Trang chủ, Cửa hàng (`/cua-hang/`), Lọc tuổi (`/cua-hang/?mm_age=8`).
-2. Đăng nhập thử bằng tài khoản Customer (`khach_a` / `khach_b`, nếu dựng mới cần tạo 2 tài khoản role `Customer`), kiểm tra **Hồ sơ bé**, **Giỏ hàng → Thanh toán → Đơn hàng của tôi**.
-3. Chạy kiểm thử CLI nhanh:
-   ```powershell
-   php wp-content/plugins/mammart-child-profile/tests/verify_calendar.php
-   php wp-content/plugins/mammart-recurring/bin/test-t37-reminder.php
-   php wp-content/plugins/mammart-marketing/tests/t3/run.php
-   ```
+```php
+define( 'WP_ENVIRONMENT_TYPE', 'local' );
+define( 'WP_HOME', 'http://localhost/mammart' );
+define( 'WP_SITEURL', 'http://localhost/mammart' );
+$table_prefix = 'wp_';
+```
+
+Các hằng URL ghi đè URL cũ của dump trong môi trường dựng. Đặt `DB_NAME` đúng tên DB thử đã chọn. Các tập tin chứa tài khoản và cấu hình kết nối giữ ngoài Git. [WordPress wp-config](https://developer.wordpress.org/advanced-administration/wordpress/wp-config/)
+
+Bật `mod_rewrite` và cho Apache đọc `.htaccess` trong thư mục site. Trong Laragon có thể bật module trong menu Apache. Cấu hình thư mục tương đương như sau, với đường dẫn thực của bạn.
+
+```apache
+<Directory "C:/laragon/www/mammart">
+    Options FollowSymLinks
+    AllowOverride FileInfo
+    Require local
+</Directory>
+```
+
+Trong thư mục WordPress, dùng khối WordPress từ [mammart-subfolder.htaccess](mammart-subfolder.htaccess) cho URL `/mammart/`. Nếu `.htaccess` đã có quy tắc riêng, thay đúng khối giữa hai marker WordPress. Kiểm hai dòng `RewriteBase /mammart/` và `RewriteRule . /mammart/index.php [L]`. Sau khi chạy bước 4, vào **Cài đặt → Đường dẫn tĩnh**, lưu `/%postname%/` và mở một URL sản phẩm thật để kiểm rewrite. Trang chủ HTTP 200 mới xác nhận truy cập được site, cần thêm ca permalink sản phẩm. [Apache .htaccess](https://httpd.apache.org/docs/current/en/rewrite/htaccess.html)
+
+## 4. Chuẩn bị fixture và tài khoản local
+
+Mở PowerShell trong thư mục có `wp-load.php`. Đặt biến theo DB thử đã dựng, trong chính cửa sổ chạy các lệnh. Guard của các script kiểm cả `MAMMART_TEST_DATABASE = DB_NAME` và môi trường local/development.
+
+```powershell
+$env:MAMMART_TEST_DATABASE = 'mammart_kh_review_test'
+php Docs/T2-AL/setup_t2al.php
+php 04-Ma-nguon-du-lieu/al-qa.php kiem-nb
+```
+
+Nếu thiếu SKU/biến thể trên DB vừa nạp từ dump, chạy seed rồi kiểm lại.
+
+```powershell
+php Docs/T2-AL/seed_test_products.php
+php 04-Ma-nguon-du-lieu/al-qa.php kiem-nb
+```
+
+Đầu ra cần có SKU con `MM-TA-DAN-1`, thuộc tính **NB (dưới 5kg)**, liên kết sản phẩm cha `MM-TA-DAN` và tồn ít nhất 2. Seed bỏ qua SKU cha đã tồn tại. Nếu fixture cha từng được sửa dở và thiếu riêng NB, tạo lại DB thử sạch từ dump và seed lại, tránh tạo SKU trùng.
+
+Đặt lại mật khẩu admin và tạo hai khách thử tại chỗ bằng lệnh sau. Terminal hiện mật khẩu mới cho lượt dựng này. Giữ chúng riêng, tắt thu log khi chạy lệnh, tránh chụp màn hình terminal và đưa giá trị vào Git hoặc hồ sơ QA.
+
+```powershell
+php 04-Ma-nguon-du-lieu/al-qa.php tai-khoan
+```
+
+Dùng `admin` ở `/mammart/wp-admin/` và `khach_a`, `khach_b` tại `/mammart/tai-khoan/`. Script dùng địa chỉ mẫu `example.invalid`. Trên môi trường khác, có thể đổi admin qua công cụ quản trị đang có quyền và tạo người dùng role **Customer** trong **Users → Add New**. Dùng dữ liệu demo, không phát email hoặc thanh toán thật.
+
+## 5. Kiểm nhanh và hai ca AL
+
+- Mở trang chủ, `/cua-hang/`, permalink sản phẩm NB, `/gio-hang/` và checkout ở phiên riêng. Xem trạng thái các plugin WooCommerce, Tỉnh/Thành, Child Profile, Recurring, Marketing và theme Mầm Mart UI.
+- **AL-C01** ở 1366 và 390 px. Chọn NB ×2, mở giỏ, đăng nhập từ giỏ và xác nhận tự quay về checkout với cùng ID biến thể và số lượng.
+- **AL-C02** ở phiên chưa đăng nhập có giỏ NB. Mở thẳng `/mammart/thanh-toan/`, xác nhận chuyển đến tài khoản rồi quay lại checkout sau đăng nhập. Tách bằng chứng Playwright riêng với biên bản người dùng thật.
+- Với ca kiểm toàn bộ nhóm ở DB thử, kiểm thêm lọc tuổi, hai vùng giao hàng HCM và Việt Nam, COD và SePay mô phỏng. Khi tạo catalog qua CSV thay vì khôi phục dump, chạy patch SQL KH bằng tên DB thử đã xác nhận và kiểm kết quả `APPLIED`. Chạy ba phép thử plugin theo hồ sơ tích hợp nếu phạm vi yêu cầu. Giữ log của các ca này riêng với AL-C01 và AL-C02.
