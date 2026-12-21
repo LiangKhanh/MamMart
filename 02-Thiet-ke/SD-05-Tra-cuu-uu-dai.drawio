@@ -1,0 +1,250 @@
+<mxfile host="app.diagrams.net" agent="5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/109.0.0.0 Safari/537.36">
+  <diagram id="2YBvvXClWsGukQMizWep" name="Page-1">
+    <mxGraphModel dx="2297" dy="2062" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1100" pageHeight="850" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="jBmOul4I5hM4paaBwm68-15" parent="1" style="shape=umlFrame;whiteSpace=wrap;html=1;pointerEvents=0;dashed=1;" value="alt" vertex="1">
+          <mxGeometry height="680" width="1220" x="10" y="240" as="geometry" />
+        </mxCell>
+        <mxCell id="aM9ryv3xv72pqoxQDRHE-1" parent="1" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;dropTarget=0;collapsible=0;recursiveResize=0;outlineConnect=0;portConstraint=eastwest;newEdgeStyle={&quot;edgeStyle&quot;:&quot;sequenceEdgeStyle&quot;,&quot;libavoidRouting&quot;:0,&quot;curved&quot;:0,&quot;rounded&quot;:0};" value="&lt;code dir=&quot;ltr&quot;&gt;Admin / Nhân viên&lt;/code&gt;" vertex="1">
+          <mxGeometry height="900" width="100" x="40" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="aM9ryv3xv72pqoxQDRHE-2" parent="aM9ryv3xv72pqoxQDRHE-1" style="html=1;points=[[0,0,0,0,5],[0,1,0,0,-5],[1,0,0,0,5],[1,1,0,0,-5]];perimeter=orthogonalPerimeter;outlineConnect=0;targetShapes=umlLifeline;portConstraint=eastwest;newEdgeStyle={&quot;edgeStyle&quot;:&quot;sequenceEdgeStyle&quot;,&quot;libavoidRouting&quot;:0,&quot;curved&quot;:0,&quot;rounded&quot;:0};" value="" vertex="1">
+          <mxGeometry height="240" width="10" x="45" y="70" as="geometry" />
+        </mxCell>
+        <mxCell id="aM9ryv3xv72pqoxQDRHE-5" parent="1" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;dropTarget=0;collapsible=0;recursiveResize=0;outlineConnect=0;portConstraint=eastwest;newEdgeStyle={&quot;edgeStyle&quot;:&quot;sequenceEdgeStyle&quot;,&quot;libavoidRouting&quot;:0,&quot;curved&quot;:0,&quot;rounded&quot;:0};" value="&lt;code dir=&quot;ltr&quot;&gt;ReadOnlyPage&lt;/code&gt;" vertex="1">
+          <mxGeometry height="900" width="100" x="340" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="aM9ryv3xv72pqoxQDRHE-6" parent="aM9ryv3xv72pqoxQDRHE-5" style="html=1;points=[[0,0,0,0,5],[0,1,0,0,-5],[1,0,0,0,5],[1,1,0,0,-5]];perimeter=orthogonalPerimeter;outlineConnect=0;targetShapes=umlLifeline;portConstraint=eastwest;newEdgeStyle={&quot;edgeStyle&quot;:&quot;sequenceEdgeStyle&quot;,&quot;libavoidRouting&quot;:0,&quot;curved&quot;:0,&quot;rounded&quot;:0};" value="" vertex="1">
+          <mxGeometry height="780" width="10" x="45" y="80" as="geometry" />
+        </mxCell>
+        <mxCell id="jBmOul4I5hM4paaBwm68-13" edge="1" parent="aM9ryv3xv72pqoxQDRHE-5" source="aM9ryv3xv72pqoxQDRHE-6" style="html=1;verticalAlign=bottom;endArrow=block;edgeStyle=sequenceEdgeStyle;libavoidRouting=0;curved=0;rounded=0;" target="aM9ryv3xv72pqoxQDRHE-6" value="&lt;code dir=&quot;ltr&quot;&gt;1.1: Kiểm tra&lt;/code&gt;&lt;div&gt;&lt;code dir=&quot;ltr&quot;&gt;&amp;nbsp;manage_options &amp;amp; nonce&lt;/code&gt;&lt;/div&gt;">
+          <mxGeometry relative="1" x="0.375" y="-80" as="geometry">
+            <mxPoint x="80" y="80" as="offset" />
+            <Array as="points">
+              <mxPoint x="80" y="99.99999999999977" />
+              <mxPoint x="80" y="130" />
+            </Array>
+            <mxPoint x="-235" y="130" as="sourcePoint" />
+            <mxPoint x="55" y="130" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="jBmOul4I5hM4paaBwm68-38" edge="1" parent="aM9ryv3xv72pqoxQDRHE-5" style="html=1;verticalAlign=bottom;endArrow=block;edgeStyle=sequenceEdgeStyle;libavoidRouting=0;curved=0;rounded=0;" value="&lt;code dir=&quot;ltr&quot;&gt;1.6: Eligibility::evaluate()&lt;/code&gt;">
+          <mxGeometry relative="1" x="0.125" y="90" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="80" y="549.9999999999998" />
+              <mxPoint x="80" y="580" />
+            </Array>
+            <mxPoint x="55" y="550" as="sourcePoint" />
+            <mxPoint x="55" y="580" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="aM9ryv3xv72pqoxQDRHE-7" edge="1" parent="1" source="aM9ryv3xv72pqoxQDRHE-2" style="html=1;verticalAlign=bottom;endArrow=block;edgeStyle=sequenceEdgeStyle;libavoidRouting=0;curved=0;rounded=0;" target="aM9ryv3xv72pqoxQDRHE-6" value="&lt;code dir=&quot;ltr&quot;&gt;1: POST Đọc dữ liệu thử&lt;/code&gt;&lt;div&gt;&lt;code dir=&quot;ltr&quot;&gt;&amp;nbsp;(customer_id, baby_id, order_id + nonce)&lt;/code&gt;&lt;/div&gt;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="180" y="120" />
+            </Array>
+            <mxPoint x="195" y="130" as="sourcePoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="aM9ryv3xv72pqoxQDRHE-8" edge="1" parent="1" source="aM9ryv3xv72pqoxQDRHE-6" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;endSize=8;edgeStyle=sequenceEdgeStyle;libavoidRouting=0;curved=0;rounded=0;" target="aM9ryv3xv72pqoxQDRHE-1" value="&lt;code dir=&quot;ltr&quot;&gt;2: Hiển thị JSON chẩn đoán&lt;/code&gt;&lt;div&gt;&lt;code dir=&quot;ltr&quot;&gt;&amp;nbsp;READ ONLY (esc_html)&lt;/code&gt;&lt;/div&gt;">
+          <mxGeometry relative="1" x="0.1168" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="239.5" y="890" />
+            </Array>
+            <mxPoint x="190.5" y="415" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="jBmOul4I5hM4paaBwm68-3" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;labelPerimeter=1;" value="" vertex="1">
+          <mxGeometry height="60" width="35" x="72.5" y="-30" as="geometry" />
+        </mxCell>
+        <mxCell id="jBmOul4I5hM4paaBwm68-5" parent="1" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;dropTarget=0;collapsible=0;recursiveResize=0;outlineConnect=0;portConstraint=eastwest;newEdgeStyle={&quot;edgeStyle&quot;:&quot;sequenceEdgeStyle&quot;,&quot;libavoidRouting&quot;:0,&quot;curved&quot;:0,&quot;rounded&quot;:0};" value="&lt;code dir=&quot;ltr&quot;&gt;Config &amp;amp; Policy&lt;/code&gt;" vertex="1">
+          <mxGeometry height="900" width="100" x="600" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="jBmOul4I5hM4paaBwm68-6" parent="jBmOul4I5hM4paaBwm68-5" style="html=1;points=[[0,0,0,0,5],[0,1,0,0,-5],[1,0,0,0,5],[1,1,0,0,-5]];perimeter=orthogonalPerimeter;outlineConnect=0;targetShapes=umlLifeline;portConstraint=eastwest;newEdgeStyle={&quot;edgeStyle&quot;:&quot;sequenceEdgeStyle&quot;,&quot;libavoidRouting&quot;:0,&quot;curved&quot;:0,&quot;rounded&quot;:0};" value="" vertex="1">
+          <mxGeometry height="70" width="10" x="45" y="290" as="geometry" />
+        </mxCell>
+        <mxCell id="jBmOul4I5hM4paaBwm68-7" parent="1" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;dropTarget=0;collapsible=0;recursiveResize=0;outlineConnect=0;portConstraint=eastwest;newEdgeStyle={&quot;edgeStyle&quot;:&quot;sequenceEdgeStyle&quot;,&quot;libavoidRouting&quot;:0,&quot;curved&quot;:0,&quot;rounded&quot;:0};" value="&lt;code dir=&quot;ltr&quot;&gt;YlProfileAdapter&lt;/code&gt;" vertex="1">
+          <mxGeometry height="900" width="130" x="820" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="jBmOul4I5hM4paaBwm68-8" parent="jBmOul4I5hM4paaBwm68-7" style="html=1;points=[[0,0,0,0,5],[0,1,0,0,-5],[1,0,0,0,5],[1,1,0,0,-5]];perimeter=orthogonalPerimeter;outlineConnect=0;targetShapes=umlLifeline;portConstraint=eastwest;newEdgeStyle={&quot;edgeStyle&quot;:&quot;sequenceEdgeStyle&quot;,&quot;libavoidRouting&quot;:0,&quot;curved&quot;:0,&quot;rounded&quot;:0};" value="" vertex="1">
+          <mxGeometry height="185" width="10" x="60" y="375" as="geometry" />
+        </mxCell>
+        <mxCell id="jBmOul4I5hM4paaBwm68-9" parent="1" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;dropTarget=0;collapsible=0;recursiveResize=0;outlineConnect=0;portConstraint=eastwest;newEdgeStyle={&quot;edgeStyle&quot;:&quot;sequenceEdgeStyle&quot;,&quot;libavoidRouting&quot;:0,&quot;curved&quot;:0,&quot;rounded&quot;:0};" value="&lt;code dir=&quot;ltr&quot;&gt;WooOrderAdapter&lt;/code&gt;" vertex="1">
+          <mxGeometry height="900" width="110" x="1110" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="jBmOul4I5hM4paaBwm68-10" parent="jBmOul4I5hM4paaBwm68-9" style="html=1;points=[[0,0,0,0,5],[0,1,0,0,-5],[1,0,0,0,5],[1,1,0,0,-5]];perimeter=orthogonalPerimeter;outlineConnect=0;targetShapes=umlLifeline;portConstraint=eastwest;newEdgeStyle={&quot;edgeStyle&quot;:&quot;sequenceEdgeStyle&quot;,&quot;libavoidRouting&quot;:0,&quot;curved&quot;:0,&quot;rounded&quot;:0};" value="" vertex="1">
+          <mxGeometry height="150" width="10" x="50" y="650" as="geometry" />
+        </mxCell>
+        <mxCell id="jBmOul4I5hM4paaBwm68-16" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="&lt;code dir=&quot;ltr&quot; style=&quot;&quot;&gt;&lt;b&gt;[Sai quyền / Thiếu nonce]&lt;/b&gt;&lt;/code&gt;" vertex="1">
+          <mxGeometry height="30" width="180" x="420" y="240" as="geometry" />
+        </mxCell>
+        <mxCell id="jBmOul4I5hM4paaBwm68-17" edge="1" parent="1" source="aM9ryv3xv72pqoxQDRHE-6" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;endSize=8;edgeStyle=sequenceEdgeStyle;libavoidRouting=0;curved=0;rounded=0;dashPattern=12 12;" value="">
+          <mxGeometry relative="1" x="-0.0345" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="240" y="280" />
+            </Array>
+            <mxPoint x="395" y="280" as="sourcePoint" />
+            <mxPoint x="95" y="280" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="jBmOul4I5hM4paaBwm68-18" connectable="0" parent="jBmOul4I5hM4paaBwm68-17" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;" value="&lt;code dir=&quot;ltr&quot; style=&quot;&quot;&gt;1.2a: HTTP 403 Forbidden (dừng)&lt;/code&gt;" vertex="1">
+          <mxGeometry relative="1" x="0.2414" y="-2" as="geometry">
+            <mxPoint x="25" y="-13" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="jBmOul4I5hM4paaBwm68-22" edge="1" parent="1" style="endArrow=none;html=1;rounded=0;fontSize=12;defaultLabelBackgroundColor=page;labelPadding=0 4;startSize=8;endSize=8;curved=1;dashed=1;exitX=0;exitY=0.256;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.999;entryY=0.07;entryDx=0;entryDy=0;entryPerimeter=0;" target="jBmOul4I5hM4paaBwm68-15" value="">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="10" y="290.00000000000017" as="sourcePoint" />
+            <mxPoint x="1240" y="290" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="jBmOul4I5hM4paaBwm68-23" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="&lt;code dir=&quot;ltr&quot; style=&quot;&quot;&gt;&lt;b&gt;[Đúng quyền]&lt;/b&gt;&lt;/code&gt;" vertex="1">
+          <mxGeometry height="30" width="180" x="415" y="290" as="geometry" />
+        </mxCell>
+        <mxCell id="jBmOul4I5hM4paaBwm68-24" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=block;edgeStyle=sequenceEdgeStyle;libavoidRouting=0;curved=0;rounded=0;" target="jBmOul4I5hM4paaBwm68-6" value="&lt;code dir=&quot;ltr&quot;&gt;1.2b: Nạp config, Policy::readiness()&lt;/code&gt;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="522.5" y="340" />
+            </Array>
+            <mxPoint x="395" y="340" as="sourcePoint" />
+            <mxPoint x="685" y="340" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="jBmOul4I5hM4paaBwm68-25" edge="1" parent="1" source="jBmOul4I5hM4paaBwm68-6" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;endSize=8;edgeStyle=sequenceEdgeStyle;libavoidRouting=0;curved=0;rounded=0;dashPattern=12 12;" value="">
+          <mxGeometry relative="1" x="-0.2" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="520" y="390" />
+            </Array>
+            <mxPoint x="685" y="390" as="sourcePoint" />
+            <mxPoint x="395" y="390" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="jBmOul4I5hM4paaBwm68-26" connectable="0" parent="jBmOul4I5hM4paaBwm68-25" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;" value="&lt;code dir=&quot;ltr&quot;&gt;1.3: readiness = PENDING_POLICY&lt;/code&gt;" vertex="1">
+          <mxGeometry relative="1" x="0.12" y="-2" as="geometry">
+            <mxPoint x="25" y="-13" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="jBmOul4I5hM4paaBwm68-29" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=block;edgeStyle=sequenceEdgeStyle;libavoidRouting=0;curved=0;rounded=0;" target="jBmOul4I5hM4paaBwm68-8" value="&lt;code dir=&quot;ltr&quot;&gt;1.4: read(customer, baby) - mm_cp_children, consent&lt;/code&gt;">
+          <mxGeometry relative="1" x="-0.0639" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="639.75" y="440" />
+            </Array>
+            <mxPoint x="395" y="440" as="sourcePoint" />
+            <mxPoint x="645" y="440" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="jBmOul4I5hM4paaBwm68-30" parent="1" style="shape=umlFrame;whiteSpace=wrap;html=1;pointerEvents=0;dashed=1;" value="alt" vertex="1">
+          <mxGeometry height="130" width="900" x="300" y="720" as="geometry" />
+        </mxCell>
+        <mxCell id="jBmOul4I5hM4paaBwm68-31" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="&lt;strong&gt;&lt;code dir=&quot;ltr&quot;&gt;[Bé không thuộc khách hàng]&lt;/code&gt;&lt;/strong&gt;" vertex="1">
+          <mxGeometry height="30" width="190" x="420" y="470" as="geometry" />
+        </mxCell>
+        <mxCell id="jBmOul4I5hM4paaBwm68-32" edge="1" parent="1" source="jBmOul4I5hM4paaBwm68-8" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;endSize=8;edgeStyle=sequenceEdgeStyle;libavoidRouting=0;curved=0;rounded=0;dashPattern=12 12;" value="">
+          <mxGeometry relative="1" x="0.3814" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="637.4999999999995" y="515" />
+            </Array>
+            <mxPoint x="685" y="515" as="sourcePoint" />
+            <mxPoint x="395" y="515" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="jBmOul4I5hM4paaBwm68-33" connectable="0" parent="jBmOul4I5hM4paaBwm68-32" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;" value="&lt;code dir=&quot;ltr&quot;&gt;1.5a: Trả WRONG_OWNER&lt;/code&gt;" vertex="1">
+          <mxGeometry relative="1" x="0.5464" y="-2" as="geometry">
+            <mxPoint x="125" y="-13" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="jBmOul4I5hM4paaBwm68-34" edge="1" parent="1" style="endArrow=none;html=1;rounded=0;fontSize=12;defaultLabelBackgroundColor=page;labelPadding=0 4;startSize=8;endSize=8;curved=1;dashed=1;exitX=0.002;exitY=0.4;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.998;entryY=0.395;entryDx=0;entryDy=0;entryPerimeter=0;" value="">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="300.0000000000001" y="531.0999999999999" as="sourcePoint" />
+            <mxPoint x="997.1999999999999" y="530" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="jBmOul4I5hM4paaBwm68-35" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="&lt;strong&gt;&lt;code dir=&quot;ltr&quot;&gt;[Hồ sơ hợp lệ]&lt;/code&gt;&lt;/strong&gt;" vertex="1">
+          <mxGeometry height="30" width="190" x="420" y="530" as="geometry" />
+        </mxCell>
+        <mxCell id="jBmOul4I5hM4paaBwm68-36" edge="1" parent="1" source="jBmOul4I5hM4paaBwm68-8" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;endSize=8;edgeStyle=sequenceEdgeStyle;libavoidRouting=0;curved=0;rounded=0;dashPattern=12 12;" value="">
+          <mxGeometry relative="1" x="0.3782" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="637.4999999999995" y="580" />
+            </Array>
+            <mxPoint x="880" y="580" as="sourcePoint" />
+            <mxPoint x="395" y="580" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="jBmOul4I5hM4paaBwm68-37" connectable="0" parent="jBmOul4I5hM4paaBwm68-36" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;" value="&lt;code dir=&quot;ltr&quot;&gt;1.5b: Trả hồ sơ, CURRENT_DOB &amp;amp; consent (OK)&lt;/code&gt;" vertex="1">
+          <mxGeometry relative="1" x="0.544" y="-2" as="geometry">
+            <mxPoint x="125" y="-13" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="jBmOul4I5hM4paaBwm68-39" parent="1" style="shape=umlFrame;whiteSpace=wrap;html=1;pointerEvents=0;dashed=1;" value="alt" vertex="1">
+          <mxGeometry height="170" width="700" x="300" y="460" as="geometry" />
+        </mxCell>
+        <mxCell id="jBmOul4I5hM4paaBwm68-40" edge="1" parent="1" source="jBmOul4I5hM4paaBwm68-10" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;endSize=8;edgeStyle=sequenceEdgeStyle;libavoidRouting=0;curved=0;rounded=0;dashPattern=12 12;" value="">
+          <mxGeometry relative="1" x="0.6052" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="777.5" y="760" />
+            </Array>
+            <mxPoint x="880" y="760" as="sourcePoint" />
+            <mxPoint x="395" y="760" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="jBmOul4I5hM4paaBwm68-41" connectable="0" parent="jBmOul4I5hM4paaBwm68-40" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;" value="&lt;code dir=&quot;ltr&quot;&gt;1.8a: Trả WRONG_OWNER&lt;/code&gt;" vertex="1">
+          <mxGeometry relative="1" x="0.7098" y="-2" as="geometry">
+            <mxPoint x="254" y="-8" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="jBmOul4I5hM4paaBwm68-42" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="&lt;code dir=&quot;ltr&quot;&gt;&lt;b&gt;[Sai chủ đơn]&lt;/b&gt;&lt;/code&gt;" vertex="1">
+          <mxGeometry height="30" width="190" x="420" y="720" as="geometry" />
+        </mxCell>
+        <mxCell id="jBmOul4I5hM4paaBwm68-43" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="&lt;code dir=&quot;ltr&quot;&gt;&lt;b&gt;[Khớp chủ đơn]&lt;/b&gt;&lt;/code&gt;" vertex="1">
+          <mxGeometry height="30" width="190" x="415" y="780" as="geometry" />
+        </mxCell>
+        <mxCell id="jBmOul4I5hM4paaBwm68-44" edge="1" parent="1" source="jBmOul4I5hM4paaBwm68-30" style="endArrow=none;html=1;rounded=0;fontSize=12;defaultLabelBackgroundColor=page;labelPadding=0 4;startSize=8;endSize=8;curved=1;dashed=1;exitX=0;exitY=0.459;exitDx=0;exitDy=0;exitPerimeter=0;" target="jBmOul4I5hM4paaBwm68-10" value="">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="310" y="778.3699999999999" as="sourcePoint" />
+            <mxPoint x="1170" y="778.3699999999999" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="jBmOul4I5hM4paaBwm68-45" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;endSize=8;edgeStyle=sequenceEdgeStyle;libavoidRouting=0;curved=0;rounded=0;dashPattern=12 12;" value="">
+          <mxGeometry relative="1" x="0.6052" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="777.5000000000005" y="830" />
+            </Array>
+            <mxPoint x="1160" y="830" as="sourcePoint" />
+            <mxPoint x="395" y="830" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="jBmOul4I5hM4paaBwm68-46" connectable="0" parent="jBmOul4I5hM4paaBwm68-45" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;" value="&lt;code dir=&quot;ltr&quot;&gt;1.8b: Trả đơn &amp;amp; coupon lịch sử (PENDING_POLICY)&lt;/code&gt;" vertex="1">
+          <mxGeometry relative="1" x="0.7098" y="-2" as="geometry">
+            <mxPoint x="254" y="-8" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="jBmOul4I5hM4paaBwm68-47" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=block;edgeStyle=sequenceEdgeStyle;libavoidRouting=0;curved=0;rounded=0;" target="jBmOul4I5hM4paaBwm68-10" value="&lt;code dir=&quot;ltr&quot;&gt;1.7: read(order, customer) - WC_Order&lt;/code&gt;">
+          <mxGeometry relative="1" x="-0.0196" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="637.4999999999995" y="700" />
+            </Array>
+            <mxPoint x="395" y="700" as="sourcePoint" />
+            <mxPoint x="880" y="700" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="jBmOul4I5hM4paaBwm68-49" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=20;fontStyle=1" value="&lt;strong&gt;&lt;code dir=&quot;ltr&quot;&gt;SD-05 – Tra cứu dữ liệu ưu đãi ở trang quản trị chỉ đọc (UC-PH08)&lt;/code&gt;&lt;/strong&gt;" vertex="1">
+          <mxGeometry height="80" width="760" x="250" y="-90" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
