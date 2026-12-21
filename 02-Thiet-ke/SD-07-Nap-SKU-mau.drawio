@@ -1,62 +1,74 @@
-<mxfile host="app.diagrams.net" modified="2026-12-20T14:25:00.000Z" agent="Antigravity" version="24.7.17">
+<mxfile host="app.diagrams.net" modified="2026-12-21T08:30:00.000Z" agent="Antigravity" version="24.7.17">
   <diagram id="sd-07-nap-sku" name="SD-07 Nap SKU mau">
-    <mxGraphModel dx="1200" dy="850" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
+    <mxGraphModel dx="1250" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1200" pageHeight="900" math="0" shadow="0">
       <root>
         <mxCell id="0"/>
         <mxCell id="1" parent="0"/>
         <mxCell id="sd-title" value="SD-07: SƠ ĐỒ TUẦN TỰ NẠP SKU MẪU CHO NHẮC MUA ĐỊNH KỲ (UC-KH-01)" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=14;fontStyle=1;fontColor=#1F4E78;" vertex="1" parent="1">
-          <mxGeometry x="120" y="15" width="900" height="30" as="geometry"/>
+          <mxGeometry x="120" y="15" width="960" height="30" as="geometry"/>
         </mxCell>
-        <mxCell id="ll-actor" value="Khánh (T3-KH / QA)" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;" vertex="1" parent="1">
-          <mxGeometry x="80" y="65" width="150" height="640" as="geometry"/>
+        <mxCell id="ll-actor" value="Người vận hành&#xa;(Khánh / QA)" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="70" y="60" width="140" height="760" as="geometry"/>
         </mxCell>
-        <mxCell id="ll-script" value="Patch SQL / MySQL Client&#xa;(T3-KH_recurring_eligible_patch.sql)" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#e1d5e7;strokeColor=#9673a6;fontStyle=1;" vertex="1" parent="1">
-          <mxGeometry x="320" y="65" width="230" height="640" as="geometry"/>
+        <mxCell id="ll-script" value="Client SQL / Patch&#xa;(T3-KH_recurring_eligible_patch.sql)" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#e1d5e7;strokeColor=#9673a6;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="300" y="60" width="230" height="760" as="geometry"/>
         </mxCell>
         <mxCell id="ll-db" value="MySQL DB thử (wp_,&#xa;DATABASE() &lt;&gt; 'mammart_db')" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;" vertex="1" parent="1">
-          <mxGeometry x="620" y="65" width="190" height="640" as="geometry"/>
+          <mxGeometry x="620" y="60" width="190" height="760" as="geometry"/>
         </mxCell>
-        <mxCell id="ll-woo" value="WooCommerce / T3-LO" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#fff2cc;strokeColor=#d6b656;fontStyle=1;" vertex="1" parent="1">
-          <mxGeometry x="890" y="65" width="170" height="640" as="geometry"/>
+        <mxCell id="ll-woo" value="WooCommerce&#xa;(Catalog / T3-LO)" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#fff2cc;strokeColor=#d6b656;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="910" y="60" width="160" height="760" as="geometry"/>
         </mxCell>
-        <mxCell id="alt-frame" value="alt [Kiểm tra @mammart_kh_test_db &amp; DATABASE() &lt;&gt; 'mammart_db']" style="shape=umlFrame;whiteSpace=wrap;html=1;width=380;height=25;fillColor=none;strokeColor=#666666;fontStyle=1;" vertex="1" parent="1">
-          <mxGeometry x="50" y="135" width="1040" height="540" as="geometry"/>
+        <mxCell id="m1" value="1. Chọn DB, đặt @mammart_kh_test_db, chạy patch" style="html=1;verticalAlign=bottom;endArrow=block;rounded=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry"><mxPoint x="140" y="135" as="sourcePoint"/><mxPoint x="415" y="135" as="targetPoint"/></mxGeometry>
         </mxCell>
-        <mxCell id="m1" value="1. SET @mammart_kh_test_db='mammart_kh_review_test'; SOURCE patch.sql (APPLIED)" style="html=1;verticalAlign=bottom;endArrow=block;rounded=0;" edge="1" parent="1">
-          <mxGeometry relative="1" as="geometry"><mxPoint x="155" y="185" as="sourcePoint"/><mxPoint x="435" y="185" as="targetPoint"/></mxGeometry>
+        <mxCell id="m2" value="2. Kiểm tra DB &lt;&gt; 'mammart_db', @mammart_kh_test_db, GET_LOCK &amp; @existing_count" style="html=1;verticalAlign=bottom;endArrow=block;rounded=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry"><mxPoint x="415" y="175" as="sourcePoint"/><mxPoint x="715" y="175" as="targetPoint"/></mxGeometry>
         </mxCell>
-        <mxCell id="m2" value="2. Kiểm tra DB &lt;&gt; 'mammart_db', GET_LOCK &amp; tắt cờ 7321000000002 (=0)" style="html=1;verticalAlign=bottom;endArrow=block;rounded=0;" edge="1" parent="1">
-          <mxGeometry relative="1" as="geometry"><mxPoint x="435" y="220" as="sourcePoint"/><mxPoint x="715" y="220" as="targetPoint"/></mxGeometry>
+        <mxCell id="alt-frame" value="alt [Điều kiện @kh_apply &amp; @existing_count]" style="shape=umlFrame;whiteSpace=wrap;html=1;width=280;height=25;fillColor=none;strokeColor=#555555;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="45" y="205" width="1060" height="585" as="geometry"/>
         </mxCell>
-        <mxCell id="m3" value="3. @existing_count=0 -&gt; INSERT MM-DEMO-KU-100 (_recurring_eligible='1', 45k, 100)" style="html=1;verticalAlign=bottom;endArrow=block;rounded=0;" edge="1" parent="1">
-          <mxGeometry relative="1" as="geometry"><mxPoint x="435" y="255" as="sourcePoint"/><mxPoint x="715" y="255" as="targetPoint"/></mxGeometry>
+        <mxCell id="lbl-1" value="[APPLIED — Lần đầu: @kh_apply = 1 &amp; @existing_count = 0]" style="text;html=1;strokeColor=none;fillColor=none;align=left;fontStyle=1;fontColor=#1F4E78;" vertex="1" parent="1">
+          <mxGeometry x="60" y="235" width="460" height="22" as="geometry"/>
         </mxCell>
-        <mxCell id="m4" value="4. COMMIT &amp; trả t3_kh_patch_status='APPLIED' (741=0, demo=1)" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;rounded=0;" edge="1" parent="1">
-          <mxGeometry relative="1" as="geometry"><mxPoint x="715" y="290" as="sourcePoint"/><mxPoint x="155" y="290" as="targetPoint"/></mxGeometry>
+        <mxCell id="m3a" value="3a. START TRANSACTION; tắt 7321000000002 (=0); INSERT MM-DEMO-KU-100 (=1, 45k, 100); COMMIT" style="html=1;verticalAlign=bottom;endArrow=block;rounded=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry"><mxPoint x="415" y="280" as="sourcePoint"/><mxPoint x="715" y="280" as="targetPoint"/></mxGeometry>
         </mxCell>
-        <mxCell id="m5" value="5. Đọc WooProductEligibility(MM-DEMO-KU-100) -&gt; Hợp lệ cho T3-LO" style="html=1;verticalAlign=bottom;endArrow=block;rounded=0;" edge="1" parent="1">
-          <mxGeometry relative="1" as="geometry"><mxPoint x="975" y="320" as="sourcePoint"/><mxPoint x="715" y="320" as="targetPoint"/></mxGeometry>
+        <mxCell id="m4a" value="4a. Trả t3_kh_patch_status = 'APPLIED' &amp; bảng 2 SKU" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;rounded=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry"><mxPoint x="715" y="315" as="sourcePoint"/><mxPoint x="140" y="315" as="targetPoint"/></mxGeometry>
         </mxCell>
-        <mxCell id="div1" value="[Ngoại lệ: Chạy trên mammart_db hoặc thiếu @mammart_kh_test_db (SKIPPED)]" style="line;strokeWidth=1;dashed=1;html=1;align=left;verticalAlign=top;fontStyle=2;" vertex="1" parent="1">
-          <mxGeometry x="50" y="360" width="1040" height="20" as="geometry"/>
+        <mxCell id="m5a" value="5a. Mở trang quản trị / sản phẩm tra 2 SKU" style="html=1;verticalAlign=bottom;endArrow=block;rounded=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry"><mxPoint x="140" y="355" as="sourcePoint"/><mxPoint x="990" y="355" as="targetPoint"/></mxGeometry>
         </mxCell>
-        <mxCell id="m6" value="6. Chạy trên mammart_db hoặc @mammart_kh_test_db = NULL" style="html=1;verticalAlign=bottom;endArrow=block;rounded=0;" edge="1" parent="1">
-          <mxGeometry relative="1" as="geometry"><mxPoint x="155" y="405" as="sourcePoint"/><mxPoint x="435" y="405" as="targetPoint"/></mxGeometry>
+        <mxCell id="m6a" value="6a. Đọc dữ liệu catalog &amp; _recurring_eligible" style="html=1;verticalAlign=bottom;endArrow=block;rounded=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry"><mxPoint x="990" y="390" as="sourcePoint"/><mxPoint x="715" y="390" as="targetPoint"/></mxGeometry>
         </mxCell>
-        <mxCell id="m7" value="7. @kh_apply=0 -&gt; Bỏ qua toàn bộ ghi, trả t3_kh_patch_status='SKIPPED'" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;rounded=0;strokeColor=#b85450;" edge="1" parent="1">
-          <mxGeometry relative="1" as="geometry"><mxPoint x="715" y="445" as="sourcePoint"/><mxPoint x="155" y="445" as="targetPoint"/></mxGeometry>
+        <mxCell id="m7a" value="7a. Hiển thị MM-DEMO-KU-100 (45k, tồn 100, =1) &amp; 7321000000002 (=0)" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;rounded=0;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry"><mxPoint x="990" y="425" as="sourcePoint"/><mxPoint x="140" y="425" as="targetPoint"/></mxGeometry>
         </mxCell>
-        <mxCell id="div2" value="[Chạy lặp (Idempotent): MM-DEMO-KU-100 đã tồn tại (@existing_count = 1)]" style="line;strokeWidth=1;dashed=1;html=1;align=left;verticalAlign=top;fontStyle=2;" vertex="1" parent="1">
-          <mxGeometry x="50" y="490" width="1040" height="20" as="geometry"/>
+        <mxCell id="div1" value="" style="line;strokeWidth=1;dashed=1;html=1;" vertex="1" parent="1">
+          <mxGeometry x="45" y="455" width="1060" height="10" as="geometry"/>
         </mxCell>
-        <mxCell id="m8" value="8. Chạy lại patch trên mammart_kh_review_test (lần 2)" style="html=1;verticalAlign=bottom;endArrow=block;rounded=0;" edge="1" parent="1">
-          <mxGeometry relative="1" as="geometry"><mxPoint x="155" y="535" as="sourcePoint"/><mxPoint x="435" y="535" as="targetPoint"/></mxGeometry>
+        <mxCell id="lbl-2" value="[SKIPPED — Ngoại lệ: @kh_apply = 0 (chặn mammart_db, thiếu @mammart_kh_test_db hoặc trùng SKU)]" style="text;html=1;strokeColor=none;fillColor=none;align=left;fontStyle=1;fontColor=#993333;" vertex="1" parent="1">
+          <mxGeometry x="60" y="470" width="760" height="22" as="geometry"/>
         </mxCell>
-        <mxCell id="m9" value="9. @existing_count=1 -&gt; Bỏ qua INSERT, giữ ID/giá/tồn hiện tại, giữ cờ = 1" style="html=1;verticalAlign=bottom;endArrow=block;rounded=0;" edge="1" parent="1">
-          <mxGeometry relative="1" as="geometry"><mxPoint x="435" y="575" as="sourcePoint"/><mxPoint x="715" y="575" as="targetPoint"/></mxGeometry>
+        <mxCell id="m3b" value="3b. Bỏ qua mọi ghi (UPDATE/INSERT/DELETE), RELEASE_LOCK" style="html=1;verticalAlign=bottom;endArrow=block;rounded=0;strokeColor=#993333;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry"><mxPoint x="415" y="515" as="sourcePoint"/><mxPoint x="715" y="515" as="targetPoint"/></mxGeometry>
         </mxCell>
-        <mxCell id="m10" value="10. Trả APPLIED với đúng 1 bản ghi MM-DEMO-KU-100, không nhân bản" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;rounded=0;" edge="1" parent="1">
-          <mxGeometry relative="1" as="geometry"><mxPoint x="715" y="615" as="sourcePoint"/><mxPoint x="155" y="615" as="targetPoint"/></mxGeometry>
+        <mxCell id="m4b" value="4b. Trả t3_kh_patch_status = 'SKIPPED' (giữ nguyên dữ liệu cũ)" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;rounded=0;strokeColor=#993333;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry"><mxPoint x="715" y="555" as="sourcePoint"/><mxPoint x="140" y="555" as="targetPoint"/></mxGeometry>
+        </mxCell>
+        <mxCell id="div2" value="" style="line;strokeWidth=1;dashed=1;html=1;" vertex="1" parent="1">
+          <mxGeometry x="45" y="585" width="1060" height="10" as="geometry"/>
+        </mxCell>
+        <mxCell id="lbl-3" value="[APPLIED — Chạy lặp (Idempotent): @kh_apply = 1 &amp; @existing_count = 1]" style="text;html=1;strokeColor=none;fillColor=none;align=left;fontStyle=1;fontColor=#2e6b29;" vertex="1" parent="1">
+          <mxGeometry x="60" y="600" width="580" height="22" as="geometry"/>
+        </mxCell>
+        <mxCell id="m3c" value="3c. Bỏ qua INSERT wp_posts; giữ ID/giá/tồn hiện tại; giữ cờ 7321000000002=0 &amp; MM-DEMO-KU-100=1" style="html=1;verticalAlign=bottom;endArrow=block;rounded=0;strokeColor=#2e6b29;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry"><mxPoint x="415" y="645" as="sourcePoint"/><mxPoint x="715" y="645" as="targetPoint"/></mxGeometry>
+        </mxCell>
+        <mxCell id="m4c" value="4c. Trả t3_kh_patch_status = 'APPLIED' (đúng 1 bản ghi, không nhân bản)" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;rounded=0;strokeColor=#2e6b29;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry"><mxPoint x="715" y="685" as="sourcePoint"/><mxPoint x="140" y="685" as="targetPoint"/></mxGeometry>
         </mxCell>
       </root>
     </mxGraphModel>
