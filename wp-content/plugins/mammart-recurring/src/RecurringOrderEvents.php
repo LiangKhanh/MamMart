@@ -12,7 +12,7 @@ require_once __DIR__ . '/NlOrderEventAdapter.php';
 
 final class RecurringOrderEvents
 {
-    public function __construct(private readonly RecurringRecords $records)
+    public function __construct(private RecurringRecords $records)
     {
     }
 

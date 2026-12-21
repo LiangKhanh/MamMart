@@ -17,8 +17,8 @@ final class RecurringReminder
     private ?string $failureReason = null;
 
     public function __construct(
-        private readonly string $planId,
-        private readonly string $expectedDate,
+        private string $planId,
+        private string $expectedDate,
     ) {
     }
 

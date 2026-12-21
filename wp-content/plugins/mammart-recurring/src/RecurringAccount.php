@@ -20,8 +20,8 @@ final class RecurringAccount
     private const DEMO_SOURCE = 'T3-LO DEMO DATA';
 
     public function __construct(
-        private readonly RecurringRecords $records,
-        private readonly RecurringCheckout $checkout,
+        private RecurringRecords $records,
+        private RecurringCheckout $checkout,
     ) {
     }
 

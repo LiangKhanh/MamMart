@@ -168,12 +168,7 @@ add_filter( 'woocommerce_endpoint_view-order_title', static function ( $title ) 
 	return $title;
 } );
 
-add_action( 'woocommerce_before_template_part', static function ( $template_name ) {
-	// WooCommerce loads this template after its own View Order capability check.
-	if ( 'myaccount/view-order.php' === $template_name ) {
-		echo '<h2>' . esc_html__( 'Chi tiết đơn hàng', 'mammart-account-orders' ) . '</h2>';
-	}
-} );
+// WooCommerce's order/order-details.php already renders the "Chi tiết đơn hàng" heading.
 
 add_filter( 'woocommerce_order_details_status', static function ( $status_text, $order ) {
 	if ( ! is_account_page() || ! is_wc_endpoint_url( 'view-order' ) ) {

@@ -7,7 +7,7 @@
 
 ## 📌 1. TỔNG QUAN VỀ DỰ ÁN & CẤU TRÚC THƯ MỤC
 
-Dự án **Mầm Mart** được dựng trên nền tảng **WordPress 6.6.x** kết hợp plugin **WooCommerce 9.x**, vận hành trên môi trường máy chủ cục bộ **Laragon** (Windows).
+Dự án **Mầm Mart** được dựng trên nền tảng **WordPress 7.1.4** kết hợp plugin **WooCommerce 11.2.1**, vận hành trên môi trường máy chủ cục bộ **Laragon** (Windows).
 
 ### 🗂️ Cấu trúc các thư mục quan trọng trong Repository:
 

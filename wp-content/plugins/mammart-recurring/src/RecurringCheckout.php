@@ -23,7 +23,7 @@ final class RecurringCheckout
     private ?array $classic = null;
     private ?int $blockOrderId = null;
 
-    public function __construct(private readonly RecurringRecords $records)
+    public function __construct(private RecurringRecords $records)
     {
     }
 

@@ -15,7 +15,7 @@ final class RecurringReminderScan
 {
     public const HOOK = 'mammart_lo_scan_recurring_periods';
 
-    public function __construct(private readonly RecurringRecords $records, private readonly WooReminderMailer $mailer)
+    public function __construct(private RecurringRecords $records, private WooReminderMailer $mailer)
     {
     }
 

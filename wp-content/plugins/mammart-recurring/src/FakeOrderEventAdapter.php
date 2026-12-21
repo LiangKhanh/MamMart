@@ -16,7 +16,7 @@ final class FakeOrderEventAdapter
     private array $receipts = [];
     private array $audit = [];
 
-    public function __construct(private readonly RecurringPlanService $plans)
+    public function __construct(private RecurringPlanService $plans)
     {
     }
 

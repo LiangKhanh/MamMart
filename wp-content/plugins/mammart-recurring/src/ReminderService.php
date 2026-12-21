@@ -15,7 +15,7 @@ final class ReminderService
     /** @var array<string, RecurringReminder> */
     private array $reminders = [];
 
-    public function __construct(private readonly FakeMailer $mailer)
+    public function __construct(private FakeMailer $mailer)
     {
     }
 
