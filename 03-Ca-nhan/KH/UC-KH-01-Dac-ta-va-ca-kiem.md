@@ -1,6 +1,8 @@
-# Đặc tả Use Case `UC-KH-01` & 3 Ca kiểm thử Nạp SKU mẫu (`T4-KH`)
+# Tài liệu đối chiếu kỹ thuật `UC-KH-01` & 3 Ca kiểm thử Nạp SKU mẫu (`T4-KH`)
 
-*(Tài liệu gửi Hà Yến Linh ghép §3.3 và Trần Hoàng Ngọc Lan ghép Chương 5.)*
+> **Lưu ý cập nhật:** Trong báo cáo cuối kỳ, sơ đồ tuần tự **`SD-07`** đã được chuyển sang **`UC-01` — Xem và lọc sản phẩm theo Stage / độ tuổi** (xem [SD-07-Giai-thich.md](../../02-Thiet-ke/SD-07-Giai-thich.md)). Tệp này được giữ lại làm tài liệu đối chiếu cho các ca kiểm thử kỹ thuật `KH-PATCH-01/02` (`05-Minh-chung/KH/logs/kh-patch.log`).
+
+*(Tài liệu đối chiếu gửi Hà Yến Linh & Trần Hoàng Ngọc Lan khi tổng hợp Chương 5.)*
 
 ---
 
