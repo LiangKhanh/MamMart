@@ -9,16 +9,34 @@ function mm_cp_last_request( $child_id ) {
 /** Ô "Yêu cầu sửa" trong bảng hồ sơ (My Account). */
 function mm_cp_render_request_cell( $child ) {
 	$r = mm_cp_last_request( $child['child_id'] );
-	if ( $r && 'pending' === $r['status'] ) { echo 'Đang chờ duyệt: ' . esc_html( $r['new_birth_date'] ); return; }
-	if ( $r ) { echo 'Lần gần nhất: ' . ( 'approved' === $r['status'] ? 'đã duyệt' : 'bị từ chối' ) . '<br>'; }
+	if ( $r && 'pending' === $r['status'] ) {
+		$ts  = strtotime( $r['new_birth_date'] );
+		$fmt = $ts ? date( 'd/m/Y', $ts ) : $r['new_birth_date'];
+		echo '<span class="mm-cp-badge is-pending">Chờ duyệt: ' . esc_html( $fmt ) . '</span>';
+		return;
+	}
+	if ( $r ) {
+		$cls = 'approved' === $r['status'] ? 'is-approved' : 'is-rejected';
+		$txt = 'approved' === $r['status'] ? 'Lần gần nhất: Đã duyệt' : 'Lần gần nhất: Bị từ chối';
+		echo '<span class="mm-cp-badge ' . esc_attr( $cls ) . '">' . esc_html( $txt ) . '</span>';
+	}
+	$cur_dob = (string) $child['birth_date'];
 	?>
-	<form method="post">
-		<?php wp_nonce_field( 'mm_req_dob', '_mm_nonce' ); ?>
-		<input type="hidden" name="mm_cp_action" value="request_dob">
-		<input type="hidden" name="child_id" value="<?php echo (int) $child['child_id']; ?>">
-		<input type="date" name="new_birth_date" max="<?php echo esc_attr( wp_date( 'Y-m-d' ) ); ?>" required>
-		<button type="submit" class="button">Gửi yêu cầu</button>
-	</form>
+	<details class="mm-cp-dob-toggle">
+		<summary class="mm-cp-dob-trigger">Đổi ngày sinh</summary>
+		<form method="post" class="mm-cp-dob-popover">
+			<?php wp_nonce_field( 'mm_req_dob', '_mm_nonce' ); ?>
+			<input type="hidden" name="mm_cp_action" value="request_dob">
+			<input type="hidden" name="child_id" value="<?php echo (int) $child['child_id']; ?>">
+			<label class="mm-cp-dob-label">
+				<span>Chọn ngày sinh mới</span>
+				<input type="date" name="new_birth_date" class="mm-date-input" value="<?php echo esc_attr( $cur_dob ); ?>" max="<?php echo esc_attr( wp_date( 'Y-m-d' ) ); ?>" onclick="this.showPicker && this.showPicker()" required>
+			</label>
+			<div class="mm-cp-dob-popover__actions">
+				<button type="submit" class="button">Gửi yêu cầu</button>
+			</div>
+		</form>
+	</details>
 	<?php
 }
 

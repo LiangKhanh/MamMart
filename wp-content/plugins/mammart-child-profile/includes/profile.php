@@ -101,9 +101,11 @@ function mm_cp_render_page() {
 	if ( $kids ) {
 		echo '<div class="mm-cp-table-wrap"><table class="shop_table mm-cp-table"><thead><tr><th>Tên</th><th>Ngày sinh</th><th>Tuổi (tháng)</th><th>Nhóm tuổi</th><th>Sửa ngày sinh</th></tr></thead><tbody>';
 		foreach ( $kids as $k ) {
-			$m = mm_cp_age_months( $k['birth_date'] );
-			$s = null === $m ? null : mm_cp_stage_for( $m, $st );
-			printf( '<tr><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>', esc_html( $k['name'] ), esc_html( $k['birth_date'] ), esc_html( null === $m ? '-' : $m ), esc_html( $s ? $names[ $s ] : '-' ) );
+			$m   = mm_cp_age_months( $k['birth_date'] );
+			$s   = null === $m ? null : mm_cp_stage_for( $m, $st );
+			$ts  = strtotime( $k['birth_date'] );
+			$dob = $ts ? date( 'd/m/Y', $ts ) : $k['birth_date'];
+			printf( '<tr><td><strong>%s</strong></td><td class="mm-cp-nowrap">%s</td><td>%s</td><td class="mm-cp-nowrap">%s</td><td>', esc_html( $k['name'] ), esc_html( $dob ), esc_html( null === $m ? '-' : $m ), esc_html( $s ? $names[ $s ] : '-' ) );
 			mm_cp_render_request_cell( $k );
 			echo '</td></tr>';
 		}
@@ -119,8 +121,8 @@ function mm_cp_render_page() {
 		<?php wp_nonce_field( 'mm_create_child', '_mm_nonce' ); ?>
 		<input type="hidden" name="mm_cp_action" value="create_child">
 		<div class="mm-cp-form__grid">
-			<p class="mm-cp-field"><label>Tên bé *<input type="text" name="child_name" maxlength="100" value="<?php echo $val( 'child_name' ); ?>" required></label></p>
-			<p class="mm-cp-field"><label>Ngày sinh *<input type="date" name="birth_date" max="<?php echo esc_attr( wp_date( 'Y-m-d' ) ); ?>" value="<?php echo $val( 'birth_date' ); ?>" required></label></p>
+			<p class="mm-cp-field"><label>Tên bé *<input type="text" name="child_name" maxlength="100" placeholder="Ví dụ: Bé An" value="<?php echo $val( 'child_name' ); ?>" required></label></p>
+			<p class="mm-cp-field"><label>Ngày sinh *<input type="date" name="birth_date" class="mm-date-input" max="<?php echo esc_attr( wp_date( 'Y-m-d' ) ); ?>" value="<?php echo $val( 'birth_date' ); ?>" onclick="this.showPicker && this.showPicker()" required></label></p>
 		</div>
 		<p class="mm-cp-check"><label><input type="checkbox" name="dob_consent" value="1"> Tôi đồng ý cho Mầm Mart lưu ngày sinh của bé để gợi ý sản phẩm theo tuổi. *</label></p>
 		<p class="mm-cp-check"><label><input type="checkbox" name="marketing_optin" value="1"> Tôi đồng ý nhận thông tin/ưu đãi theo tuổi bé (không bắt buộc).</label></p>
