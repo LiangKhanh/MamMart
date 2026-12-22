@@ -11,8 +11,9 @@ require_once __DIR__ . '/inc/vi-strings.php';
 require_once __DIR__ . '/inc/links-and-images.php';
 
 add_action( 'wp_enqueue_scripts', function () {
+	wp_enqueue_style( 'mammart-google-fonts', 'https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap', [], null );
 	wp_enqueue_style( 'twentytwentyfive-style', get_template_directory_uri() . '/style.css', [], wp_get_theme( 'twentytwentyfive' )->get( 'Version' ) );
-	wp_enqueue_style( 'mammart-ui', get_stylesheet_uri(), [ 'twentytwentyfive-style' ], wp_get_theme()->get( 'Version' ) . '.' . filemtime( get_stylesheet_directory() . '/style.css' ) );
+	wp_enqueue_style( 'mammart-ui', get_stylesheet_uri(), [ 'twentytwentyfive-style', 'mammart-google-fonts' ], wp_get_theme()->get( 'Version' ) . '.' . filemtime( get_stylesheet_directory() . '/style.css' ) );
 } );
 
 /* ---------- Việt hóa chuỗi PHP (WooCommerce) và chuỗi khối JS (giỏ/mini-cart) ---------- */
@@ -446,6 +447,50 @@ add_filter( 'woocommerce_short_description', 'mammart_ui_clean_empty_packaging',
 add_filter( 'woocommerce_product_get_short_description', 'mammart_ui_clean_empty_packaging', 20 );
 add_filter( 'render_block_core/post-excerpt', 'mammart_ui_clean_empty_packaging', 20 );
 
+/* Tự động trình bày gọn gàng mô tả sản phẩm từ CSV (tách tiểu mục, làm nổi tiêu đề, tách câu khuyến cáo). */
+function mammart_format_product_description( $html ) {
+	if ( ! is_string( $html ) || '' === trim( $html ) || ! is_singular( 'product' ) ) {
+		return $html;
+	}
+	$headings = 'GIỚI THIỆU CHUNG|ĐẶC ĐIỂM NỔI BẬT|CÔNG DỤNG|THÀNH PHẦN|ĐỐI TƯỢNG SỬ DỤNG|HƯỚNG DẪN SỬ DỤNG|HƯỚNG DẪN BẢO QUẢN|BẢO QUẢN|THÔNG TIN SẢN PHẨM|QUY CÁCH|LƯU Ý';
+	if ( ! preg_match( '/(' . $headings . ')/u', $html ) ) {
+		return $html;
+	}
+	// Tách khoảng trắng sau dấu chấm bị dính chữ (vd: "mua lẻ.Sữa" -> "mua lẻ. Sữa")
+	$out = preg_replace( '/([a-zà-ỹ0-9])\.([A-ZÀ-Ỹ])/u', '$1. $2', $html );
+	// Tách dấu " / " trước tiêu đề mục và chuyển tiêu đề thành thẻ heading riêng
+	$out = preg_replace( '/\s*\/\s*(?=(' . $headings . ')\b)/u', "\n", $out );
+	$out = preg_replace( '/\s*\b(' . $headings . ')\b\s*:?\s*/u', '</p><h4 class="mm-desc-heading">$1</h4><p class="mm-desc-body">', $out );
+	// Tách câu khuyến cáo sữa mẹ thành dòng ghi chú dịu nhẹ
+	$out = preg_replace( '/(Sữa mẹ là thức ăn tốt nhất[^.<]*\.)/u', '</p><p class="mm-desc-disclaimer">$1</p><p class="mm-desc-body">', $out );
+	// Dọn thẻ <p> rỗng sinh ra do tách đoạn
+	$out = preg_replace( '/<p[^>]*>\s*<\/p>/u', '', $out );
+	$out = preg_replace( '/^\s*<\/p>/u', '', $out );
+	return '<div class="mm-desc-formatted">' . $out . '</div>';
+}
+add_filter( 'the_content', 'mammart_format_product_description', 25 );
+
+/* Khi đã đăng nhập, đổi nút "Đăng nhập / Đăng ký" ở Hero trang chủ thành "Đơn hàng của tôi". */
+add_filter( 'render_block_core/button', function ( $html ) {
+	if ( ! is_user_logged_in() || false === strpos( $html, 'Đăng nhập / Đăng ký' ) ) {
+		return $html;
+	}
+	$orders_url = function_exists( 'wc_get_account_endpoint_url' ) ? wc_get_account_endpoint_url( 'orders' ) : home_url( '/tai-khoan/orders/' );
+	$html       = str_replace( 'Đăng nhập / Đăng ký', 'Đơn hàng của tôi', $html );
+	return preg_replace( '/href="[^"]*"/', 'href="' . esc_url( $orders_url ) . '"', $html, 1 );
+}, 20 );
+
+/* Nút "Mua ngay" trên trang Chi tiết sản phẩm: submit form kèm mm_buy_now=1 -> chuyển thẳng sang Thanh toán. */
+add_action( 'woocommerce_after_add_to_cart_button', function () {
+	echo '<button type="submit" name="mm_buy_now" value="1" class="button mm-buy-now-single">Mua ngay</button>';
+} );
+add_filter( 'woocommerce_add_to_cart_redirect', function ( $url ) {
+	if ( ! empty( $_REQUEST['mm_buy_now'] ) ) {
+		return wc_get_checkout_url();
+	}
+	return $url;
+}, 99 );
+
 /* Luôn hiển thị trang danh sách kết quả tìm kiếm (không tự chuyển thẳng vào 1 sản phẩm khi chỉ có 1 kết quả). */
 add_filter( 'woocommerce_redirect_single_search_result', '__return_false' );
 
@@ -526,6 +571,7 @@ add_action( 'wp_footer', function () {
 	<script>
 	(function(){
 	  var mmAjax = <?php echo wp_json_encode( admin_url( 'admin-ajax.php' ) ); ?>;
+	  var mmCheckoutUrl = <?php echo wp_json_encode( function_exists( 'wc_get_checkout_url' ) ? wc_get_checkout_url() : home_url( '/thanh-toan/' ) ); ?>;
 	  var mmCartMap = <?php echo wp_json_encode( (object) $cart_map ); ?>;
 
 	  function syncHeaderBadge(count){
@@ -537,6 +583,7 @@ add_action( 'wp_footer', function () {
 	  function showAddButton(wrap, btn){
 	    var st = wrap.querySelector('.mm-qty-stepper');
 	    if(st) st.remove();
+	    btn.classList.remove('mm-hidden-btn');
 	    btn.style.display = '';
 	    btn.dataset.mmReset = '1';
 	    var sp = btn.querySelector('span');
@@ -570,6 +617,7 @@ add_action( 'wp_footer', function () {
 	  }
 
 	  function ensureStepper(wrap, btn, pid, qty){
+	    btn.classList.add('mm-hidden-btn');
 	    btn.style.display = 'none';
 	    var vc = wrap.querySelector('.added_to_cart');
 	    if(vc && vc.parentElement) vc.parentElement.hidden = false;
@@ -610,6 +658,33 @@ add_action( 'wp_footer', function () {
 	          }
 	        }, true);
 	      }
+	      if(!wrap.querySelector('.mm-buy-now-card')){
+	        var buyBtn = document.createElement('button');
+	        buyBtn.type = 'button';
+	        buyBtn.className = 'mm-buy-now-card';
+	        buyBtn.textContent = 'Mua ngay';
+	        buyBtn.addEventListener('click', function(e){
+	          e.preventDefault(); e.stopPropagation();
+	          buyBtn.disabled = true;
+	          if((parseInt(mmCartMap[pid], 10) || 0) > 0){
+	            window.location.href = mmCheckoutUrl;
+	            return;
+	          }
+	          var body = new URLSearchParams({ action: 'mammart_card_qty', product_id: String(pid), delta: '1' });
+	          fetch(mmAjax, { method: 'POST', credentials: 'same-origin', body: body })
+	            .then(function(r){ return r.json(); })
+	            .then(function(res){
+	              if(res && res.success){
+	                window.location.href = mmCheckoutUrl;
+	              } else {
+	                buyBtn.disabled = false;
+	                if(res && res.data && res.data.message) alert(res.data.message);
+	              }
+	            })
+	            .catch(function(){ buyBtn.disabled = false; });
+	        });
+	        wrap.appendChild(buyBtn);
+	      }
 	      if(wrap.querySelector('.mm-qty-stepper')) return;
 	      var m = (btn.textContent || '').trim().match(/^(\d+)\s+(?:in\s+cart|trong\s+giỏ)$/i);
 	      var qty = m ? parseInt(m[1], 10) : (parseInt(mmCartMap[pid], 10) || 0);
@@ -635,6 +710,16 @@ add_action( 'wp_footer', function () {
 	        n = n.replace(/Showing\s+all\s+(\d+)\s+results/i, 'Hiển thị tất cả $1 sản phẩm');
 	      } else if(/^Edit\s+(Địa chỉ)/i.test(n.trim())){
 	        n = n.replace(/Edit\s+(Địa chỉ)/i, 'Sửa $1');
+	      } else if(/Confirm your email address to check for past orders/i.test(n)){
+	        n = 'Xác nhận địa chỉ email để kiểm tra và liên kết các đơn hàng cũ vào tài khoản của bạn.';
+	      } else if(/^\s*Confirm email address\s*$/i.test(n)){
+	        n = 'Xác nhận email';
+	      } else if(/^\s*Free\s+shipping\s*$/i.test(n)){
+	        n = 'Miễn phí giao hàng';
+	      } else if(/^\s*\+?\s*Add\s+apartment,\s*suite,\s*etc\.?\s*$/i.test(n)){
+	        n = '+ Thêm số nhà, tòa nhà…';
+	      } else if(/^\s*Apartment,\s*suite,\s*etc\.?\s*(\(optional\))?\s*$/i.test(n)){
+	        n = 'Số nhà, tòa nhà (không bắt buộc)';
 	      }
 	      if(n !== t) el.textContent = n;
 	    });

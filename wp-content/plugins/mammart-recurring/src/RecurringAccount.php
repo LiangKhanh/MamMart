@@ -166,33 +166,37 @@ final class RecurringAccount
         }
 
         $url = wc_get_account_endpoint_url(self::ENDPOINT);
-        echo '<h2>Kế hoạch nhắc mua</h2>';
+        echo '<div class="mm-plans-wrap">';
+        echo '<h2 class="mm-plans-heading">Kế hoạch nhắc mua</h2>';
         $choices = $this->productChoices();
         if ($choices) {
-            echo '<form action="' . esc_url($url) . '" method="post">';
+            echo '<form class="mm-plans-form" action="' . esc_url($url) . '" method="post">';
             wp_nonce_field(self::NONCE, '_mammart_lo_nonce');
             echo '<input type="hidden" name="mammart_lo_action" value="create">';
-            echo '<p><label>Sản phẩm <select name="product_id" required><option value="">Chọn sản phẩm</option>';
+            echo '<div class="mm-plans-form__grid">';
+            echo '<p class="mm-plans-field mm-plans-field--full"><label>Sản phẩm <select name="product_id" required><option value="">Chọn sản phẩm</option>';
             foreach ($choices as $id => $label) {
                 echo '<option value="' . esc_attr((string) $id) . '">' . esc_html($label) . '</option>';
             }
             echo '</select></label></p>';
-            echo '<p><label>Số lượng <input name="quantity" type="number" min="1" step="1" value="1" required></label></p>';
-            echo '<p><label>Chu kỳ <select name="cycle"><option value="21">21 ngày</option>'
+            echo '<p class="mm-plans-field"><label>Số lượng <input name="quantity" type="number" min="1" step="1" value="1" required></label></p>';
+            echo '<p class="mm-plans-field"><label>Chu kỳ <select name="cycle"><option value="21">21 ngày</option>'
                 . '<option value="28" selected>28 ngày</option><option value="35">35 ngày</option></select></label></p>';
-            echo '<p><label><input type="checkbox" name="confirm_plan" value="1" required> Tôi xác nhận đăng ký nhắc mua cho sản phẩm đã chọn.</label></p>';
-            echo '<p>Kế hoạch bắt đầu sau khi đơn đầu hoàn tất. Bạn tự xác nhận và đặt từng đơn hàng.</p>';
-            echo '<p><button class="button" type="submit">Tạo kế hoạch</button></p></form>';
+            echo '</div>';
+            echo '<p class="mm-plans-confirm"><label><input type="checkbox" name="confirm_plan" value="1" required> Tôi xác nhận đăng ký nhắc mua cho sản phẩm đã chọn.</label></p>';
+            echo '<p class="mm-plans-note">Kế hoạch bắt đầu sau khi đơn đầu hoàn tất. Bạn tự xác nhận và đặt từng đơn hàng.</p>';
+            echo '<p class="mm-plans-actions"><button class="button mm-plan-btn" type="submit">Tạo kế hoạch</button></p></form>';
         } else {
-            echo '<p>Hiện chưa có sản phẩm đủ điều kiện nhắc mua.</p>';
+            echo '<p class="mm-plans-empty">Hiện chưa có sản phẩm đủ điều kiện nhắc mua.</p>';
         }
 
         $plans = $this->records->plansForCustomer($customerId);
         if (!$plans) {
-            echo '<p>Bạn chưa có kế hoạch nhắc mua.</p>';
+            echo '<p class="mm-plans-empty">Bạn chưa có kế hoạch nhắc mua.</p></div>';
             return;
         }
 
+        echo '<div class="mm-plans-list">';
         $requestedPeriod = $_GET['mammart_lo_period'] ?? null;
         foreach ($plans as $plan) {
             $period = $this->records->openPeriod($plan);
@@ -202,34 +206,37 @@ final class RecurringAccount
                 RecurringPlan::PAUSED => 'Tạm dừng',
                 RecurringPlan::CANCELLED => 'Đã hủy',
             ];
+            $statusSlug = strtolower((string) $plan['status']);
             $fragment = $period === null ? '' : ' id="mammart-lo-period-' . esc_attr($period['period_id']) . '"';
             $current = $period !== null && $requestedPeriod === $period['period_id'] ? ' aria-current="true"' : '';
-            echo '<div' . $fragment . $current . '><p>' . esc_html(sprintf('Kế hoạch #%s · %s · Chu kỳ %d ngày · Số lượng %d',
+            echo '<div class="mm-plan-card is-' . esc_attr($statusSlug) . '"' . $fragment . $current . '>';
+            echo '<p class="mm-plan-card__head">' . esc_html(sprintf('Kế hoạch #%s · %s · Chu kỳ %d ngày · Số lượng %d',
                 $plan['plan_id'], $statuses[$plan['status']] ?? $plan['status'], $plan['frequency_days'], $plan['quantity'])) . '</p>';
             if ($period !== null) {
                 try {
                     $product = $this->planProduct($plan);
                 } catch (DomainException $error) {
-                    echo '<p>' . esc_html($error->getMessage()) . '</p></div>';
+                    echo '<p class="mm-plan-card__err">' . esc_html($error->getMessage()) . '</p></div>';
                     continue;
                 }
                 $label = $product->get_name() . ' · ' . $product->get_sku();
                 if ($product->get_meta('_mammart_lo_data_source') === self::DEMO_SOURCE) {
                     $label .= ' · ' . self::DEMO_SOURCE;
                 }
-                echo '<p>' . esc_html($label) . '</p>';
+                echo '<p class="mm-plan-card__product">' . esc_html($label) . '</p>';
                 if ($period['expected_date'] !== null) {
-                    echo '<p>Ngày mua dự kiến ' . esc_html($period['expected_date']) . '</p>';
+                    echo '<p class="mm-plan-card__date">Ngày mua dự kiến ' . esc_html($period['expected_date']) . '</p>';
                 }
-                echo '<form action="' . esc_url($url) . '" method="post">';
+                echo '<form class="mm-plan-card__form" action="' . esc_url($url) . '" method="post">';
                 wp_nonce_field(self::NONCE, '_mammart_lo_nonce');
                 echo '<input type="hidden" name="mammart_lo_action" value="buy">';
                 echo '<input type="hidden" name="plan_id" value="' . esc_attr($plan['plan_id']) . '">';
                 echo '<input type="hidden" name="period_id" value="' . esc_attr($period['period_id']) . '">';
-                echo '<p><button class="button" type="submit">Mua theo kế hoạch</button></p></form>';
+                echo '<p class="mm-plan-card__actions"><button class="button mm-plan-btn mm-plan-btn--outline" type="submit">Mua theo kế hoạch</button></p></form>';
             }
             echo '</div>';
         }
+        echo '</div></div>';
     }
 
     private function customerId(): int
