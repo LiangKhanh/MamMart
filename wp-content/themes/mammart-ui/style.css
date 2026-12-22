@@ -103,6 +103,17 @@ body.woocommerce-cart .cart-empty .mm-cart-notice{display:none!important}
 .woocommerce form .form-row input.input-text{border:1.5px solid var(--mm-line);border-radius:10px;padding:.65rem .8rem;width:100%}
 .woocommerce form .form-row label{font-weight:600;display:block;margin-bottom:.25rem}
 .woocommerce .woocommerce-form-login .button,.woocommerce-form-register .button{padding:.7rem 1.4rem;cursor:pointer}
+/* Trang Địa chỉ (/tai-khoan/edit-address/): xếp 2 hàng dạng thẻ gọn đẹp */
+.woocommerce-MyAccount-content .woocommerce-Addresses.col2-set{display:flex;flex-direction:column;gap:1.1rem;margin-top:1rem}
+.woocommerce-MyAccount-content .woocommerce-Addresses.col2-set::before,
+.woocommerce-MyAccount-content .woocommerce-Addresses.col2-set::after{display:none!important}
+.woocommerce-MyAccount-content .woocommerce-Addresses .woocommerce-Address{width:100%!important;max-width:100%;float:none!important;background:#fff;border:1px solid var(--mm-line);border-left:4px solid var(--mm-mint);border-radius:var(--mm-radius);padding:1.25rem 1.4rem;box-shadow:0 2px 10px rgba(39,52,59,.04);box-sizing:border-box}
+.woocommerce-MyAccount-content .woocommerce-Address-title{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.75rem;padding-bottom:.8rem;margin-bottom:.85rem;border-bottom:1px solid var(--mm-line)}
+.woocommerce-MyAccount-content .woocommerce-Address-title h2,
+.woocommerce-MyAccount-content .woocommerce-Address-title h3{margin:0;font-size:1.12rem;font-weight:700;color:var(--mm-ink);line-height:1.3}
+.woocommerce-MyAccount-content .woocommerce-Address-title a.edit{float:none!important;display:inline-flex;align-items:center;padding:.45rem 1rem;border-radius:999px;background:var(--mm-mint-soft);color:var(--mm-mint-dark);font-size:.88rem;font-weight:700;text-decoration:none;transition:background .15s ease,color .15s ease}
+.woocommerce-MyAccount-content .woocommerce-Address-title a.edit:hover{background:var(--mm-mint);color:#fff}
+.woocommerce-MyAccount-content .woocommerce-Address address{font-style:normal;color:var(--mm-muted);line-height:1.7;font-size:.96rem;margin:0}
 
 /* Footer */
 .mm-footer{background:#1f2b31;color:#d5dde1;margin-top:3rem}
