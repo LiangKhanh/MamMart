@@ -446,6 +446,9 @@ add_filter( 'woocommerce_short_description', 'mammart_ui_clean_empty_packaging',
 add_filter( 'woocommerce_product_get_short_description', 'mammart_ui_clean_empty_packaging', 20 );
 add_filter( 'render_block_core/post-excerpt', 'mammart_ui_clean_empty_packaging', 20 );
 
+/* Luôn hiển thị trang danh sách kết quả tìm kiếm (không tự chuyển thẳng vào 1 sản phẩm khi chỉ có 1 kết quả). */
+add_filter( 'woocommerce_redirect_single_search_result', '__return_false' );
+
 /* AJAX tăng/giảm số lượng (+/-) trực tiếp trên thẻ sản phẩm ở danh sách / tìm kiếm. */
 function mammart_ajax_card_qty() {
 	if ( ! function_exists( 'WC' ) ) {
@@ -638,6 +641,12 @@ add_action( 'wp_footer', function () {
 	    patchSteppers(root);
 	  }
 	  viPatch(document.body);
+	  document.querySelectorAll('.wp-block-search__input').forEach(function(inp){
+	    inp.addEventListener('invalid', function(){
+	      if(inp.validity.valueMissing){ inp.setCustomValidity('Vui lòng nhập tên sản phẩm cần tìm.'); }
+	    });
+	    inp.addEventListener('input', function(){ inp.setCustomValidity(''); });
+	  });
 	  new MutationObserver(function(){ viPatch(document.body); }).observe(document.body, {childList:true, subtree:true, characterData:true});
 	})();
 	</script>

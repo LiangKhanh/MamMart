@@ -24,7 +24,8 @@ a{text-underline-offset:3px}
 .mm-logo{font-weight:800;font-size:1.6rem;color:var(--mm-mint-dark);letter-spacing:-.02em;margin:0}
 .mm-logo a{text-decoration:none;color:inherit}
 .mm-logo span{color:#f08a5d}
-.mm-search .wp-block-search__input{border:1.5px solid var(--mm-line);border-radius:999px 0 0 999px;padding:.6rem 1rem}
+.mm-search .wp-block-search__input{border:1.5px solid var(--mm-line);border-radius:999px 0 0 999px;padding:.6rem 1rem;outline:none}
+.mm-search .wp-block-search__input:focus{border-color:var(--mm-mint)}
 .mm-search .wp-block-search__button{background:var(--mm-mint);color:#fff;border-radius:0 999px 999px 0;border:0;padding:.6rem 1.1rem}
 .mm-catnav{background:var(--mm-mint-soft)}
 .mm-catnav ul{display:flex;gap:.25rem 1.4rem;flex-wrap:nowrap;list-style:none;margin:0;padding:.6rem 0;width:max-content;white-space:nowrap}
