@@ -26,7 +26,7 @@ add_action( 'plugins_loaded', function () {
 
             $this->title       = $this->get_option( 'title', 'Chuyển khoản ngân hàng qua SePay (QR Code)' );
             $this->description = $this->get_option( 'description', 'Chuyển khoản đúng nội dung MM + Mã đơn hàng để xác nhận tự động.' );
-            $this->enabled     = $this->get_option( 'enabled', 'yes' );
+            $this->enabled     = $this->get_option( 'enabled', 'no' );
 
             add_action( 'woocommerce_update_options_payment_gateways_' . $this->id, array( $this, 'process_admin_options' ) );
         }
@@ -37,7 +37,7 @@ add_action( 'plugins_loaded', function () {
                     'title'   => 'Kích hoạt',
                     'type'    => 'checkbox',
                     'label'   => 'Bật cổng thanh toán SePay (Mầm Mart)',
-                    'default' => 'yes',
+                    'default' => 'no',
                 ),
                 'title' => array(
                     'title'   => 'Tiêu đề hiển thị',
