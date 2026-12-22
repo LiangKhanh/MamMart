@@ -92,15 +92,32 @@ body.woocommerce-cart .cart-empty .mm-cart-notice{display:none!important}
 
 /* Account frame */
 .mm-account-note{background:var(--mm-mint-soft);border:1px dashed var(--mm-mint);border-radius:12px;padding:1rem 1.25rem}
-.woocommerce-MyAccount-navigation ul{list-style:none;padding:0;margin:0 0 1.5rem}
-.woocommerce-MyAccount-navigation li a{display:block;padding:.65rem .9rem;border-radius:10px;text-decoration:none;font-weight:600;color:var(--mm-ink)}
-.woocommerce-MyAccount-navigation li.is-active a,.woocommerce-MyAccount-navigation li a:hover{background:var(--mm-mint-soft);color:var(--mm-mint-dark)}
-.woocommerce-account.logged-in .woocommerce{display:flex;flex-wrap:wrap;gap:2rem;align-items:flex-start}
+.woocommerce-MyAccount-navigation{flex:0 0 245px;background:#f8fbfa;border:1px solid var(--mm-line);border-radius:var(--mm-radius);padding:.65rem}
+.woocommerce-MyAccount-navigation ul{list-style:none;padding:0;margin:0}
+.woocommerce-MyAccount-navigation li{margin:0 0 .25rem!important}
+.woocommerce-MyAccount-navigation li:last-child{margin-bottom:0!important}
+.woocommerce-MyAccount-navigation li a{display:block;padding:.65rem .95rem;border-radius:10px;text-decoration:none!important;font-weight:600;color:var(--mm-ink);font-size:.95rem;transition:background .15s ease,color .15s ease}
+.woocommerce-MyAccount-navigation li a:hover{background:var(--mm-mint-soft);color:var(--mm-mint-dark)}
+.woocommerce-MyAccount-navigation li.is-active a{background:var(--mm-mint);color:#fff!important;font-weight:700}
+.woocommerce-account.logged-in .woocommerce{display:flex;flex-wrap:wrap;gap:1.75rem;align-items:flex-start}
 .woocommerce-account .woocommerce-notices-wrapper{flex:1 0 100%}
-.woocommerce-MyAccount-navigation{flex:0 0 240px}
 .woocommerce-MyAccount-content{flex:1;min-width:0}
-.woocommerce-MyAccount-navigation li{margin:0 0 .15rem}
 .woocommerce-account:not(.logged-in) .woocommerce{display:block;max-width:760px;margin:0 auto}
+/* Tổng quan tài khoản (/tai-khoan/) */
+.mm-dash{display:flex;flex-direction:column;gap:1.25rem}
+.mm-dash-hero{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;padding:1.35rem 1.5rem;border-radius:var(--mm-radius);background:linear-gradient(125deg,var(--mm-mint-soft),#fff7f2);border:1px solid var(--mm-line)}
+.mm-dash-user{display:flex;align-items:center;gap:1rem}
+.mm-dash-avatar{width:52px;height:52px;border-radius:999px;background:var(--mm-mint);color:#fff;font-size:1.35rem;font-weight:800;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;box-shadow:0 4px 12px rgba(47,158,138,.25)}
+.mm-dash-title{margin:0;font-size:1.25rem;font-weight:800;color:var(--mm-ink);line-height:1.25}
+.mm-dash-sub{margin:.2rem 0 0;font-size:.9rem;color:var(--mm-muted)}
+.mm-dash-logout{display:inline-flex;align-items:center;padding:.5rem 1.1rem;border-radius:999px;background:#fff;border:1.5px solid var(--mm-line);color:var(--mm-ink);font-size:.88rem;font-weight:700;text-decoration:none!important;transition:border-color .15s,color .15s,background .15s}
+.mm-dash-logout:hover{border-color:#d63638;color:#d63638;background:#fff5f5}
+.mm-dash-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.mm-dash-card{display:flex;flex-direction:column;gap:.35rem;padding:1.15rem 1.25rem;border-radius:var(--mm-radius);background:#fff;border:1px solid var(--mm-line);text-decoration:none!important;color:inherit;transition:border-color .15s,transform .15s,box-shadow .15s}
+.mm-dash-card:hover{border-color:var(--mm-mint);transform:translateY(-2px);box-shadow:0 6px 18px rgba(33,122,105,.1)}
+.mm-dash-card__title{font-weight:700;font-size:1rem;color:var(--mm-mint-dark)}
+.mm-dash-card__desc{font-size:.88rem;color:var(--mm-muted);line-height:1.5}
+@media (max-width:780px){.mm-dash-grid{grid-template-columns:1fr}}
 .woocommerce form .form-row input.input-text{border:1.5px solid var(--mm-line);border-radius:10px;padding:.65rem .8rem;width:100%}
 .woocommerce form .form-row label{font-weight:600;display:block;margin-bottom:.25rem}
 .woocommerce .woocommerce-form-login .button,.woocommerce-form-register .button{padding:.7rem 1.4rem;cursor:pointer}
