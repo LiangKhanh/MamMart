@@ -16,7 +16,6 @@ $initial = function_exists( 'mb_substr' ) ? mb_strtoupper( mb_substr( $name, 0, 
 				<?php endif; ?>
 			</div>
 		</div>
-		<a class="mm-dash-logout" href="<?php echo esc_url( wc_logout_url() ); ?>">Đăng xuất</a>
 	</div>
 
 	<div class="mm-dash-grid">

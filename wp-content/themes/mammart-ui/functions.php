@@ -714,6 +714,12 @@ add_action( 'wp_footer', function () {
 	        n = 'Xác nhận địa chỉ email để kiểm tra và liên kết các đơn hàng cũ vào tài khoản của bạn.';
 	      } else if(/^\s*Confirm email address\s*$/i.test(n)){
 	        n = 'Xác nhận email';
+	      } else if(/^\s*Free\s+shipping\s*$/i.test(n)){
+	        n = 'Miễn phí giao hàng';
+	      } else if(/^\s*\+?\s*Add\s+apartment,\s*suite,\s*etc\.?\s*$/i.test(n)){
+	        n = '+ Thêm số nhà, tòa nhà…';
+	      } else if(/^\s*Apartment,\s*suite,\s*etc\.?\s*(\(optional\))?\s*$/i.test(n)){
+	        n = 'Số nhà, tòa nhà (không bắt buộc)';
 	      }
 	      if(n !== t) el.textContent = n;
 	    });

@@ -179,9 +179,6 @@ body.woocommerce-cart .cart-empty .mm-cart-notice{display:none!important}
   .mm-cat-grid{grid-template-columns:repeat(2,1fr)}
   .mm-topbar{display:none}
   .mm-header .mm-search{order:5;width:100%}
-  /* thanh Thêm vào giỏ cố định ở đáy trang chi tiết (wireframe 6.5) */
-  .single-product form.cart .single_add_to_cart_button{position:fixed;left:.75rem;right:.75rem;bottom:.75rem;z-index:40;width:calc(100% - 1.5rem);padding:1rem;box-shadow:0 6px 24px rgba(0,0,0,.18)}
-  .single-product{padding-bottom:5rem}
 }
 
 .mm-cat-card .mm-cat-name{display:block;margin-top:.5rem}
@@ -549,7 +546,7 @@ nav.woocommerce-breadcrumb a:hover{color:var(--mm-mint)!important;text-decoratio
 .wc-block-product-template .wc-block-product .wp-block-button__link,
 .wc-block-product-template .wc-block-product .wc-block-components-product-button__button{
   flex:1 1 0;height:38px!important;min-height:38px!important;padding:0 .65rem!important;
-  font-size:.82rem!important;line-height:1!important;margin:0!important;
+  font-size:.86rem!important;line-height:1!important;margin:0!important;
   display:inline-flex!important;align-items:center!important;justify-content:center!important;
   white-space:nowrap;box-sizing:border-box;
 }
@@ -566,7 +563,7 @@ nav.woocommerce-breadcrumb a:hover{color:var(--mm-mint)!important;text-decoratio
   flex:1 1 0;height:38px!important;min-height:38px!important;padding:0 .65rem!important;
   display:inline-flex;align-items:center;justify-content:center;
   border-radius:999px;border:1.5px solid #f08a5d;
-  background:#fff4ee;color:#c95826;font-weight:700;font-size:.82rem!important;line-height:1!important;
+  background:#fff4ee;color:#c95826;font-weight:700;font-size:.86rem!important;line-height:1!important;
   cursor:pointer;white-space:nowrap;box-sizing:border-box;transition:background .15s,color .15s,border-color .15s;
 }
 .mm-buy-now-card:hover{background:#f08a5d;color:#fff;border-color:#f08a5d}
@@ -619,6 +616,45 @@ body.page:not(.home):not(.woocommerce-account) main.wp-block-group > .wp-block-g
   padding-top:1.5rem!important;padding-bottom:2rem!important;
 }
 .wc-block-cart,.wc-block-checkout,.wc-block-components-text-input input,.wc-block-components-title{font-family:var(--mm-font)!important}
+/* 15. Fix 5 điểm QA từ Lead: Checkout summary font, thẻ SP đều hàng, mobile Shop/Product/Account */
+.wc-block-components-order-summary-item__description .wc-block-components-product-name,
+.wc-block-checkout .wc-block-components-product-name{
+  font-family:var(--mm-font)!important;font-size:.9rem!important;font-weight:600!important;line-height:1.4!important;color:var(--mm-ink);
+}
+.wc-block-product-template .wc-block-product .mm-age-chip{margin:.25rem auto .35rem!important}
+.wc-block-product-template .wc-block-product .wp-block-woocommerce-product-price,
+.wc-block-product-template .wc-block-product .wc-block-components-product-price{margin-top:auto!important;padding-top:.25rem}
+/* Menu ngang danh mục: gợi ý vuốt ngang bằng hiệu ứng mờ mép phải */
+.mm-catnav{position:relative}
+.mm-catnav nav{scrollbar-width:none;-ms-overflow-style:none}
+.mm-catnav nav::-webkit-scrollbar{display:none}
+.mm-catnav::after{
+  content:"";position:absolute;top:0;right:0;bottom:0;width:36px;pointer-events:none;
+  background:linear-gradient(90deg,rgba(230,245,241,0),var(--mm-mint-soft));
+}
+@media (max-width:768px){
+  /* Chi tiết SP mobile: không che mô tả, ảnh gọn để thấy ngay tên & giá */
+  .single-product form.cart .single_add_to_cart_button,
+  .single-product form.cart .mm-buy-now-single{position:static!important;flex:1 1 auto;min-width:130px;box-shadow:none!important}
+  .single-product .woocommerce-product-gallery img{max-height:280px!important;width:100%!important;object-fit:contain!important;background:#f8fbfa;border-radius:12px}
+  /* Cửa hàng mobile: danh mục thu gọn thành thanh pill cuộn ngang 1 dòng + bộ lọc đóng sẵn */
+  .wp-block-columns .wp-block-column[style*="flex-basis:24%"]{margin-bottom:.75rem}
+  .wc-block-product-categories.is-list{padding:.45rem!important;margin-bottom:.65rem!important}
+  .wc-block-product-categories-list{display:flex!important;flex-wrap:nowrap!important;gap:.4rem;overflow-x:auto;scrollbar-width:none}
+  .wc-block-product-categories-list::-webkit-scrollbar{display:none}
+  .wc-block-product-categories-list-item{flex:0 0 auto;padding:.38rem .7rem!important;margin:0!important;background:#f5faf8;border:1px solid var(--mm-line);border-radius:999px}
+  .wc-block-product-categories-list-item a{font-size:.84rem!important;white-space:nowrap}
+  .mm-filter{padding:.65rem .85rem!important}
+  .mm-filter-toggle{display:block!important;width:100%;margin:0!important}
+  .mm-filter-drawer{display:none!important}
+  .mm-filter-drawer.is-open{display:flex!important;flex-direction:column;gap:.75rem;margin-top:.75rem}
+  /* Tài khoản mobile: menu chuyển thành thanh tab ngang gọn 1 dòng */
+  .woocommerce-MyAccount-navigation{flex:1 0 100%!important;width:100%!important;padding:.45rem!important}
+  .woocommerce-MyAccount-navigation ul{flex-direction:row!important;flex-wrap:nowrap!important;overflow-x:auto;gap:.35rem;scrollbar-width:none}
+  .woocommerce-MyAccount-navigation ul::-webkit-scrollbar{display:none}
+  .woocommerce-MyAccount-navigation ul li{flex:0 0 auto!important;margin:0!important;padding:0!important;border:0!important}
+  .woocommerce-MyAccount-navigation ul li a{white-space:nowrap;padding:.48rem .85rem!important;font-size:.85rem!important;border-radius:999px}
+}
 .mm-card.is-stage strong{display:block;font-size:1rem;font-weight:800;color:var(--mm-ink);margin-bottom:.2rem}
 .mm-card.is-stage span{display:block;font-size:.88rem;color:#594840}
 
