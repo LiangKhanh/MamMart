@@ -9,11 +9,21 @@ Text Domain: mammart-ui
 */
 
 :root{
+  --mm-font:"Be Vietnam Pro","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+  --wp--preset--font-family--manrope:var(--mm-font);
+  --wp--preset--font-family--mm-sans:var(--mm-font);
   --mm-mint:#2f9e8a; --mm-mint-dark:#217a69; --mm-mint-soft:#e6f5f1;
   --mm-peach:#ffe9df; --mm-ink:#27343b; --mm-muted:#62727c; --mm-line:#e3e9ec; --mm-warn:#b4531a;
   --mm-radius:14px;
 }
-body{color:var(--mm-ink);background:#fff;font-family:"Be Vietnam Pro","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+html{font-size:16px}
+body{color:var(--mm-ink);background:#fff;font-family:var(--mm-font)!important;font-size:15px!important;font-weight:400!important;line-height:1.6!important;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4,h5,h6,.wp-block-heading,.wp-block-post-title,.wp-block-query-title{font-family:var(--mm-font)!important;color:var(--mm-ink);line-height:1.3;letter-spacing:-.01em}
+h1,.wp-block-query-title{font-size:1.85rem!important;font-weight:800!important}
+h2{font-size:1.35rem!important;font-weight:700!important}
+h3{font-size:1.12rem!important;font-weight:700!important}
+h4{font-size:1rem!important;font-weight:700!important}
+button,input,select,textarea{font-family:var(--mm-font)!important;font-size:.92rem}
 a{text-underline-offset:3px}
 
 /* Top bar + header */
@@ -24,9 +34,10 @@ a{text-underline-offset:3px}
 .mm-logo{font-weight:800;font-size:1.6rem;color:var(--mm-mint-dark);letter-spacing:-.02em;margin:0}
 .mm-logo a{text-decoration:none;color:inherit}
 .mm-logo span{color:#f08a5d}
-.mm-search .wp-block-search__input{border:1.5px solid var(--mm-line);border-radius:999px 0 0 999px;padding:.6rem 1rem;outline:none}
+.mm-search .wp-block-search__inside-wrapper{gap:0!important}
+.mm-search .wp-block-search__input{border:1.5px solid var(--mm-line);border-right:0;border-radius:999px 0 0 999px;padding:.58rem 1.05rem;outline:none;font-size:.92rem}
 .mm-search .wp-block-search__input:focus{border-color:var(--mm-mint)}
-.mm-search .wp-block-search__button{background:var(--mm-mint);color:#fff;border-radius:0 999px 999px 0;border:0;padding:.6rem 1.1rem}
+.mm-search .wp-block-search__button{background:var(--mm-mint);color:#fff;border-radius:0 999px 999px 0;border:0;padding:.58rem 1.2rem;margin-left:0!important;font-weight:700;cursor:pointer}
 .mm-catnav{background:var(--mm-mint-soft)}
 .mm-catnav ul{display:flex;gap:.25rem 1.4rem;flex-wrap:nowrap;list-style:none;margin:0;padding:.6rem 0;width:max-content;white-space:nowrap}
 .mm-catnav li{flex:0 0 auto}
@@ -47,8 +58,15 @@ a{text-underline-offset:3px}
 .mm-qty-stepper__val{min-width:36px;text-align:center;font-size:.95rem;padding:0 .35rem}
 
 /* Home */
-.mm-hero{background:linear-gradient(120deg,var(--mm-mint-soft),var(--mm-peach));border-radius:var(--mm-radius);padding:clamp(1.5rem,4vw,3.5rem)}
-.mm-hero h1{font-size:clamp(1.8rem,4vw,2.9rem);line-height:1.15;margin:0 0 .6rem}
+.mm-hero{background:linear-gradient(125deg,var(--mm-mint-soft) 0%,#f5fbf9 55%,var(--mm-peach) 100%);border:1px solid #d9ebe5;border-radius:18px;padding:clamp(1.6rem,3.5vw,2.75rem)}
+.mm-hero__grid{display:grid;grid-template-columns:1.25fr .95fr;gap:2rem;align-items:center}
+.mm-hero h1{font-size:clamp(1.75rem,3vw,2.35rem)!important;font-weight:800!important;line-height:1.2!important;margin:0 0 .75rem;color:var(--mm-ink)}
+.mm-hero p{font-size:.98rem;color:#44545d;line-height:1.65;margin:0 0 1.25rem}
+.mm-hero__highlights{display:flex;flex-direction:column;gap:.75rem}
+.mm-hero__item{background:rgba(255,255,255,.88);backdrop-filter:blur(4px);border:1px solid rgba(47,158,138,.18);border-radius:12px;padding:.85rem 1.05rem;box-shadow:0 4px 12px rgba(33,122,105,.05)}
+.mm-hero__item strong{display:block;font-size:.94rem;font-weight:700;color:var(--mm-mint-dark);margin-bottom:.15rem}
+.mm-hero__item span{display:block;font-size:.85rem;color:var(--mm-muted);line-height:1.45}
+@media (max-width:860px){.mm-hero__grid{grid-template-columns:1fr;gap:1.25rem}}
 .mm-section-title{font-size:1.35rem;font-weight:800;margin:2.2rem 0 1rem}
 .mm-stage-grid,.mm-cat-grid,.mm-policy{display:grid;gap:1rem}
 .mm-stage-grid{grid-template-columns:repeat(3,1fr)}
@@ -133,9 +151,11 @@ body.woocommerce-cart .cart-empty .mm-cart-notice{display:none!important}
 .woocommerce-MyAccount-content .woocommerce-Address address{font-style:normal;color:var(--mm-muted);line-height:1.7;font-size:.96rem;margin:0}
 
 /* Footer */
-.mm-footer{background:#1f2b31;color:#d5dde1;margin-top:3rem}
-.mm-footer a{color:#fff}
-.mm-footer h4{color:#fff;font-size:1rem}
+.mm-footer{background:#1f2b31;color:#cfd8dc;margin-top:3rem;font-size:.9rem}
+.mm-footer h4{color:#fff!important;font-size:1rem!important;font-weight:700!important;margin:0 0 .75rem!important;letter-spacing:.01em}
+.mm-footer p{font-size:.88rem!important;line-height:1.85!important;color:#c7d3d9;margin:0}
+.mm-footer a{color:#e8f2f0;text-decoration:none!important;transition:color .15s ease}
+.mm-footer a:hover{color:#6ee0ca;text-decoration:underline!important}
 
 /* Mobile */
 @media (max-width:900px){
@@ -460,8 +480,91 @@ nav.woocommerce-breadcrumb a:hover{color:var(--mm-mint)!important;text-decoratio
 .woocommerce-MyAccount-content button.mm-plan-btn--outline:hover{background:var(--mm-mint);color:#fff!important}
 .mm-plans-empty{background:#f8fbfa;border:1px dashed var(--mm-line);border-radius:12px;padding:1rem 1.2rem;color:var(--mm-muted)}
 
+/* 10. Sửa triệt để Hộp Lọc sản phẩm (ẩn nút toggle trên desktop, bo góc select, căn đều khoảng cách) */
+@media (min-width:769px){
+  .mm-filter-toggle{display:none!important}
+  .mm-filter-drawer{display:grid!important;gap:.85rem}
+}
+.mm-filter{display:grid;gap:.85rem;font-size:.9rem}
+.mm-filter label{display:flex;flex-direction:column;gap:.4rem;font-weight:600;font-size:.88rem;color:var(--mm-ink);margin:0}
+.mm-filter label.mm-check{flex-direction:row;align-items:center;gap:.5rem;font-weight:500;cursor:pointer}
+.mm-filter input[type=number],.mm-filter select{
+  width:100%;border:1.5px solid var(--mm-line);border-radius:10px;
+  padding:.52rem .75rem;background:#fff;color:var(--mm-ink);font-size:.88rem!important;
+  box-sizing:border-box;outline:none;transition:border-color .15s ease;
+}
+.mm-filter input[type=number]:focus,.mm-filter select:focus{border-color:var(--mm-mint)}
+.mm-filter button[type=submit]{margin-top:.35rem;width:100%;padding:.62rem 1.2rem;font-size:.92rem!important}
+
+/* 11. Thanh phân trang (1 2 3 ... 43 Trang sau) dạng nút pill gọn đẹp */
+.wp-block-query-pagination,.woocommerce-pagination{margin-top:1.75rem!important}
+.wp-block-query-pagination-numbers,.woocommerce-pagination ul.page-numbers{
+  display:flex!important;align-items:center;justify-content:center;flex-wrap:wrap;gap:.4rem;list-style:none;padding:0;margin:0;
+}
+.wp-block-query-pagination a,.wp-block-query-pagination .page-numbers,
+.woocommerce-pagination a.page-numbers,.woocommerce-pagination span.page-numbers{
+  display:inline-flex!important;align-items:center;justify-content:center;
+  min-width:38px;height:38px;padding:0 .85rem;border-radius:999px;
+  border:1px solid var(--mm-line);background:#fff;color:var(--mm-ink)!important;
+  font-size:.9rem!important;font-weight:600;text-decoration:none!important;
+  transition:all .15s ease;box-sizing:border-box;
+}
+.wp-block-query-pagination a:hover,.woocommerce-pagination a.page-numbers:hover{
+  border-color:var(--mm-mint);background:var(--mm-mint-soft);color:var(--mm-mint-dark)!important;
+}
+.wp-block-query-pagination .page-numbers.current,.woocommerce-pagination span.page-numbers.current{
+  background:var(--mm-mint)!important;border-color:var(--mm-mint)!important;color:#fff!important;font-weight:700;
+}
+.wp-block-query-pagination .page-numbers.dots{border:0;background:transparent;min-width:auto;padding:0 .25rem}
+
+/* 12. Căn đều chiều cao thẻ sản phẩm (tên tối đa 2 dòng, giá & nút thẳng hàng nhau) */
+.wc-block-product-template{align-items:stretch}
+.wc-block-product-template .wc-block-product{height:100%}
+.wc-block-product-template .wc-block-product .wp-block-post-title{
+  font-size:.94rem!important;font-weight:700!important;line-height:1.4!important;
+  margin:.6rem 0 .35rem!important;min-height:2.65em;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+}
+.wc-block-product-template .wc-block-product .wc-block-components-product-price{
+  margin-top:auto!important;margin-bottom:.65rem!important;font-size:.95rem!important;
+}
+.wc-block-product-template .wc-block-product .wp-block-woocommerce-product-button{margin-top:0}
+.wc-block-product-template .wc-block-product .wp-block-button__link{
+  padding:.55rem 1.15rem!important;font-size:.88rem!important;margin-bottom:0!important;
+}
+
+/* 13. Tab Hồ sơ bé & Thông tin tài khoản đồng bộ cỡ chữ, không cắt nút */
+.mm-cp-heading{margin:0 0 1rem!important;font-size:1.35rem!important;font-weight:800!important}
+.mm-cp-table-wrap{overflow-x:auto;margin-bottom:.75rem}
+.mm-cp-table td,.mm-cp-table th{white-space:normal;overflow:visible!important}
+.mm-cp-table button.button{padding:.42rem .9rem;font-size:.84rem!important;white-space:nowrap}
+.mm-cp-note{font-size:.86rem;color:var(--mm-muted);margin:0 0 1.25rem}
+.mm-cp-form{
+  background:#fff;border:1px solid var(--mm-line);border-radius:var(--mm-radius);
+  padding:1.4rem 1.55rem;box-shadow:0 4px 16px rgba(39,52,59,.04);
+}
+.mm-cp-form__title{margin:0 0 1rem!important;font-size:1.12rem!important;font-weight:700!important;color:var(--mm-mint-dark)}
+.mm-cp-form__grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.85rem 1.15rem;margin-bottom:.85rem}
+.mm-cp-field{margin:0!important}
+.mm-cp-field label{display:flex;flex-direction:column;gap:.35rem;font-weight:600;font-size:.9rem;color:var(--mm-ink)}
+.mm-cp-field input{width:100%}
+.mm-cp-check{margin:.5rem 0!important;font-size:.9rem;color:var(--mm-ink)}
+.mm-cp-check label{display:flex;align-items:flex-start;gap:.5rem;font-weight:500;line-height:1.5;cursor:pointer}
+.mm-cp-check input[type=checkbox]{margin-top:.25rem;flex:0 0 auto}
+.mm-cp-actions{margin:1rem 0 0!important}
+.woocommerce form .form-row label{font-size:.9rem!important;font-weight:600!important;color:var(--mm-ink);margin-bottom:.35rem}
+.woocommerce form .form-row input.input-text,
+.woocommerce-MyAccount-content input[type=text],
+.woocommerce-MyAccount-content input[type=email],
+.woocommerce-MyAccount-content input[type=password]{font-size:.92rem!important;color:var(--mm-ink)}
+.woocommerce-EditAccountForm span em{display:block;margin-top:.3rem;font-size:.83rem!important;font-style:normal;color:var(--mm-muted)}
+.woocommerce-MyAccount-content .woocommerce-info{font-size:.9rem!important}
+
+/* 14. Metadata Chi tiết sản phẩm không bị dính dòng */
+.wp-block-woocommerce-product-meta .wp-block-group{flex-wrap:wrap!important;gap:.5rem 1.25rem!important;font-size:.88rem;color:var(--mm-muted)}
+
 @media (max-width:600px){
-  .mm-plans-form__grid{grid-template-columns:1fr}
+  .mm-plans-form__grid,.mm-cp-form__grid{grid-template-columns:1fr}
   body.page:not(.home):not(.woocommerce-page):not(.woocommerce-cart):not(.woocommerce-checkout):not(.woocommerce-account) .entry-content{padding:1.25rem}
-  .woocommerce form.login,.woocommerce form.register,.woocommerce-MyAccount-content form.woocommerce-EditAccountForm,.woocommerce-MyAccount-content .woocommerce-address-fields{padding:1.15rem}
+  .woocommerce form.login,.woocommerce form.register,.woocommerce-MyAccount-content form.woocommerce-EditAccountForm,.woocommerce-MyAccount-content .woocommerce-address-fields,.mm-cp-form{padding:1.15rem}
 }

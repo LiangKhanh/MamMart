@@ -11,8 +11,9 @@ require_once __DIR__ . '/inc/vi-strings.php';
 require_once __DIR__ . '/inc/links-and-images.php';
 
 add_action( 'wp_enqueue_scripts', function () {
+	wp_enqueue_style( 'mammart-google-fonts', 'https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap', [], null );
 	wp_enqueue_style( 'twentytwentyfive-style', get_template_directory_uri() . '/style.css', [], wp_get_theme( 'twentytwentyfive' )->get( 'Version' ) );
-	wp_enqueue_style( 'mammart-ui', get_stylesheet_uri(), [ 'twentytwentyfive-style' ], wp_get_theme()->get( 'Version' ) . '.' . filemtime( get_stylesheet_directory() . '/style.css' ) );
+	wp_enqueue_style( 'mammart-ui', get_stylesheet_uri(), [ 'twentytwentyfive-style', 'mammart-google-fonts' ], wp_get_theme()->get( 'Version' ) . '.' . filemtime( get_stylesheet_directory() . '/style.css' ) );
 } );
 
 /* ---------- Việt hóa chuỗi PHP (WooCommerce) và chuỗi khối JS (giỏ/mini-cart) ---------- */
@@ -635,6 +636,10 @@ add_action( 'wp_footer', function () {
 	        n = n.replace(/Showing\s+all\s+(\d+)\s+results/i, 'Hiển thị tất cả $1 sản phẩm');
 	      } else if(/^Edit\s+(Địa chỉ)/i.test(n.trim())){
 	        n = n.replace(/Edit\s+(Địa chỉ)/i, 'Sửa $1');
+	      } else if(/Confirm your email address to check for past orders/i.test(n)){
+	        n = 'Xác nhận địa chỉ email để kiểm tra và liên kết các đơn hàng cũ vào tài khoản của bạn.';
+	      } else if(/^\s*Confirm email address\s*$/i.test(n)){
+	        n = 'Xác nhận email';
 	      }
 	      if(n !== t) el.textContent = n;
 	    });

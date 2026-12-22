@@ -96,10 +96,10 @@ function mm_cp_render_page() {
 	$uid  = get_current_user_id();
 	$st   = mm_cp_stages();
 	$names = wp_list_pluck( $st, 'stage_name', 'stage_id' );
-	echo '<h3>Hồ sơ bé</h3>';
+	echo '<div class="mm-cp-wrap"><h2 class="mm-cp-heading">Hồ sơ bé</h2>';
 	$kids = mm_cp_children( $uid );
 	if ( $kids ) {
-		echo '<table class="shop_table"><thead><tr><th>Tên</th><th>Ngày sinh</th><th>Tuổi (tháng)</th><th>Nhóm tuổi</th><th>Sửa ngày sinh</th></tr></thead><tbody>';
+		echo '<div class="mm-cp-table-wrap"><table class="shop_table mm-cp-table"><thead><tr><th>Tên</th><th>Ngày sinh</th><th>Tuổi (tháng)</th><th>Nhóm tuổi</th><th>Sửa ngày sinh</th></tr></thead><tbody>';
 		foreach ( $kids as $k ) {
 			$m = mm_cp_age_months( $k['birth_date'] );
 			$s = null === $m ? null : mm_cp_stage_for( $m, $st );
@@ -107,22 +107,25 @@ function mm_cp_render_page() {
 			mm_cp_render_request_cell( $k );
 			echo '</td></tr>';
 		}
-		echo '</tbody></table><p><small>Đổi ngày sinh cần quản trị viên duyệt.</small></p>';
+		echo '</tbody></table></div><p class="mm-cp-note">Đổi ngày sinh cần quản trị viên duyệt.</p>';
 	} else {
-		echo '<p>Bạn chưa có hồ sơ bé nào.</p>';
+		echo '<p class="mm-plans-empty">Bạn chưa có hồ sơ bé nào.</p>';
 	}
-	if ( count( $kids ) >= MM_CP_MAX_CHILDREN ) { echo '<p>Đã đạt số hồ sơ tối đa.</p>'; return; }
+	if ( count( $kids ) >= MM_CP_MAX_CHILDREN ) { echo '<p class="mm-cp-note">Đã đạt số hồ sơ tối đa.</p></div>'; return; }
 	$val = function ( $k ) { return isset( $_POST[ $k ] ) ? esc_attr( sanitize_text_field( wp_unslash( $_POST[ $k ] ) ) ) : ''; };
 	?>
-	<h4>Thêm hồ sơ bé</h4>
-	<form method="post">
+	<form class="mm-cp-form" method="post">
+		<h3 class="mm-cp-form__title">Thêm hồ sơ bé</h3>
 		<?php wp_nonce_field( 'mm_create_child', '_mm_nonce' ); ?>
 		<input type="hidden" name="mm_cp_action" value="create_child">
-		<p><label>Tên bé *<br><input type="text" name="child_name" maxlength="100" value="<?php echo $val( 'child_name' ); ?>" required></label></p>
-		<p><label>Ngày sinh *<br><input type="date" name="birth_date" max="<?php echo esc_attr( wp_date( 'Y-m-d' ) ); ?>" value="<?php echo $val( 'birth_date' ); ?>" required></label></p>
-		<p><label><input type="checkbox" name="dob_consent" value="1"> Tôi đồng ý cho Mầm Mart lưu ngày sinh của bé để gợi ý sản phẩm theo tuổi. *</label></p>
-		<p><label><input type="checkbox" name="marketing_optin" value="1"> Tôi đồng ý nhận thông tin/ưu đãi theo tuổi bé (không bắt buộc).</label></p>
-		<p><button type="submit" class="button">Lưu hồ sơ</button></p>
+		<div class="mm-cp-form__grid">
+			<p class="mm-cp-field"><label>Tên bé *<input type="text" name="child_name" maxlength="100" value="<?php echo $val( 'child_name' ); ?>" required></label></p>
+			<p class="mm-cp-field"><label>Ngày sinh *<input type="date" name="birth_date" max="<?php echo esc_attr( wp_date( 'Y-m-d' ) ); ?>" value="<?php echo $val( 'birth_date' ); ?>" required></label></p>
+		</div>
+		<p class="mm-cp-check"><label><input type="checkbox" name="dob_consent" value="1"> Tôi đồng ý cho Mầm Mart lưu ngày sinh của bé để gợi ý sản phẩm theo tuổi. *</label></p>
+		<p class="mm-cp-check"><label><input type="checkbox" name="marketing_optin" value="1"> Tôi đồng ý nhận thông tin/ưu đãi theo tuổi bé (không bắt buộc).</label></p>
+		<p class="mm-cp-actions"><button type="submit" class="button">Lưu hồ sơ</button></p>
 	</form>
+	</div>
 	<?php
 }
