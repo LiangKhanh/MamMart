@@ -446,11 +446,177 @@ add_filter( 'woocommerce_short_description', 'mammart_ui_clean_empty_packaging',
 add_filter( 'woocommerce_product_get_short_description', 'mammart_ui_clean_empty_packaging', 20 );
 add_filter( 'render_block_core/post-excerpt', 'mammart_ui_clean_empty_packaging', 20 );
 
-/* Việt hóa các chuỗi động do WooCommerce Blocks cập nhật qua JS (vd: "2 in cart", "Showing 1–12 of 25 results"). */
+/* AJAX tăng/giảm số lượng (+/-) trực tiếp trên thẻ sản phẩm ở danh sách / tìm kiếm. */
+function mammart_ajax_card_qty() {
+	if ( ! function_exists( 'WC' ) ) {
+		wp_send_json_error( [ 'message' => 'WooCommerce chưa sẵn sàng.' ] );
+	}
+	if ( function_exists( 'wc_load_cart' ) && null === WC()->cart ) {
+		wc_load_cart();
+	}
+	if ( ! WC()->cart ) {
+		wp_send_json_error( [ 'message' => 'Không khởi tạo được giỏ hàng.' ] );
+	}
+	$product_id = isset( $_POST['product_id'] ) ? absint( $_POST['product_id'] ) : 0;
+	$delta      = isset( $_POST['delta'] ) ? intval( $_POST['delta'] ) : 0;
+	$product    = $product_id ? wc_get_product( $product_id ) : false;
+	if ( ! $product || ! $product->is_purchasable() ) {
+		wp_send_json_error( [ 'message' => 'Sản phẩm không hợp lệ.' ] );
+	}
+
+	$cart_key    = '';
+	$current_qty = 0;
+	foreach ( WC()->cart->get_cart() as $key => $item ) {
+		if ( (int) $item['product_id'] === $product_id && empty( $item['variation_id'] ) ) {
+			$cart_key    = $key;
+			$current_qty = (int) $item['quantity'];
+			break;
+		}
+	}
+
+	$new_qty = $current_qty + $delta;
+	if ( $delta > 0 ) {
+		$max_qty = $product->get_max_purchase_quantity();
+		if ( $max_qty > 0 && $new_qty > $max_qty ) {
+			wp_send_json_error( [
+				'message'    => 'Chỉ còn tối đa ' . $max_qty . ' sản phẩm trong kho.',
+				'qty'        => $current_qty,
+				'cart_count' => (int) WC()->cart->get_cart_contents_count(),
+			] );
+		}
+	}
+
+	if ( $cart_key ) {
+		if ( $new_qty <= 0 ) {
+			WC()->cart->remove_cart_item( $cart_key );
+			$new_qty = 0;
+		} else {
+			WC()->cart->set_quantity( $cart_key, $new_qty, true );
+		}
+	} elseif ( $new_qty > 0 ) {
+		WC()->cart->add_to_cart( $product_id, $new_qty );
+	} else {
+		$new_qty = 0;
+	}
+
+	WC()->cart->calculate_totals();
+	wp_send_json_success( [
+		'qty'        => $new_qty,
+		'cart_count' => (int) WC()->cart->get_cart_contents_count(),
+	] );
+}
+add_action( 'wp_ajax_mammart_card_qty', 'mammart_ajax_card_qty' );
+add_action( 'wp_ajax_nopriv_mammart_card_qty', 'mammart_ajax_card_qty' );
+
+/* Việt hóa chuỗi động WooCommerce Blocks + biến nút "N trong giỏ" thành bộ chọn (- N +). */
 add_action( 'wp_footer', function () {
+	$cart_map = [];
+	if ( function_exists( 'WC' ) && WC()->cart ) {
+		foreach ( WC()->cart->get_cart() as $item ) {
+			if ( empty( $item['variation_id'] ) ) {
+				$pid = (int) $item['product_id'];
+				$cart_map[ $pid ] = ( $cart_map[ $pid ] ?? 0 ) + (int) $item['quantity'];
+			}
+		}
+	}
 	?>
 	<script>
 	(function(){
+	  var mmAjax = <?php echo wp_json_encode( admin_url( 'admin-ajax.php' ) ); ?>;
+	  var mmCartMap = <?php echo wp_json_encode( (object) $cart_map ); ?>;
+
+	  function syncHeaderBadge(count){
+	    document.querySelectorAll('.wc-block-mini-cart__badge').forEach(function(b){
+	      b.textContent = count > 0 ? String(count) : '';
+	    });
+	  }
+
+	  function showAddButton(wrap, btn){
+	    var st = wrap.querySelector('.mm-qty-stepper');
+	    if(st) st.remove();
+	    btn.style.display = '';
+	    btn.dataset.mmReset = '1';
+	    var sp = btn.querySelector('span');
+	    if(sp) sp.textContent = 'Thêm vào giỏ';
+	    var vc = wrap.querySelector('.added_to_cart');
+	    if(vc && vc.parentElement) vc.parentElement.hidden = true;
+	  }
+
+	  function updateQty(wrap, btn, pid, delta){
+	    var st = wrap.querySelector('.mm-qty-stepper');
+	    if(st) st.classList.add('is-busy');
+	    var body = new URLSearchParams({ action: 'mammart_card_qty', product_id: String(pid), delta: String(delta) });
+	    fetch(mmAjax, { method: 'POST', credentials: 'same-origin', body: body })
+	      .then(function(r){ return r.json(); })
+	      .then(function(res){
+	        if(st) st.classList.remove('is-busy');
+	        if(!res || !res.success){
+	          if(res && res.data && res.data.message) alert(res.data.message);
+	          return;
+	        }
+	        var qty = parseInt(res.data.qty, 10) || 0;
+	        mmCartMap[pid] = qty;
+	        syncHeaderBadge(res.data.cart_count || 0);
+	        if(qty <= 0){
+	          showAddButton(wrap, btn);
+	        } else {
+	          ensureStepper(wrap, btn, pid, qty);
+	        }
+	      })
+	      .catch(function(){ if(st) st.classList.remove('is-busy'); });
+	  }
+
+	  function ensureStepper(wrap, btn, pid, qty){
+	    btn.style.display = 'none';
+	    var vc = wrap.querySelector('.added_to_cart');
+	    if(vc && vc.parentElement) vc.parentElement.hidden = false;
+	    var st = wrap.querySelector('.mm-qty-stepper');
+	    if(!st){
+	      st = document.createElement('div');
+	      st.className = 'mm-qty-stepper';
+	      st.innerHTML = '<button type="button" class="mm-qty-stepper__btn" data-delta="-1" aria-label="Giảm số lượng">−</button>'
+	        + '<span class="mm-qty-stepper__val"></span>'
+	        + '<button type="button" class="mm-qty-stepper__btn" data-delta="1" aria-label="Tăng số lượng">+</button>';
+	      st.querySelector('[data-delta="-1"]').addEventListener('click', function(e){
+	        e.preventDefault(); e.stopPropagation();
+	        updateQty(wrap, btn, pid, -1);
+	      });
+	      st.querySelector('[data-delta="1"]').addEventListener('click', function(e){
+	        e.preventDefault(); e.stopPropagation();
+	        updateQty(wrap, btn, pid, 1);
+	      });
+	      wrap.insertBefore(st, btn);
+	    }
+	    st.querySelector('.mm-qty-stepper__val').textContent = String(qty);
+	  }
+
+	  function patchSteppers(root){
+	    if(!root) return;
+	    root.querySelectorAll('.wp-block-woocommerce-product-button').forEach(function(wrap){
+	      var btn = wrap.querySelector('button.product_type_simple[data-product_id]');
+	      if(!btn) return;
+	      var pid = parseInt(btn.getAttribute('data-product_id'), 10);
+	      if(!pid) return;
+	      if(!btn.dataset.mmBound){
+	        btn.dataset.mmBound = '1';
+	        btn.addEventListener('click', function(e){
+	          if(btn.dataset.mmReset === '1'){
+	            e.preventDefault(); e.stopImmediatePropagation();
+	            btn.dataset.mmReset = '0';
+	            updateQty(wrap, btn, pid, 1);
+	          }
+	        }, true);
+	      }
+	      if(wrap.querySelector('.mm-qty-stepper')) return;
+	      var m = (btn.textContent || '').trim().match(/^(\d+)\s+(?:in\s+cart|trong\s+giỏ)$/i);
+	      var qty = m ? parseInt(m[1], 10) : (parseInt(mmCartMap[pid], 10) || 0);
+	      if(qty > 0 && btn.dataset.mmReset !== '1'){
+	        mmCartMap[pid] = qty;
+	        ensureStepper(wrap, btn, pid, qty);
+	      }
+	    });
+	  }
+
 	  function viPatch(root){
 	    if(!root) return;
 	    root.querySelectorAll('button, a, span, p, div.woocommerce-result-count').forEach(function(el){
@@ -469,6 +635,7 @@ add_action( 'wp_footer', function () {
 	      }
 	      if(n !== t) el.textContent = n;
 	    });
+	    patchSteppers(root);
 	  }
 	  viPatch(document.body);
 	  new MutationObserver(function(){ viPatch(document.body); }).observe(document.body, {childList:true, subtree:true, characterData:true});

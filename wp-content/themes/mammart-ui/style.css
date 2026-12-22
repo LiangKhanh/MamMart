@@ -38,6 +38,12 @@ a{text-underline-offset:3px}
 .wp-block-button__link:hover,.wc-block-components-button:not(.is-link):hover,.wp-element-button:hover{background:var(--mm-mint-dark)!important}
 .wp-block-button.is-style-outline .wp-block-button__link{background:transparent!important;color:var(--mm-mint-dark)!important;border:2px solid var(--mm-mint)}
 .wp-block-button__link.disabled,.button.disabled,.mm-btn-disabled{background:#c9d3d8!important;color:#fff!important;pointer-events:none}
+/* Bộ chọn tăng giảm số lượng (+/-) thay cho nút "N trong giỏ" trên thẻ sản phẩm */
+.mm-qty-stepper{display:inline-flex;align-items:center;justify-content:space-between;min-width:136px;height:42px;padding:3px;margin:0 auto 1rem;border-radius:999px;background:var(--mm-mint);color:#fff;font-weight:700;box-shadow:0 2px 8px rgba(33,122,105,.18);user-select:none}
+.mm-qty-stepper.is-busy{opacity:.65;pointer-events:none}
+.mm-qty-stepper__btn{width:34px;height:34px;border:0;border-radius:999px;background:rgba(255,255,255,.18);color:#fff;font-size:1.15rem;line-height:1;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition:background .15s ease;padding:0}
+.mm-qty-stepper__btn:hover{background:rgba(255,255,255,.32)}
+.mm-qty-stepper__val{min-width:36px;text-align:center;font-size:.95rem;padding:0 .35rem}
 
 /* Home */
 .mm-hero{background:linear-gradient(120deg,var(--mm-mint-soft),var(--mm-peach));border-radius:var(--mm-radius);padding:clamp(1.5rem,4vw,3.5rem)}
