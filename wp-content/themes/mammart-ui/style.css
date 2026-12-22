@@ -397,6 +397,22 @@ body.page:not(.home):not(.woocommerce-page) .entry-content h3{
 body.page:not(.home):not(.woocommerce-page) .entry-content p:first-child{margin-top:0}
 body.page:not(.home):not(.woocommerce-page) .entry-content ul{padding-left:1.35rem}
 body.page:not(.home):not(.woocommerce-page) .entry-content li{margin-bottom:.35rem}
+/* 8. Thanh điều hướng đường dẫn (Breadcrumb: Trang chủ / Cửa hàng / ...) */
+.wc-block-breadcrumbs .woocommerce-breadcrumb,
+nav.woocommerce-breadcrumb{
+  display:inline-flex!important;align-items:center;flex-wrap:wrap;gap:.35rem;
+  background:#f5faf8;border:1px solid var(--mm-line);border-radius:999px;
+  padding:.38rem .95rem!important;margin:0 0 .85rem!important;
+  font-size:.86rem!important;color:var(--mm-muted)!important;font-weight:500;
+}
+.wc-block-breadcrumbs .woocommerce-breadcrumb a,
+nav.woocommerce-breadcrumb a{
+  color:var(--mm-mint-dark)!important;font-weight:700;text-decoration:none!important;
+  transition:color .15s ease;
+}
+.wc-block-breadcrumbs .woocommerce-breadcrumb a:hover,
+nav.woocommerce-breadcrumb a:hover{color:var(--mm-mint)!important;text-decoration:underline!important}
+
 @media (max-width:600px){
   body.page:not(.home):not(.woocommerce-page):not(.woocommerce-cart):not(.woocommerce-checkout):not(.woocommerce-account) .entry-content{padding:1.25rem}
   .woocommerce form.login,.woocommerce form.register,.woocommerce-MyAccount-content form.woocommerce-EditAccountForm,.woocommerce-MyAccount-content .woocommerce-address-fields{padding:1.15rem}
