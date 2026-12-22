@@ -259,3 +259,122 @@ form.mm-age-filter + p small{color:var(--mm-muted)}
 
 /* D-09: ô chữ cái đầu thay ảnh cho danh mục chưa có ảnh phù hợp. */
 .mm-cat-ph{display:flex;align-items:center;justify-content:center;color:var(--mm-mint-dark);font-size:2rem;font-weight:800}
+
+/* ===== Đồng bộ đóng khung thẻ & làm đẹp giao diện toàn web ===== */
+
+/* 1. Thẻ sản phẩm trên Trang chủ / Cửa hàng / Tìm kiếm */
+.wc-block-product-template .wc-block-product{
+  background:#fff;border:1px solid var(--mm-line);border-radius:var(--mm-radius);
+  padding:.85rem;display:flex;flex-direction:column;
+  transition:border-color .18s ease,box-shadow .18s ease,transform .18s ease;
+  box-sizing:border-box;
+}
+.wc-block-product-template .wc-block-product:hover{
+  border-color:var(--mm-mint);box-shadow:0 8px 22px rgba(33,122,105,.1);transform:translateY(-2px);
+}
+.wc-block-product-template .wc-block-product .wp-block-post-title a{text-decoration:none;color:var(--mm-ink);font-weight:700}
+.wc-block-product-template .wc-block-product .wp-block-post-title a:hover{color:var(--mm-mint-dark)}
+
+/* 2. Thông báo WooCommerce toàn web */
+.woocommerce-message,.woocommerce-info,.woocommerce-error{
+  border-radius:12px!important;border:1px solid var(--mm-line)!important;
+  border-left:4px solid var(--mm-mint)!important;background:#f4fbf9!important;
+  color:var(--mm-ink)!important;padding:.95rem 1.2rem!important;margin:0 0 1.25rem!important;
+  list-style:none!important;box-shadow:0 2px 8px rgba(39,52,59,.04);
+}
+.woocommerce-info{border-left-color:#2271b1!important;background:#f5f9ff!important}
+.woocommerce-error{border-left-color:#d63638!important;background:#fff6f6!important;color:#8a1f21!important}
+.woocommerce-message a,.woocommerce-info a{font-weight:700;color:var(--mm-mint-dark)}
+
+/* 3. Khung thẻ cho Form Đăng nhập / Đăng ký / Quên mật khẩu / Sửa tài khoản / Sửa địa chỉ */
+.woocommerce form.login,
+.woocommerce form.register,
+.woocommerce form.woocommerce-ResetPassword,
+.woocommerce-MyAccount-content form.woocommerce-EditAccountForm,
+.woocommerce-MyAccount-content .woocommerce-address-fields{
+  background:#fff;border:1px solid var(--mm-line);border-radius:var(--mm-radius);
+  padding:1.5rem 1.65rem;box-shadow:0 4px 16px rgba(39,52,59,.04);margin:0 0 1.25rem;
+}
+.woocommerce-MyAccount-content form fieldset{
+  border:1px solid var(--mm-line);border-radius:12px;padding:1.15rem 1.25rem;
+  margin:1.35rem 0;background:#fafcfd;
+}
+.woocommerce-MyAccount-content form fieldset legend{
+  font-weight:700;color:var(--mm-mint-dark);padding:0 .5rem;font-size:.98rem;
+}
+.woocommerce form .form-row select,
+.woocommerce form .form-row textarea,
+.woocommerce-MyAccount-content input[type=text],
+.woocommerce-MyAccount-content input[type=email],
+.woocommerce-MyAccount-content input[type=password],
+.woocommerce-MyAccount-content input[type=date],
+.woocommerce-MyAccount-content input[type=number],
+.woocommerce-MyAccount-content select{
+  border:1.5px solid var(--mm-line);border-radius:10px;padding:.6rem .8rem;background:#fff;
+  transition:border-color .15s ease;box-sizing:border-box;
+}
+.woocommerce form .form-row input:focus,
+.woocommerce form .form-row select:focus,
+.woocommerce form .form-row textarea:focus{outline:none;border-color:var(--mm-mint)}
+
+/* 4. Bảng Đơn hàng & Chi tiết đơn hàng */
+.woocommerce table.shop_table,
+.woocommerce-MyAccount-content table{
+  width:100%;border-collapse:separate!important;border-spacing:0;
+  background:#fff;border:1px solid var(--mm-line)!important;border-radius:var(--mm-radius)!important;
+  overflow:hidden;box-shadow:0 2px 10px rgba(39,52,59,.04);margin:0 0 1.25rem;
+}
+.woocommerce table.shop_table thead th,
+.woocommerce-MyAccount-content table thead th{
+  background:var(--mm-mint-soft);color:var(--mm-mint-dark);font-weight:700;
+  padding:.85rem 1rem;border-bottom:1px solid var(--mm-line);text-align:left;font-size:.9rem;
+}
+.woocommerce table.shop_table td,
+.woocommerce table.shop_table tbody th,
+.woocommerce-MyAccount-content table td{
+  padding:.85rem 1rem;border-top:1px solid var(--mm-line);vertical-align:middle;font-size:.93rem;
+}
+.woocommerce table.shop_table tbody tr:hover td{background:#fafdfb}
+
+/* 5. Trang Cảm ơn sau đặt hàng (Order received) */
+.woocommerce-order .woocommerce-thankyou-order-received{
+  background:linear-gradient(120deg,var(--mm-mint-soft),#fff7f2);border:1px solid var(--mm-line);
+  border-left:4px solid var(--mm-mint);border-radius:var(--mm-radius);
+  padding:1.15rem 1.4rem;font-weight:700;font-size:1.05rem;color:var(--mm-ink);margin:0 0 1.25rem;
+}
+.woocommerce-order ul.woocommerce-order-overview{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:.85rem;
+  list-style:none;padding:1.15rem 1.25rem;margin:0 0 1.5rem;
+  background:#fff;border:1px solid var(--mm-line);border-radius:var(--mm-radius);
+  box-shadow:0 2px 10px rgba(39,52,59,.04);
+}
+.woocommerce-order ul.woocommerce-order-overview li{
+  border:0!important;padding:.35rem .5rem!important;margin:0!important;float:none!important;
+  font-size:.82rem;color:var(--mm-muted);text-transform:uppercase;letter-spacing:.02em;
+}
+.woocommerce-order ul.woocommerce-order-overview li strong{
+  display:block;margin-top:.25rem;font-size:1rem;color:var(--mm-ink);text-transform:none;letter-spacing:0;
+}
+
+/* 6. Bộ lọc bên trái trang Cửa hàng */
+.mm-filter{
+  background:#fff;border:1px solid var(--mm-line);border-radius:var(--mm-radius);
+  padding:1.15rem;box-shadow:0 2px 10px rgba(39,52,59,.03);
+}
+
+/* 7. Trang nội dung tĩnh (Giới thiệu, Liên hệ, Giao hàng & đổi trả, Chính sách bảo mật) */
+body.page:not(.home):not(.woocommerce-page):not(.woocommerce-cart):not(.woocommerce-checkout):not(.woocommerce-account) .entry-content{
+  background:#fff;border:1px solid var(--mm-line);border-radius:var(--mm-radius);
+  padding:1.75rem 2rem;box-shadow:0 4px 16px rgba(39,52,59,.04);line-height:1.75;
+}
+body.page:not(.home):not(.woocommerce-page) .entry-content h2,
+body.page:not(.home):not(.woocommerce-page) .entry-content h3{
+  color:var(--mm-mint-dark);margin-top:1.35rem;margin-bottom:.6rem;
+}
+body.page:not(.home):not(.woocommerce-page) .entry-content p:first-child{margin-top:0}
+body.page:not(.home):not(.woocommerce-page) .entry-content ul{padding-left:1.35rem}
+body.page:not(.home):not(.woocommerce-page) .entry-content li{margin-bottom:.35rem}
+@media (max-width:600px){
+  body.page:not(.home):not(.woocommerce-page):not(.woocommerce-cart):not(.woocommerce-checkout):not(.woocommerce-account) .entry-content{padding:1.25rem}
+  .woocommerce form.login,.woocommerce form.register,.woocommerce-MyAccount-content form.woocommerce-EditAccountForm,.woocommerce-MyAccount-content .woocommerce-address-fields{padding:1.15rem}
+}
