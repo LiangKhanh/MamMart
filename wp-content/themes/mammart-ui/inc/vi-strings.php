@@ -32,7 +32,7 @@ function mammart_vi_strings() {
 		'Password reset email has been sent.' => 'Email đặt lại mật khẩu đã được gửi.',
 		'A password reset email has been sent to the email address on file for your account, but may take several minutes to show up in your inbox. Please wait at least 10 minutes before attempting another reset.' => 'Email đặt lại mật khẩu đã được gửi đến địa chỉ email trong tài khoản. Email có thể mất vài phút để đến hộp thư; vui lòng đợi ít nhất 10 phút trước khi yêu cầu lại.',
 		'Log out' => 'Đăng xuất', 'My account' => 'Tài khoản', 'Dashboard' => 'Tổng quan', 'Orders' => 'Đơn hàng của tôi', 'Addresses' => 'Địa chỉ',
-		'Account details' => 'Thông tin tài khoản', 'Hello %1$s (not %1$s? %2$s)' => 'Xin chào %1$s (không phải %1$s? %2$s)',
+		'Account details' => 'Thông tin tài khoản', 'Hello %1$s (not %1$s? %2$s)' => 'Xin chào %1$s · %2$s',
 		'Customer account' => 'Tài khoản', 'My Account' => 'Tài khoản', 'Account' => 'Tài khoản', 'Mini-Cart' => 'Giỏ hàng', 'Mini Cart' => 'Giỏ hàng',
 		'View my cart' => 'Xem giỏ hàng', 'Go to checkout' => 'Thanh toán', 'Your cart' => 'Giỏ hàng của bạn', '(items: %d)' => '(%d sản phẩm)',
 		// D-02: văn bản hỗ trợ trình đọc màn hình của bảng trong mini-cart.
@@ -117,6 +117,18 @@ function mammart_vi_strings() {
 		'Sorry, &quot;%s&quot; is not in stock. Please edit your cart and try again. We apologize for any inconvenience caused.' => '“%s” hiện không đủ hàng. Vui lòng sửa giỏ hàng và thử lại.',
 		'%s is out of stock and cannot be purchased. Please remove it from your cart.' => '%s đã hết hàng, không thể đặt. Vui lòng xóa khỏi giỏ hàng.',
 		'&quot;%s&quot; is out of stock and cannot be purchased.' => '“%s” đã hết hàng, không thể đặt.',
+		// Bổ sung Việt hóa đầy đủ cho trang Địa chỉ, đếm kết quả và nút trong giỏ
+		'The following addresses will be used on the checkout page by default.' => 'Các địa chỉ dưới đây sẽ được sử dụng mặc định tại trang thanh toán.',
+		'Edit %s' => 'Sửa %s',
+		'Add %s' => 'Thêm %s',
+		'You have not set up this type of address yet.' => 'Bạn chưa thiết lập địa chỉ này.',
+		'Save address' => 'Lưu địa chỉ',
+		'Showing %1$d&ndash;%2$d of %3$d results' => 'Hiển thị %1$d–%2$d / %3$d sản phẩm',
+		'Showing %1$d–%2$d of %3$d results' => 'Hiển thị %1$d–%2$d / %3$d sản phẩm',
+		'Showing all %d results' => 'Hiển thị tất cả %d sản phẩm',
+		'%d in cart' => '%d trong giỏ',
+		'%s in cart' => '%s trong giỏ',
+		'1 in cart' => '1 trong giỏ',
 	];
 }
 function mammart_vi_plurals() {
@@ -126,6 +138,11 @@ function mammart_vi_plurals() {
 		// D-02: WooCommerce gọi ngettext bằng cặp số ít/số nhiều cho nhãn meta.
 		'Category:' => 'Danh mục:', 'Categories:' => 'Danh mục:', 'Tag:' => 'Thẻ:', 'Tags:' => 'Thẻ:',
 		'Showing all %1$d result' => 'Hiển thị tất cả %1$d kết quả', 'Showing all %1$d results' => 'Hiển thị tất cả %1$d kết quả',
+		'Showing %1$d&ndash;%2$d of %3$d result' => 'Hiển thị %1$d–%2$d / %3$d sản phẩm',
+		'Showing %1$d&ndash;%2$d of %3$d results' => 'Hiển thị %1$d–%2$d / %3$d sản phẩm',
+		'Showing %1$d–%2$d of %3$d result' => 'Hiển thị %1$d–%2$d / %3$d sản phẩm',
+		'Showing %1$d–%2$d of %3$d results' => 'Hiển thị %1$d–%2$d / %3$d sản phẩm',
+		'%d in cart' => '%d trong giỏ', '%s in cart' => '%s trong giỏ',
 		'%d product' => '%d sản phẩm', '%d products' => '%d sản phẩm',
 	];
 }

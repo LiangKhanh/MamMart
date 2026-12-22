@@ -35,6 +35,12 @@ add_filter( 'ngettext', function ( $t, $single, $plural, $n, $domain ) {
 	if ( isset( $pm[ $single ] ) ) { return $pm[ $single ]; }
 	return isset( $pm[ $plural ] ) ? $pm[ $plural ] : $t;
 }, 20, 5 );
+add_filter( 'ngettext_with_context', function ( $t, $single, $plural, $n, $ctx, $domain ) {
+	$pm = mammart_vi_plurals();
+	if ( 'woocommerce' !== $domain ) { return $t; }
+	if ( isset( $pm[ $single ] ) ) { return $pm[ $single ]; }
+	return isset( $pm[ $plural ] ) ? $pm[ $plural ] : $t;
+}, 20, 6 );
 add_filter( 'woocommerce_get_privacy_policy_text', function ( $text, $type ) {
 	// D-02: dịch phần mặc định lưu trong tùy chọn nhưng giữ nguyên placeholder/liên kết chính sách.
 	if ( 'registration' === $type && is_string( $text ) ) {
@@ -439,3 +445,34 @@ function mammart_ui_clean_empty_packaging( $description ) {
 add_filter( 'woocommerce_short_description', 'mammart_ui_clean_empty_packaging', 20 );
 add_filter( 'woocommerce_product_get_short_description', 'mammart_ui_clean_empty_packaging', 20 );
 add_filter( 'render_block_core/post-excerpt', 'mammart_ui_clean_empty_packaging', 20 );
+
+/* Việt hóa các chuỗi động do WooCommerce Blocks cập nhật qua JS (vd: "2 in cart", "Showing 1–12 of 25 results"). */
+add_action( 'wp_footer', function () {
+	?>
+	<script>
+	(function(){
+	  function viPatch(root){
+	    if(!root) return;
+	    root.querySelectorAll('button, a, span, p, div.woocommerce-result-count').forEach(function(el){
+	      if(el.children.length > 0) return;
+	      var t = el.textContent;
+	      if(!t) return;
+	      var n = t;
+	      if(/^\s*\d+\s+in\s+cart\s*$/i.test(n)){
+	        n = n.replace(/(\d+)\s+in\s+cart/i, '$1 trong giỏ');
+	      } else if(/Showing\s+\d+[–-]\d+\s+of\s+\d+\s+results/i.test(n)){
+	        n = n.replace(/Showing\s+(\d+)[–-](\d+)\s+of\s+(\d+)\s+results/i, 'Hiển thị $1–$2 / $3 sản phẩm');
+	      } else if(/Showing\s+all\s+\d+\s+results/i.test(n)){
+	        n = n.replace(/Showing\s+all\s+(\d+)\s+results/i, 'Hiển thị tất cả $1 sản phẩm');
+	      } else if(/^Edit\s+(Địa chỉ)/i.test(n.trim())){
+	        n = n.replace(/Edit\s+(Địa chỉ)/i, 'Sửa $1');
+	      }
+	      if(n !== t) el.textContent = n;
+	    });
+	  }
+	  viPatch(document.body);
+	  new MutationObserver(function(){ viPatch(document.body); }).observe(document.body, {childList:true, subtree:true, characterData:true});
+	})();
+	</script>
+	<?php
+}, 99 );

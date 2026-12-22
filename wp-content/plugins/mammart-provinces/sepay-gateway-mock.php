@@ -77,17 +77,29 @@ add_action( 'woocommerce_thankyou_mammart_sepay', function ( $order_id ) {
     }
 
     $transfer_code = 'MM' . $order_id;
+    $amount_num    = (int) round( (float) $order->get_total() );
     $amount        = wc_price( $order->get_total() );
+    $qr_url        = 'https://img.vietqr.io/image/MB-0123456789-compact2.png?amount=' . $amount_num
+        . '&addInfo=' . rawurlencode( $transfer_code )
+        . '&accountName=' . rawurlencode( 'CUA HANG MAM MART' );
 
-    echo '<div style="padding:20px; border:1px solid #d0d7de; border-left:4px solid #2271b1; border-radius:8px; margin:20px 0; background:#f8fbff; max-width:560px;">';
-    echo '<h3 style="margin:0 0 12px; color:#1d2327;">Thông tin chuyển khoản SePay</h3>';
+    echo '<div style="padding:20px; border:1px solid #d0d7de; border-left:4px solid #2271b1; border-radius:8px; margin:20px 0; background:#f8fbff; max-width:640px;">';
+    echo '<h3 style="margin:0 0 12px; color:#1d2327;">Thông tin chuyển khoản SePay (QR Code)</h3>';
+    echo '<div style="display:flex; flex-wrap:wrap; gap:20px; align-items:flex-start;">';
+    echo '<div style="flex:1 1 280px;">';
     echo '<p style="margin:6px 0;"><strong>Ngân hàng:</strong> MB Bank (Quân đội)</p>';
     echo '<p style="margin:6px 0;"><strong>Số tài khoản:</strong> <code>0123456789</code></p>';
     echo '<p style="margin:6px 0;"><strong>Chủ tài khoản:</strong> Cửa hàng Mầm Mart</p>';
     echo '<p style="margin:6px 0;"><strong>Số tiền cần chuyển:</strong> ' . $amount . '</p>';
     echo '<p style="margin:6px 0;"><strong>Nội dung chuyển khoản bắt buộc:</strong> <code style="font-size:16px; color:#d63638; background:#fff; padding:2px 8px; border-radius:4px; border:1px solid #f0c0c0;">' . esc_html( $transfer_code ) . '</code></p>';
+    echo '</div>';
+    echo '<div style="flex:0 0 170px; text-align:center;">';
+    echo '<img src="' . esc_url( $qr_url ) . '" alt="Mã QR thanh toán SePay" style="width:165px; height:auto; border-radius:6px; border:1px solid #d0d7de; background:#fff; padding:4px;" />';
+    echo '<div style="font-size:12px; color:#50575e; margin-top:4px;">Quét mã QR để chuyển khoản</div>';
+    echo '</div>';
+    echo '</div>';
     echo '<p style="margin:12px 0 0; font-size:13px; color:#50575e;">Đơn hàng đang ở trạng thái <strong>Chờ thanh toán</strong>. Sau khi chuyển khoản đúng nội dung trên, hệ thống sẽ tự động xác nhận và chuyển sang xử lý.</p>';
-    echo '<p style="margin:6px 0 0; font-size:12px; color:#646970;"><em>Lưu ý: Cổng thanh toán SePay hiện hoạt động ở chế độ mô phỏng phục vụ trình diễn đồ án, vui lòng không chuyển tiền thật.</em></p>';
+    echo '<p style="margin:6px 0 0; font-size:12px; color:#646970;"><em>Lưu ý: Vui lòng kiểm tra đúng số tiền và nội dung chuyển khoản trước khi xác nhận (môi trường kiểm thử — không chuyển khoản tiền thật).</em></p>';
     echo '</div>';
 } );
 
