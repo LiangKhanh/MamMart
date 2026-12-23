@@ -149,14 +149,17 @@ function mammart_apply_sepay_transfer( $order_id, $source, $transfer_content, $a
     ) );
     mammart_process_sepay_paid_order( $order );
 
+    $refund_pending = $order->has_status( 'refund-pending' );
     return mammart_write_webhook_log(
         $source,
-        'PAID_CONFIRMED',
+        $refund_pending ? 'PAID_REFUND_PENDING' : 'PAID_CONFIRMED',
         $transfer_content,
         $amount_in,
         $order_total,
         $txn_ref,
-        'Đơn #' . $order_id . ' thanh toán đủ -> Đánh dấu Paid và chuyển kiểm tra tồn kho / Confirmed.'
+        $refund_pending
+            ? 'Đơn #' . $order_id . ' nhận đủ tiền nhưng hết hàng -> Chờ hoàn tiền thủ công.'
+            : 'Đơn #' . $order_id . ' thanh toán đủ -> Đánh dấu Paid và chuyển kiểm tra tồn kho / Confirmed.'
     );
 }
 

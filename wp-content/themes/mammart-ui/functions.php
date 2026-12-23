@@ -482,6 +482,19 @@ add_filter( 'render_block_core/button', function ( $html ) {
 
 /* Nút "Mua ngay" trên trang Chi tiết sản phẩm: submit form kèm mm_buy_now=1 -> chuyển thẳng sang Thanh toán. */
 add_action( 'woocommerce_after_add_to_cart_button', function () {
+	global $product;
+
+	if ( $product instanceof WC_Product && $product->is_type( 'simple' ) ) {
+		// The simple-product form sends the product ID through the clicked submit button.
+		$form_action = apply_filters( 'woocommerce_add_to_cart_form_action', $product->get_permalink() );
+		printf(
+			'<button type="submit" name="add-to-cart" value="%d" formaction="%s" class="button mm-buy-now-single">Mua ngay</button>',
+			$product->get_id(),
+			esc_url( add_query_arg( 'mm_buy_now', '1', $form_action ) )
+		);
+		return;
+	}
+
 	echo '<button type="submit" name="mm_buy_now" value="1" class="button mm-buy-now-single">Mua ngay</button>';
 } );
 add_filter( 'woocommerce_add_to_cart_redirect', function ( $url ) {
